@@ -1,0 +1,56 @@
+import { IStudentProfile } from "@/types/student.type"
+
+export const USER_KEY = "ku-ums-user-create-draft"
+export const PROFILE_KEY = "ku-ums-student-profile-draft"
+const PASSWORD_KEY = "ku-ums-user-create-password"
+
+export interface UserDraft {
+  id: string
+  name: string
+  email: string
+  phone: string
+  role: string
+  password: string
+  profileImage: File | null
+}
+
+const isBrowser = () => typeof window !== "undefined"
+
+export function loadUserDraft(): UserDraft | null {
+  if (!isBrowser()) return null
+  try {
+    const raw = localStorage.getItem(USER_KEY)
+    if (!raw) return null
+
+    return JSON.parse(raw)
+  } catch {
+    return null
+  }
+}
+
+// Throws if the browser quota is exceeded, so callers must try/catch.
+export function saveUserDraft(draft: UserDraft) {
+  const { password, ...rest } = draft
+  localStorage.setItem(USER_KEY, JSON.stringify(rest))
+  sessionStorage.setItem(PASSWORD_KEY, password)
+}
+
+export function loadProfileDraft(): IStudentProfile | null {
+  if (!isBrowser()) return null
+  try {
+    const raw = localStorage.getItem(PROFILE_KEY)
+    return raw ? (JSON.parse(raw) as IStudentProfile) : null
+  } catch {
+    return null
+  }
+}
+
+export function saveProfileDraft(profile: IStudentProfile) {
+  localStorage.setItem(PROFILE_KEY, JSON.stringify(profile))
+}
+
+export function clearAllDrafts() {
+  localStorage.removeItem(USER_KEY)
+  localStorage.removeItem(PROFILE_KEY)
+  sessionStorage.removeItem(PASSWORD_KEY)
+}

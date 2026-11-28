@@ -1,0 +1,37 @@
+import apiClinet from "@/lib/apiCilent"
+import { IStudentProfile, IStudentQuery } from "@/types/student.type"
+
+export function getAllStudentApi(query?: IStudentQuery | null) {
+  return apiClinet(`/student/all`, {
+    // credentials: "include",
+    query: query ?? undefined,
+  })
+}
+
+export function createStudentApi(payload: IStudentProfile) {
+  return apiClinet("/student/create-student", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  })
+}
+export function getStudentProfileApi(userID: string) {
+  return apiClinet(`/student/${userID}`)
+}
+
+export function getStudentSelfProfileApi() {
+  return apiClinet(`/student/my-profile`, {
+    credentials: "include",
+  })
+}
+
+export function getStudentRegisteredCourseApi() {
+  return apiClinet(`/academic-term/registered-courses`, {
+    credentials: "include",
+  })
+}
+
+export function getStudentClassScheduleApi() {
+  return apiClinet(`/class-schedule/student/my-class-schedule`, {
+    credentials: "include",
+  })
+}

@@ -1,0 +1,83 @@
+import {
+  createTeacherApi,
+  getAllTeacherApi,
+  getTeacherAssignCourseDataApi,
+  getTeacherAssignCoursesApi,
+  getTeacherClassScheduleApi,
+  getTeacherSelfProfileApi,
+} from "@/api/teacher.api"
+import { ITeacherQuery } from "@/types/teacher.types"
+import { useMutation, useQuery } from "@tanstack/react-query"
+import { assignedCourseKey } from "./courses.hook"
+import { ApiResponse, AssignedCourseData } from "@/types/assesment.types"
+
+export function useTeachers(query?: ITeacherQuery | null) {
+  return useQuery({
+    queryKey: ["all-teachers", query],
+    queryFn: () => getAllTeacherApi(query),
+    placeholderData: (previousData) => previousData,
+  })
+}
+
+export function useCreateTeacher() {
+  return useMutation({
+    mutationFn: createTeacherApi,
+  })
+}
+
+export function useTeacherProfile() {
+  return useQuery({
+    queryKey: ["teacher-self-profile"],
+    queryFn: getTeacherSelfProfileApi,
+    retry: false,
+    refetchOnWindowFocus: false,
+  })
+}
+
+export function useTeacherAssignCourses() {
+  return useQuery({
+    queryKey: ["teacher-assign-courses"],
+    queryFn: getTeacherAssignCoursesApi,
+    retry: false,
+    refetchOnWindowFocus: false,
+  })
+}
+export function useTeacherClassSchedule() {
+  return useQuery({
+    queryKey: ["teacher-classs-schedule"],
+    queryFn: getTeacherClassScheduleApi,
+    retry: false,
+    refetchOnWindowFocus: false,
+  })
+}
+
+export function useTeacherAssignCourseData(courseId: string) {
+  return useQuery({
+    queryKey: assignedCourseKey(courseId),
+    queryFn: async () =>
+      (await getTeacherAssignCourseDataApi(
+        courseId
+      )) as ApiResponse<AssignedCourseData>,
+    enabled: Boolean(courseId),
+    retry: false,
+    refetchOnWindowFocus: false,
+  })
+}
+
+// export function useStudentProfile() {
+//   return useQuery({
+//     queryKey: ["student-self-profile"],
+//     queryFn: getStudentSelfProfileApi,
+//     retry: false,
+//     refetchOnWindowFocus: false,
+//   })
+// }
+
+// export function useStudentRegisterCourses() {
+//   return useQuery({
+//     queryKey: ["student-registered-courses"],
+//     queryFn: getStudentRegisteredCourseApi,
+//     retry: false,
+//     refetchOnWindowFocus: false,
+//   })
+// }

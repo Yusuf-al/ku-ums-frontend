@@ -31,7 +31,7 @@ export interface CourseAssessment {
   status: AssessmentStatus | string
   createdAt: string
   updatedAt: string
-  quizzes?: Quiz
+  quiz?: Quiz
 }
 
 export interface AssessmentStudent {

@@ -5,11 +5,17 @@ import { toast } from "sonner"
 import {
   closeQuiz,
   createQuiz,
+  createQuizQuestions,
   getQuiz,
   publishQuiz,
   updateQuiz,
+  updateQuizQuestion,
 } from "@/api/quiz.api"
-import { QuizPayload } from "@/types/quiz.types"
+import {
+  QuestionInput,
+  QuizDetailsResponse,
+  QuizPayload,
+} from "@/types/quiz.types"
 
 // Must match the key used inside useCourseAssessmentData in ca.hook.ts
 const assessmentKey = (assessmentId: string) => [
@@ -64,6 +70,14 @@ export function usePublishQuiz(quizId: string, assessmentId: string) {
   })
 }
 
+export function useQuizWithQuestions(quizId: string) {
+  return useQuery({
+    queryKey: ["quiz", quizId],
+    queryFn: async () => (await getQuiz(quizId)) as QuizDetailsResponse,
+    enabled: !!quizId,
+  })
+}
+
 export function useCloseQuiz(quizId: string, assessmentId: string) {
   const qc = useQueryClient()
   return useMutation({
@@ -74,5 +88,36 @@ export function useCloseQuiz(quizId: string, assessmentId: string) {
       qc.invalidateQueries({ queryKey: assessmentKey(assessmentId) })
     },
     onError: () => toast.error("Failed to close quiz"),
+  })
+}
+
+export function useCreateQuizQuestions(quizId: string) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (payload: QuestionInput[]) =>
+      createQuizQuestions(quizId, payload),
+    onSuccess: () => {
+      toast.success("Questions created")
+      qc.invalidateQueries({ queryKey: ["quiz", quizId] })
+    },
+    onError: () => toast.error("Failed to create questions"),
+  })
+}
+
+export function useUpdateQuizQuestion(quizId: string) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({
+      questionId,
+      payload,
+    }: {
+      questionId: string
+      payload: QuestionInput
+    }) => updateQuizQuestion(quizId, questionId, payload),
+    onSuccess: () => {
+      toast.success("Question updated")
+      qc.invalidateQueries({ queryKey: ["quiz", quizId] })
+    },
+    onError: () => toast.error("Failed to update question"),
   })
 }

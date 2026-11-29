@@ -1,10 +1,14 @@
 "use client";
 
-import { CheckCircle2, Lock, Send } from "lucide-react";
+import Link from "next/link";
+import { CheckCircle2, ListPlus, Lock, Send } from "lucide-react";
+
+
 import { Button } from "@/components/ui/button";
+import { useCloseQuiz, usePublishQuiz } from "@/hooks/quiz.hook";
+
 import CreateQuizDialog from "./create-quiz-dialog";
 import { Quiz } from "@/types/quiz.types";
-import { useCloseQuiz, usePublishQuiz } from "@/hooks/quiz.hook";
 
 interface Props {
     assessmentId: string;
@@ -63,6 +67,13 @@ function QuizActions({
             >
                 {quiz.status}
             </span>
+
+            <Button variant="outline" className="rounded-lg">
+                <Link href={`/teacher/dashboard/quiz/${quiz.id}/questions`}>
+                    <ListPlus className="mr-2 h-4 w-4" />
+                    Create Questions
+                </Link>
+            </Button>
 
             {quiz.status === "DRAFT" && (
                 <Button

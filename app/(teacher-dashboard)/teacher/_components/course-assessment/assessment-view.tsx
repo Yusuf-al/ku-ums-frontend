@@ -89,7 +89,7 @@ export default function AssessmentView({ assessmentId }: Props) {
                             <QuizPanel
                                 assessmentId={assessmentData.assessment.id}
                                 offeredCourseId={assessmentData.offeredCourse.id}
-                                quiz={assessmentData.assessment.quizzes}
+                                quiz={assessmentData.assessment.quiz}
                             />
                         )}
 

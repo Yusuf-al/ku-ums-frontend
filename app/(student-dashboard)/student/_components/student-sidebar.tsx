@@ -24,7 +24,7 @@ const navigation = [
   { label: "Attendance", href: `${rootRoute}/attendance`, icon: ClipboardCheck },
   { label: "Results & Grades", href: `${rootRoute}/results`, icon: GraduationCap },
   { label: "Term Registration", href: `${rootRoute}/term-registration`, icon: ClipboardPenLineIcon },
-  { label: "Assignments", href: `${rootRoute}/assignments`, icon: FileText },
+  { label: "Assessments", href: `${rootRoute}/assessments`, icon: FileText },
   { label: "Chat Groups", href: chatsRoute, icon: MessagesSquare },
   { label: "Announcements", href: `${rootRoute}/announcements`, icon: Megaphone },
   { label: "Settings", href: `${rootRoute}/settings`, icon: Settings },

@@ -4,19 +4,29 @@ import { useState } from "react";
 import { Plus, Save } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { useCreateQuizQuestions } from "@/hooks/quiz.hook";
 
-
+import ImportQuestionsDialog from "./import-questions-dialog";
 import QuestionEditor, {
     newQuestion,
     toPayload,
     validateDraft,
     type DraftQuestion,
 } from "./question-editor";
-import { useCreateQuizQuestions } from "@/hooks/quiz.hook";
+import ImportJsonDialog from "./import-json-dialog";
+import ConfirmSubmitModal from "./confirm-submit-model";
+
+// A single untouched blank question gets replaced by imported ones
+const isPristine = (d: DraftQuestion[]) =>
+    d.length === 1 &&
+    !d[0].questionText.trim() &&
+    d[0].options.every((o) => !o.optionText.trim());
 
 export default function QuestionBuilder({ quizId }: { quizId: string }) {
     const [drafts, setDrafts] = useState<DraftQuestion[]>([newQuestion()]);
     const [error, setError] = useState<string | null>(null);
+    const [imported, setImported] = useState({ ai: 0, json: 0 });
+    const [confirmOpen, setConfirmOpen] = useState(false);
 
     const { mutate, isPending } = useCreateQuizQuestions(quizId);
 
@@ -25,6 +35,14 @@ export default function QuestionBuilder({ quizId }: { quizId: string }) {
     const update = (key: string, q: DraftQuestion) =>
         setDrafts((d) => d.map((x) => (x.key === key ? q : x)));
 
+    // Imported questions only fill the builder. Nothing is sent to the backend here.
+    const handleImported = (items: DraftQuestion[], source: "ai" | "json") => {
+        setError(null);
+        setImported((c) => ({ ...c, [source]: c[source] + items.length }));
+        setDrafts((d) => (isPristine(d) ? items : [...d, ...items]));
+    };
+
+    // Step 1: validate, then ask for confirmation
     const handleSubmit = () => {
         setError(null);
 
@@ -33,7 +51,15 @@ export default function QuestionBuilder({ quizId }: { quizId: string }) {
             if (msg) return setError(`Question ${i + 1}: ${msg}`);
         }
 
-        mutate(drafts.map((q, i) => toPayload(q, i + 1)));
+        setConfirmOpen(true);
+    };
+
+    // Step 2: only runs after the teacher confirms in the modal
+    const handleConfirm = () => {
+        mutate(
+            drafts.map((q, i) => toPayload(q, i + 1)),
+            { onSuccess: () => setConfirmOpen(false) },
+        );
     };
 
     return (
@@ -46,7 +72,34 @@ export default function QuestionBuilder({ quizId }: { quizId: string }) {
                         total marks
                     </p>
                 </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                    <ImportJsonDialog
+                        onImported={(items) => handleImported(items, "json")}
+                        disabled={isPending}
+                    />
+                    <ImportQuestionsDialog
+                        onImported={(items) => handleImported(items, "ai")}
+                        disabled={isPending}
+                    />
+                </div>
             </div>
+
+            {imported.json > 0 && (
+                <p className="rounded-lg border border-cyan-200 bg-cyan-50 px-3 py-2 text-sm text-cyan-800">
+                    {imported.json} question{imported.json > 1 ? "s were" : " was"} loaded
+                    from JSON. Review and edit them below, then save when you&apos;re
+                    ready. Nothing has been sent to the server yet.
+                </p>
+            )}
+
+            {imported.ai > 0 && (
+                <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
+                    {imported.ai} question{imported.ai > 1 ? "s were" : " was"} extracted
+                    by AI. AI can make mistakes, so check every question, option and
+                    correct answer before saving.
+                </p>
+            )}
 
             {drafts.map((q, i) => (
                 <QuestionEditor
@@ -88,9 +141,17 @@ export default function QuestionBuilder({ quizId }: { quizId: string }) {
                     isDisabled={isPending}
                 >
                     <Save className="mr-2 h-4 w-4" />
-                    {isPending ? "Saving..." : `Save ${drafts.length} question${drafts.length > 1 ? "s" : ""}`}
+                    {`Review & save ${drafts.length} question${drafts.length > 1 ? "s" : ""}`}
                 </Button>
             </div>
+
+            <ConfirmSubmitModal
+                open={confirmOpen}
+                drafts={drafts}
+                isPending={isPending}
+                onClose={() => setConfirmOpen(false)}
+                onConfirm={handleConfirm}
+            />
         </div>
     );
 }

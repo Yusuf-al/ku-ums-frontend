@@ -3,12 +3,11 @@
 import Link from "next/link";
 import { CheckCircle2, ListPlus, Lock, Send } from "lucide-react";
 
-
+import type { Quiz } from "@/types/quiz.types";
 import { Button } from "@/components/ui/button";
 import { useCloseQuiz, usePublishQuiz } from "@/hooks/quiz.hook";
 
 import CreateQuizDialog from "./create-quiz-dialog";
-import { Quiz } from "@/types/quiz.types";
 
 interface Props {
     assessmentId: string;
@@ -27,6 +26,7 @@ export default function QuizPanel({
     offeredCourseId,
     quiz,
 }: Props) {
+    console.log("Quiz Panel", quiz)
     return (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4">
             <div>
@@ -57,6 +57,8 @@ function QuizActions({
     quiz: Quiz;
     assessmentId: string;
 }) {
+
+    console.log(quiz)
     const publish = usePublishQuiz(quiz.id, assessmentId);
     const close = useCloseQuiz(quiz.id, assessmentId);
 
@@ -69,7 +71,7 @@ function QuizActions({
             </span>
 
             <Button variant="outline" className="rounded-lg">
-                <Link href={`/teacher/dashboard/quiz/${quiz.id}/questions`}>
+                <Link href={`/teacher/dashboard/quiz/${quiz.id}/questions`} className="flex justify-content">
                     <ListPlus className="mr-2 h-4 w-4" />
                     Create Questions
                 </Link>

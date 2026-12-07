@@ -4,12 +4,10 @@ import { useRouter } from "next/navigation";
 import { AlertCircle, ArrowLeft, ListChecks } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-
-import QuestionCard from "./question-card";
-import QuestionBuilder from "./Question builder";
 import { useQuizWithQuestions } from "@/hooks/quiz.hook";
 
-
+import QuestionBuilder from "./question-builder";
+import QuestionCard from "./question-card";
 
 export default function QuizQuestionsView({ quizId }: { quizId: string }) {
     const router = useRouter();

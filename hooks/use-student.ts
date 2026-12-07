@@ -2,6 +2,7 @@ import { studentDailyAttendanceApi } from "@/api/attendance.api"
 import {
   createStudentApi,
   getAllStudentApi,
+  getStudentAssessments,
   getStudentClassScheduleApi,
   getStudentRegisteredCourseApi,
   getStudentSelfProfileApi,
@@ -54,6 +55,15 @@ export function useStudentClassSchedule() {
   return useQuery({
     queryKey: ["student-classs-schedule"],
     queryFn: getStudentClassScheduleApi,
+    retry: false,
+    refetchOnWindowFocus: false,
+  })
+}
+
+export function useStudentAssessments() {
+  return useQuery({
+    queryKey: ["student-assessments"],
+    queryFn: getStudentAssessments,
     retry: false,
     refetchOnWindowFocus: false,
   })

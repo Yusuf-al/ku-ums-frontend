@@ -6,6 +6,7 @@ import {
   closeQuiz,
   createQuiz,
   createQuizQuestions,
+  extractQuestionsFromFile,
   getQuiz,
   publishQuiz,
   updateQuiz,
@@ -66,7 +67,10 @@ export function usePublishQuiz(quizId: string, assessmentId: string) {
       qc.invalidateQueries({ queryKey: ["quiz", quizId] })
       qc.invalidateQueries({ queryKey: assessmentKey(assessmentId) })
     },
-    onError: () => toast.error("Failed to publish quiz"),
+    onError: () => {
+      toast.error("Failed to publish quiz")
+      console.log(Error)
+    },
   })
 }
 
@@ -119,5 +123,12 @@ export function useUpdateQuizQuestion(quizId: string) {
       qc.invalidateQueries({ queryKey: ["quiz", quizId] })
     },
     onError: () => toast.error("Failed to update question"),
+  })
+}
+
+export function useExtractQuizQuestions() {
+  return useMutation({
+    mutationFn: ({ file, prompt }: { file: File; prompt: string }) =>
+      extractQuestionsFromFile(file, prompt),
   })
 }

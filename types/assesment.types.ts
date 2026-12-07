@@ -95,6 +95,39 @@ export interface ITeacherAssessment {
   }
 }
 
+export interface IStudentAssessment {
+  id: string
+  offeredCourseId: string
+  name: string
+  type: AssessmentType
+  maxMarks: string | number
+  weightPercentage: string | number
+  isRequired: boolean
+  displayOrder: number
+  status: AssessmentStatus
+  createdAt: string
+  updatedAt: string
+
+  quiz: {
+    id: string
+    startAt: string
+    endAt: string
+  } | null
+
+  offeredCourse: {
+    id: string
+    course: {
+      courseCode: string
+      title: string
+    }
+  }
+}
+
+export interface IStudentAssessmentsResponse {
+  message: string
+  data: IStudentAssessment[]
+}
+
 export interface ITeacherAssessmentsResponse {
   message: string
   data: ITeacherAssessment[]

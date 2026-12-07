@@ -3,9 +3,9 @@
 import { useState } from "react";
 import { CheckCircle2, Circle, Pencil } from "lucide-react";
 
-
 import { Button } from "@/components/ui/button";
-
+import { useUpdateQuizQuestion } from "@/hooks/quiz.hook";
+import type { QuizQuestion } from "@/types/quiz.types";
 
 import QuestionEditor, {
     draftFromQuestion,
@@ -13,8 +13,6 @@ import QuestionEditor, {
     validateDraft,
     type DraftQuestion,
 } from "./question-editor";
-import { QuizQuestion } from "@/types/quiz.types";
-import { useUpdateQuizQuestion } from "@/hooks/quiz.hook";
 
 interface Props {
     quizId: string;

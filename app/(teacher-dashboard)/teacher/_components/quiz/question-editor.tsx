@@ -2,9 +2,12 @@
 
 import { Plus, Trash2 } from "lucide-react";
 
-
+import type {
+    QuestionInput,
+    QuestionType,
+    QuizQuestion,
+} from "@/types/quiz.types";
 import { Button } from "@/components/ui/button";
-import { QuestionInput, QuestionType, QuizQuestion } from "@/types/quiz.types";
 
 /* ---------- Draft model + helpers (shared by builder and card) ---------- */
 

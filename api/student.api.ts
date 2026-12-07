@@ -35,3 +35,9 @@ export function getStudentClassScheduleApi() {
     credentials: "include",
   })
 }
+
+export function getStudentAssessments() {
+  return apiClinet("/student/my-assessments", {
+    credentials: "include",
+  })
+}

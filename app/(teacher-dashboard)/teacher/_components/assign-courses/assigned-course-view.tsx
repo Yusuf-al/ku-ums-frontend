@@ -1,15 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { AlertCircle, ArrowLeft, BookOpen } from "lucide-react";
+import { AlertCircle, ArrowLeft, BookOpen, GraduationCap } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { useTeacherAssignCourseData } from "@/hooks/teacher.hook";
 import CourseInfoCard from "./course-info-card";
 import AssessmentSection from "./assesment-section";
 import StudentList from "./student-list";
-
-
 
 interface Props {
     courseId: string;
@@ -47,16 +45,28 @@ export default function AssignedCourseView({
                         </div>
                     </div>
 
-                    {backHref && (
-                        <Button variant="outline">
-                            <Link href={backHref} className="flex justify-between gap-1">
-                                <ArrowLeft className="mr-2 h-4 w-4" />
-                                <span>
-                                    {backLabel}
-                                </span>
-                            </Link>
-                        </Button>
-                    )}
+                    <div className="flex flex-wrap items-center gap-2">
+                        {course && (
+                            <Button className="bg-[#075477] hover:bg-[#0088C2]">
+                                <Link
+                                    href={`/teacher/dashboard/create-result/${courseId}`}
+                                    className="flex items-center gap-1"
+                                >
+                                    <GraduationCap className="mr-2 h-4 w-4" />
+                                    <span>Create result</span>
+                                </Link>
+                            </Button>
+                        )}
+
+                        {backHref && (
+                            <Button variant="outline">
+                                <Link href={backHref} className="flex justify-between gap-1">
+                                    <ArrowLeft className="mr-2 h-4 w-4" />
+                                    <span>{backLabel}</span>
+                                </Link>
+                            </Button>
+                        )}
+                    </div>
                 </div>
 
                 {/* Loading */}

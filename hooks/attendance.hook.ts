@@ -1,6 +1,7 @@
 import {
   checkMarkedAttendanceApi,
   createAttendanceApi,
+  getCourseStudentAttendanceAndMarksApi,
   studentAverageAttendanceApi,
 } from "@/api/attendance.api"
 import { ICheckMarkedAttendance } from "@/types/attendance.types"
@@ -65,5 +66,12 @@ export function useAverageAttendance() {
     queryFn: studentAverageAttendanceApi,
     retry: false,
     refetchOnWindowFocus: false,
+  })
+}
+
+export function useCalculateCourseAttendance() {
+  return useMutation({
+    mutationFn: (offeredCourseId: string) =>
+      getCourseStudentAttendanceAndMarksApi(offeredCourseId),
   })
 }

@@ -9,6 +9,7 @@ import { useCourseAssessmentData } from "@/hooks/ca.hook";
 import AssessmentInfoCard from "./assessment-info-card";
 import StudentMarksTable from "./student-marks-table";
 import QuizPanel from "../quiz/quiz-panel";
+import CalculateAttendancePanel from "./calculate-attendance-panel";
 
 interface Props {
     assessmentId: string;
@@ -90,6 +91,16 @@ export default function AssessmentView({ assessmentId }: Props) {
                                 assessmentId={assessmentData.assessment.id}
                                 offeredCourseId={assessmentData.offeredCourse.id}
                                 quiz={assessmentData.assessment.quiz}
+                            />
+                        )}
+
+                        {assessmentData.assessment.type === "ATTENDANCE" && (
+                            <CalculateAttendancePanel
+                                assessmentId={assessmentData.assessment.id}
+                                offeredCourseId={assessmentData.offeredCourse.id}
+                                maxMarks={Number(assessmentData.assessment.maxMarks)}
+                                assessmentStatus={assessmentData.assessment.status}
+                                students={assessmentData.students}
                             />
                         )}
 

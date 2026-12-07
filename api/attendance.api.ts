@@ -37,3 +37,9 @@ export function studentAverageAttendanceApi() {
     credentials: "include",
   })
 }
+
+export function getCourseStudentAttendanceAndMarksApi(offeredCourseId: string) {
+  return apiClinet(`/attendance/${offeredCourseId}/students`, {
+    credentials: "include",
+  })
+}

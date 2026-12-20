@@ -90,6 +90,7 @@ export interface IRegisteredCourseAssessment {
   weightPercentage: number
   status: string
   myMark: IMyAssessmentMark | null
+  type: string
 }
 
 export interface IRegisteredCourse {

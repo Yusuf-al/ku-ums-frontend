@@ -5,9 +5,6 @@ import {
   IRegisteredCourseAssessment,
 } from "@/types/course.types"
 
-/* ---------------- Time helpers ---------------- */
-
-/** "Today" and "now" are always decided in this timezone, not the browser's. */
 export const APP_TIME_ZONE = "Asia/Dhaka"
 
 export function getZonedNow(date: Date) {
@@ -35,11 +32,6 @@ export function getZonedNow(date: Date) {
 export const isSameWeekday = (day: string, weekday: string) =>
   day.trim().slice(0, 3).toLowerCase() === weekday
 
-/**
- * Converts a time into minutes since midnight.
- * Accepts "09:30", "09:30:00", "9:30 AM" and ISO strings such as
- * "1970-01-01T09:30:00.000Z" (Prisma `Time` columns, read as UTC clock time).
- */
 export function toMinutes(value?: string | null): number | null {
   if (!value) return null
 
@@ -74,8 +66,6 @@ export function formatMinutes(total: number) {
 export const asArray = <T>(value: unknown): T[] =>
   Array.isArray(value) ? (value as T[]) : []
 
-/* ---------------- Today's classes ---------------- */
-
 export type ClassStatus = "ONGOING" | "UPCOMING" | "ENDED"
 
 export interface TodayClass {
@@ -86,11 +76,10 @@ export interface TodayClass {
   end: number
   room: string
   status: ClassStatus
-  /** PRESENT / ABSENT / LATE ... or null when nothing has been marked. */
+
   attendance: string | null
 }
 
-/** The API may also send the schedule id; the shared type does not list it yet. */
 type Schedule = IClassSchedule & { id?: string }
 
 const buildRoom = (schedule: IClassSchedule) => {
@@ -101,10 +90,6 @@ const buildRoom = (schedule: IClassSchedule) => {
     .join(" · ")
 }
 
-/**
- * Finds the attendance record for this exact class on today's date.
- * Matches by schedule id when available, otherwise by offered course + start time.
- */
 function findAttendance(
   records: IDailyAttendance[],
   course: IRegisteredCourse,
@@ -188,6 +173,7 @@ export const countTodayClasses = (courses: IRegisteredCourse[], now: Date) => {
 export interface PendingAssessment extends IRegisteredCourseAssessment {
   courseCode: string
   courseTitle: string
+  type: string
 }
 
 const normalizeStatus = (status: string) =>
@@ -207,6 +193,7 @@ export const getActiveAssessments = (
       .filter((assessment) => isActiveAssessment(assessment.status))
       .map((assessment) => ({
         ...assessment,
+        type: assessment.type,
         courseCode: course.course.courseCode,
         courseTitle: course.course.title,
       }))

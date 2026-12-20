@@ -2,19 +2,35 @@ import { ClipboardList } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { PendingAssessment } from "@/lib/student-dashboard.utils";
 import { formatStatus } from "@/lib/assesment.utils";
-
+import { IStudentAssessment } from "@/types/assesment.types";
 
 interface AssessmentsCardProps {
-    assessments: PendingAssessment[];
+    assessments: IStudentAssessment[];
     isLoading: boolean;
 }
 
 const MAX_ITEMS = 5;
 
+
+const HIDDEN_TYPES = new Set(["ATTENDANCE", "MIDTERM", "FINAL_EXAM"]);
+
+
+const isShown = (item: IStudentAssessment) =>
+    item.status !== "COMPLETED" && !(item.type && HIDDEN_TYPES.has(item.type));
+
+
+const formatType = (type?: string | null) =>
+    (type ?? "")
+        .toLowerCase()
+        .split("_")
+        .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+        .join(" ");
+
 export default function AssessmentsCard({ assessments, isLoading }: AssessmentsCardProps) {
-    const visible = assessments.slice(0, MAX_ITEMS);
+    // Filter first so the list, the empty state and the "+N more" count all agree.
+    const filtered = assessments.filter(isShown);
+    const visible = filtered.slice(0, MAX_ITEMS);
 
     return (
         <Card className="rounded-2xl border-slate-200/80 shadow-sm">
@@ -42,9 +58,16 @@ export default function AssessmentsCard({ assessments, isLoading }: AssessmentsC
                                 <ClipboardList size={19} />
                             </div>
                             <div>
-                                <p className="text-sm font-semibold text-[#17364D]">{item.name}</p>
+                                <div className="flex flex-wrap items-center gap-2">
+                                    <p className="text-sm font-semibold text-[#17364D]">{item.name}</p>
+                                    {item.type && (
+                                        <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-slate-500">
+                                            {formatType(item.type)}
+                                        </span>
+                                    )}
+                                </div>
                                 <p className="mt-1 text-xs text-slate-500">
-                                    {item.courseCode} · {item.courseTitle}
+                                    {item.offeredCourse.course.courseCode} · {item.offeredCourse.course.title}
                                 </p>
                                 <p className="mt-2 text-xs text-slate-500">
                                     {item.maxMarks} marks · {item.weightPercentage}% weight
@@ -58,9 +81,9 @@ export default function AssessmentsCard({ assessments, isLoading }: AssessmentsC
                     </div>
                 ))}
 
-                {assessments.length > MAX_ITEMS && (
+                {filtered.length > MAX_ITEMS && (
                     <p className="text-center text-xs text-slate-400">
-                        +{assessments.length - MAX_ITEMS} more
+                        +{filtered.length - MAX_ITEMS} more
                     </p>
                 )}
             </CardContent>

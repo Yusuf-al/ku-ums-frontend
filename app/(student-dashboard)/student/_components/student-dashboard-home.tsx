@@ -2,7 +2,7 @@
 
 import { BookOpen, CalendarDays, ClipboardList, GraduationCap } from "lucide-react";
 
-import { useStudentDailyAttendance, useStudentProfile, useStudentRegisterCourses } from "@/hooks/use-student";
+import { useStudentAssessments, useStudentDailyAttendance, useStudentProfile, useStudentRegisterCourses } from "@/hooks/use-student";
 import type { IRegisteredCourse } from "@/types/course.types";
 
 import {
@@ -23,6 +23,7 @@ import { IAverageAttendanceData, IDailyAttendance } from "@/types/attendance.typ
 import { useAverageAttendance } from "@/hooks/attendance.hook";
 import { buildAttendanceMap } from "@/lib/attendance.utils";
 import { useMemo } from "react";
+import { IStudentAssessment } from "@/types/assesment.types";
 
 
 const pad = (value: number) => String(value).padStart(2, "0");
@@ -53,7 +54,16 @@ export function StudentDashboardHome() {
   const remainingClasses = todayClasses.filter((item) => item.status !== "ENDED").length;
   const activeAssessments = getActiveAssessments(courses);
   const todayLabel = now.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "Asia/Dhaka" });
+  const {
+    data: assess,
+    // isPending,
+    // isError,
+    refetch,
+  } = useStudentAssessments();
 
+  const assessments: IStudentAssessment[] = assess?.data ?? [];
+
+  console.log(assessments)
   return (
     <main className="mx-auto max-w-[1600px] space-y-7 p-4 sm:p-6 lg:p-8">
       {isPending && <HeroSkeleton />}
@@ -90,7 +100,7 @@ export function StudentDashboardHome() {
             isLoading={isCoursesLoading}
             attendanceMap={attendanceMap}
           />
-          <AssessmentsCard assessments={activeAssessments} isLoading={isCoursesLoading} />
+          <AssessmentsCard assessments={assessments} isLoading={isCoursesLoading} />
         </div>
 
         <div className="space-y-6">

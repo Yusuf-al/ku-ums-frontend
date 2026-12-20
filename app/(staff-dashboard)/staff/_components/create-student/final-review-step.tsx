@@ -3,13 +3,13 @@
 import { CheckCircle2, FileText, Pencil, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useDisciplines } from "@/hooks/discipline.hooks";
-import type { IStudentProfile } from "./types";
+import type { IStudentProfileInput } from "@/types/student.type";
 import { UserDraft } from "@/lib/storage";
 
 
 interface FinalReviewStepProps {
     user: UserDraft | null;
-    profile: IStudentProfile | null;
+    profile: IStudentProfileInput | null;
     onEditUser: () => void;
     onEditProfile: () => void;
 }

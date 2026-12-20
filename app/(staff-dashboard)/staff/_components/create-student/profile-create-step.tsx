@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useRef, useState } from "react";
@@ -12,7 +11,8 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useDisciplines } from "@/hooks/discipline.hooks";
 
-import { initialStudentFormData, type IStudentProfile } from "./types";
+import { initialStudentFormData } from "./student-form.defaults";
+import type { IStudentProfileInput } from "@/types/student.type";
 import { loadProfileDraft, saveProfileDraft } from "@/lib/storage";
 import {
     createStudentProfileValidationSchema,
@@ -94,7 +94,7 @@ export default function ProfileCreateStep({
         },
 
         onSubmit: async ({ value }) => {
-            const studentProfileData: IStudentProfile = {
+            const studentProfileData: IStudentProfileInput = {
                 admissionSession: value.admissionSession,
                 discipline: value.discipline,
                 fatherName: value.fatherName,

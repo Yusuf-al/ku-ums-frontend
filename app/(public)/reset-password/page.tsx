@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { Suspense, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "@tanstack/react-form";
 import { toast } from "sonner";
@@ -173,7 +173,7 @@ function FieldErrors({ errors }: { errors: unknown[] }) {
     );
 }
 
-function ResetPasswordPage() {
+function ResetPasswordContent() {
     const router = useRouter();
     const searchParams = useSearchParams();
     const email = searchParams.get("email") ?? "";
@@ -565,4 +565,20 @@ function ResetPasswordPage() {
     );
 }
 
-export default ResetPasswordPage;
+/**
+ * useSearchParams() needs a Suspense boundary so the page can still be
+ * prerendered at build time; the query string is only read in the browser.
+ */
+export default function ResetPasswordPage() {
+    return (
+        <Suspense
+            fallback={
+                <div className="flex h-dvh w-full items-center justify-center bg-slate-50/60">
+                    <Loader2 className="h-6 w-6 animate-spin text-[#00AEEF]" />
+                </div>
+            }
+        >
+            <ResetPasswordContent />
+        </Suspense>
+    );
+}

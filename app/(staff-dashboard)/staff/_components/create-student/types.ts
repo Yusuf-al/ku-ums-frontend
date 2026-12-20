@@ -10,7 +10,7 @@ export interface StudentFormData {
   dateOfBirth: string
   admissionDate: string
   admissionSession: string
-  pastAcademicProfile: IStudentPastAcademicProfile[]
+  pastAcademicProfile?: IStudentPastAcademicProfile[]
 }
 
 export const getTodayDate = () => {
@@ -32,7 +32,7 @@ export interface IStudentProfile {
   dateOfBirth: string
   admissionDate: string
   admissionSession: string
-  pastAcademicProfile: IStudentPastAcademicProfile[]
+  pastAcademicProfile?: IStudentPastAcademicProfile[]
 }
 
 export interface IStudentPastAcademicProfile {

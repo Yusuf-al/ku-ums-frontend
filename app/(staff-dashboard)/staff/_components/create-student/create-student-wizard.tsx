@@ -2,20 +2,16 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ofetch } from "ofetch";
 import { toast } from "sonner";
 import { ArrowLeft, LoaderCircle, Send } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { useCreateUser } from "@/hooks/user.hook";
-import type { IUser } from "@/types/user.types";
 
 import StudentFormProgress from "./student-form-progress";
 import UserCreateStep from "./user-create-step";
 import ProfileCreateStep from "./profile-create-step";
 import FinalReviewStep from "./final-review-step";
-import type { IStudentProfile } from "./types";
 
 import {
     loadUserDraft, clearAllDrafts,
@@ -23,28 +19,27 @@ import {
     type UserDraft,
 } from "@/lib/storage";
 import { useCreateStudent } from "@/hooks/use-student";
+import type { ICreateStudent, IStudentProfileInput } from "@/types/student.type";
 
 export default function CreateStudentWizard() {
     const router = useRouter();
-    const { mutateAsync: createUser } = useCreateUser();
 
     const [ready, setReady] = useState(false); // avoids SSR/localStorage mismatch
     const [step, setStep] = useState(1);
     const [user, setUser] = useState<UserDraft | null>(null);
-    const [profile, setProfile] = useState<IStudentProfile | null>(null);
+    const [profile, setProfile] = useState<IStudentProfileInput | null>(null);
 
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [submitError, setSubmitError] = useState("");
-    // If the user was created but the profile call failed, a retry must not create the user twice.
-    const [createdUserId, setCreatedUserId] = useState<string | null>(null);
 
-    const { mutateAsync: createStudent, isPending } = useCreateStudent()
+    const { mutateAsync: createStudent } = useCreateStudent();
 
     useEffect(() => setReady(true), []);
 
     const goToReview = () => {
         setUser(loadUserDraft());
-        setProfile(loadProfileDraft());
+        // The draft only holds what the form collects; the user id is added on submit.
+        setProfile(loadProfileDraft() as IStudentProfileInput | null);
         setSubmitError("");
         setStep(3);
     };
@@ -59,7 +54,7 @@ export default function CreateStudentWizard() {
         setSubmitError("");
 
         try {
-            const studentData = { ...profile, userId: user.id }
+            const studentData: ICreateStudent = { ...profile, userId: user.id }
             await createStudent(studentData)
 
             clearAllDrafts();

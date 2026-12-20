@@ -1,4 +1,4 @@
-import { IStudentProfile } from "@/types/student.type"
+import { IStudentProfileInput } from "@/types/student.type"
 
 export const USER_KEY = "ku-ums-user-create-draft"
 export const PROFILE_KEY = "ku-ums-student-profile-draft"
@@ -35,17 +35,18 @@ export function saveUserDraft(draft: UserDraft) {
   sessionStorage.setItem(PASSWORD_KEY, password)
 }
 
-export function loadProfileDraft(): IStudentProfile | null {
+// The draft holds only what the form collects (no userId, no term registrations).
+export function loadProfileDraft(): Partial<IStudentProfileInput> | null {
   if (!isBrowser()) return null
   try {
     const raw = localStorage.getItem(PROFILE_KEY)
-    return raw ? (JSON.parse(raw) as IStudentProfile) : null
+    return raw ? (JSON.parse(raw) as Partial<IStudentProfileInput>) : null
   } catch {
     return null
   }
 }
 
-export function saveProfileDraft(profile: IStudentProfile) {
+export function saveProfileDraft(profile: IStudentProfileInput) {
   localStorage.setItem(PROFILE_KEY, JSON.stringify(profile))
 }
 

@@ -3,10 +3,14 @@ import {
   getAllTeacherApi,
   getTeacherAssignCourseDataApi,
   getTeacherAssignCoursesApi,
+  getTeacherAssignedStudentsApi,
   getTeacherClassScheduleApi,
   getTeacherSelfProfileApi,
 } from "@/api/teacher.api"
-import { ITeacherQuery } from "@/types/teacher.types"
+import {
+  ITeacherAssignedStudentsQuery,
+  ITeacherQuery,
+} from "@/types/teacher.types"
 import { useMutation, useQuery } from "@tanstack/react-query"
 import { assignedCourseKey } from "./courses.hook"
 import { ApiResponse, AssignedCourseData } from "@/types/assesment.types"
@@ -15,6 +19,16 @@ export function useTeachers(query?: ITeacherQuery | null) {
   return useQuery({
     queryKey: ["all-teachers", query],
     queryFn: () => getAllTeacherApi(query),
+    placeholderData: (previousData) => previousData,
+  })
+}
+
+export function useTeacherAssignedStudents(
+  query?: ITeacherAssignedStudentsQuery | null
+) {
+  return useQuery({
+    queryKey: ["teacher-assigned-students", query],
+    queryFn: () => getTeacherAssignedStudentsApi(query),
     placeholderData: (previousData) => previousData,
   })
 }

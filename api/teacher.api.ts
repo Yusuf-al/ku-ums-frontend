@@ -1,5 +1,9 @@
 import apiClinet from "@/lib/apiCilent"
-import { ICreateTeacher, ITeacherQuery } from "@/types/teacher.types"
+import {
+  ICreateTeacher,
+  ITeacherAssignedStudentsQuery,
+  ITeacherQuery,
+} from "@/types/teacher.types"
 
 export function createTeacherApi(payload: ICreateTeacher) {
   return apiClinet("/teacher/create-teacher", {
@@ -11,6 +15,14 @@ export function createTeacherApi(payload: ICreateTeacher) {
 export function getAllTeacherApi(query?: ITeacherQuery | null) {
   return apiClinet(`/teacher/all`, {
     // credentials: "include",
+    query: query ?? undefined,
+  })
+}
+
+export function getTeacherAssignedStudentsApi(
+  query?: ITeacherAssignedStudentsQuery | null
+) {
+  return apiClinet(`/teacher/assigned-students`, {
     query: query ?? undefined,
   })
 }

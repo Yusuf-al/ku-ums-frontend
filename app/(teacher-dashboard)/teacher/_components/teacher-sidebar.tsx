@@ -21,7 +21,7 @@ const navigation = [
   { label: "Class Schedule", href: `${rootRoute}/schedule`, icon: CalendarDays },
   { label: "Attendance", href: `${rootRoute}/attendance`, icon: ClipboardCheck },
   { label: "Assessments & Grades", href: `${rootRoute}/assessments`, icon: FileCheck },
-  { label: "My Students", href: `${rootRoute}/students`, icon: Users },
+  { label: "My Students", href: `${rootRoute}/my-students`, icon: Users },
   { label: "Chat Groups", href: chatsRoute, icon: MessagesSquare },
   { label: "Announcements", href: `${rootRoute}/announcements`, icon: Megaphone },
   { label: "Settings", href: `${rootRoute}/settings`, icon: Settings },

@@ -142,3 +142,55 @@ export interface ITeacherAssignedCoursesResponse {
   message: string
   data: ITeacherAssignedCourse[]
 }
+
+export interface ITeacherAssignedStudentsQuery {
+  page?: number
+  limit?: number
+  courseId?: string
+}
+
+export interface ITeacherAssignedStudent {
+  id: string
+  user: {
+    id: string
+    uid: string
+    name: string
+    email: string
+    phone?: string | null
+    profileImage?: string | null
+    status: string
+  }
+  courses: {
+    offeredCourseId: string
+    course: {
+      id: string
+      courseCode: string
+      title: string
+      credit: number
+    }
+    discipline: {
+      id: string
+      name: string
+      code: string
+    }
+    term: {
+      id: string
+      name: string
+      academicSession: string
+    }
+  }[]
+  totalAssignedCourses: number
+}
+
+export interface ITeacherAssignedStudentsResponse {
+  success: boolean
+  statusCode: number
+  message: string
+  meta: {
+    page: number
+    limit: number
+    total: number
+    totalPage: number
+  }
+  data: ITeacherAssignedStudent[]
+}

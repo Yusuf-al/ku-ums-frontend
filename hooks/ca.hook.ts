@@ -7,6 +7,7 @@ import type {
 } from "@/types/ca.types"
 import {
   courseAssessmentDataApi,
+  deleteCourseAssessmentApi,
   inputCourseAssessmentMarksApi,
   teacherAssessmentsDataApi,
   updateCourseAssessmentDataApi,
@@ -67,5 +68,24 @@ export function useInputCourseAssessmentMarks(assessmentId: string) {
       queryClient.invalidateQueries({
         queryKey: courseAssessmentKey(assessmentId),
       }),
+  })
+}
+
+export function useDeleteCourseAssessment(assessmentId: string) {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: () => deleteCourseAssessmentApi(assessmentId),
+
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: courseAssessmentKey(assessmentId),
+      })
+
+      // Refresh the course assessment list
+      queryClient.invalidateQueries({
+        queryKey: ["assigned-course-data"],
+      })
+    },
   })
 }

@@ -32,3 +32,10 @@ export const inputCourseAssessmentMarksApi = async (
     body: JSON.stringify(payload),
   })
 }
+
+export const deleteCourseAssessmentApi = async (assessmentId: string) => {
+  return apiClinet(`/course-assessment/assessment/${assessmentId}`, {
+    method: "DELETE",
+    credentials: "include",
+  })
+}

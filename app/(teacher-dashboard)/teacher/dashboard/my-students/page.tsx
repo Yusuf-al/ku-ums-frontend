@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useMemo } from "react";
+import { Suspense, useMemo } from "react";
 import { Users, BookOpen } from "lucide-react";
 
 import { Card, CardContent } from "@/components/ui/card";
@@ -21,6 +21,10 @@ import { DataPagination } from "@/components/shared/customePagination";
 
 import { TeacherStudentsList } from "../../_components/teacher-student/teacher-students-list";
 
+/* -------------------------------------------------------------------------- */
+/* Helpers                                                                    */
+/* -------------------------------------------------------------------------- */
+
 const getPositiveNumber = (
     value: string | null,
     fallback: number
@@ -32,15 +36,45 @@ const getPositiveNumber = (
         : fallback;
 };
 
-function MyStudentPage() {
+/* -------------------------------------------------------------------------- */
+/* Loading fallback                                                           */
+/* -------------------------------------------------------------------------- */
+
+function MyStudentsLoading() {
+    return (
+        <div className="w-full space-y-6 p-4 sm:p-5 lg:p-6 xl:p-8">
+            <div className="space-y-2">
+                <div className="h-8 w-48 animate-pulse rounded-lg bg-slate-200" />
+                <div className="h-4 w-72 animate-pulse rounded-lg bg-slate-100" />
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+                <div className="h-28 animate-pulse rounded-2xl bg-slate-100" />
+                <div className="h-28 animate-pulse rounded-2xl bg-slate-100" />
+            </div>
+
+            <div className="h-16 animate-pulse rounded-2xl bg-slate-100" />
+
+            <div className="h-72 animate-pulse rounded-2xl bg-slate-100" />
+        </div>
+    );
+}
+
+/* -------------------------------------------------------------------------- */
+/* Main page content                                                          */
+/* -------------------------------------------------------------------------- */
+
+function MyStudentPageContent() {
     const { getQuery } = useQueryFilter();
 
-    // URL pagination and filters
+    // URL pagination
     const page = getPositiveNumber(getQuery("page"), 1);
     const limit = getPositiveNumber(getQuery("limit"), 10);
 
-    // No courseId means fetch all students from assigned courses
+    // URL course filter
+    // If no course is selected, fetch all assigned-course students.
     const selectedCourseId = getQuery("courseId");
+
     const courseId =
         selectedCourseId && selectedCourseId !== "all"
             ? selectedCourseId
@@ -64,7 +98,7 @@ function MyStudentPage() {
     const students = studentsQuery.data?.data ?? [];
     const meta = studentsQuery.data?.meta;
 
-    // Course filter options
+    // Course dropdown options
     const courseOptions = useMemo(
         () =>
             assignedCourses.map((item: any) => ({
@@ -74,6 +108,7 @@ function MyStudentPage() {
         [assignedCourses]
     );
 
+    // Filter configuration
     const filters: FilterConfig[] = [
         {
             type: "select",
@@ -110,7 +145,7 @@ function MyStudentPage() {
             {/* Statistics */}
             <div className="grid gap-4 sm:grid-cols-2">
 
-                {/* Total students */}
+                {/* Total unique students */}
                 <Card className="rounded-2xl border-slate-200 shadow-sm">
                     <CardContent className="flex items-center gap-4 p-5">
                         <div className="flex size-11 items-center justify-center rounded-xl bg-cyan-50 text-cyan-700">
@@ -191,4 +226,14 @@ function MyStudentPage() {
     );
 }
 
-export default MyStudentPage;
+/* -------------------------------------------------------------------------- */
+/* Page with Suspense boundary                                                */
+/* -------------------------------------------------------------------------- */
+
+export default function MyStudentPage() {
+    return (
+        <Suspense fallback={<MyStudentsLoading />}>
+            <MyStudentPageContent />
+        </Suspense>
+    );
+}

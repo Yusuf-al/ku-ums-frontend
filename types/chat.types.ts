@@ -39,6 +39,7 @@ export interface ChatReplyPreview {
   type: ChatMessageType
   /** Returned by the backend so quoted replies never depend on the members list. */
   sender?: { user?: { id: string; name: string } | null } | null
+  fileName?: string | null
 }
 
 export interface ChatMessage {
@@ -55,6 +56,12 @@ export interface ChatMessage {
   sender: ChatMember
   replyTo: ChatReplyPreview | null
   readReceipts: ChatReadReceipt[]
+  fileUrl?: string | null
+  fileName?: string | null
+  filePublicId?: string | null
+  fileMimeType?: string | null
+  fileSize?: number | null
+  fileResourceType?: "image" | "video" | "raw" | null
 }
 
 export interface ChatGroup {
@@ -83,4 +90,13 @@ export interface SocketAck<T = unknown> {
   success: boolean
   message?: string
   data?: T
+}
+
+export interface ChatAttachment {
+  fileUrl: string
+  filePublicId: string
+  fileName: string
+  fileMimeType: string
+  fileSize: number
+  fileResourceType: "image" | "video" | "raw"
 }

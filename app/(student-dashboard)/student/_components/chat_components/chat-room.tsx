@@ -10,7 +10,7 @@ import { MessageComposer } from "./message-composer";
 import { SeenByModal } from "./seen-by-modal";
 import { ChatSettingsPanel } from "./chat-settings-panel";
 
-import type { ChatGroup, ChatMessage } from "@/types/chat.types";
+import type { ChatAttachment, ChatGroup, ChatMessage } from "@/types/chat.types";
 
 import {
   canManageGroup,
@@ -78,21 +78,19 @@ export function ChatRoom({ group, backHref }: ChatRoomProps) {
   }, []);
 
   const handleSubmit = useCallback(
-    async (content: string) => {
-      try {
-        if (editing) {
-          await room.edit(editing.id, content);
-        } else {
-          await room.send({
-            content,
-            replyToMessageId: replyTo?.id ?? null,
-          });
-        }
-
-        clearContext();
-      } catch (error) {
-        console.error("Message operation failed:", error);
+    async (content: string, attachment?: ChatAttachment) => {
+      // Errors are rethrown so the composer can show them and keep the draft.
+      if (editing) {
+        await room.edit(editing.id, content);
+      } else {
+        await room.send({
+          content,
+          attachment: attachment ?? null,
+          replyToMessageId: replyTo?.id ?? null,
+        });
       }
+
+      clearContext();
     },
     [editing, replyTo, room, clearContext],
   );
@@ -195,6 +193,7 @@ export function ChatRoom({ group, backHref }: ChatRoomProps) {
       />
 
       <MessageComposer
+        groupId={group.id}
         canSend={allowed}
         blockedReason={sendBlockedReason(me.role, policy)}
         replyTo={replyTo}

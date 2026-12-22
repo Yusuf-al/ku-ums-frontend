@@ -1,10 +1,11 @@
 "use client";
 
-import type { ReactNode } from "react";
 import { CornerUpLeft, Pencil } from "lucide-react";
 
 import { MemberAvatar, RoleBadge } from "./member-avatar";
 import { ReadReceipt } from "./read-receipt";
+import { LinkifiedText } from "./linkified-text";
+import { MessageAttachment } from "./message-attachment";
 
 import type { ChatMember, ChatMessage } from "@/types/chat.types";
 import { formatTime } from "@/lib/formateDate";
@@ -26,25 +27,11 @@ interface MessageBubbleProps {
   onJumpTo: (messageId: string) => void;
 }
 
-const URL_PATTERN = /(https?:\/\/[^\s<]+[^\s<.,;:!?)"'\]])/g;
-
-/** Turns http(s) links into anchors. split() with a capture group puts links at odd indexes. */
-function renderContent(text: string, mine: boolean): ReactNode[] {
-  return text.split(URL_PATTERN).map((part, index) =>
-    index % 2 === 1 ? (
-      <a
-        key={index}
-        href={part}
-        target="_blank"
-        rel="noopener noreferrer"
-        className={`break-all underline underline-offset-2 ${mine ? "text-white" : "text-[#007FAE]"}`}
-      >
-        {part}
-      </a>
-    ) : (
-      part
-    ),
-  );
+/** Short label for a quoted message that has no text (attachment-only). */
+function quotedFallback(type?: string, fileName?: string | null) {
+  if (type === "IMAGE") return "📷 Photo";
+  if (type === "FILE") return fileName ? `📎 ${fileName}` : "📎 File";
+  return "Original message was deleted";
 }
 
 export function MessageBubble({
@@ -73,7 +60,11 @@ export function MessageBubble({
     : "";
   const quotedText = quoted?.content?.trim()
     ? quoted.content
-    : "Original message was deleted";
+    : quotedFallback(quoted?.type, quoted?.fileName);
+
+  const hasAttachment = Boolean(message.fileUrl);
+  const hasText = Boolean(message.content?.trim());
+  const mediaOnly = hasAttachment && !hasText;
 
   // Messenger-style grouping: tighten the corners that touch a neighbouring bubble.
   const shape = mine
@@ -152,14 +143,22 @@ export function MessageBubble({
             )}
 
             {/* Text + inline meta (time, edited, ticks) */}
-            <div className="relative">
-              <p className="whitespace-pre-wrap break-words">
-                {renderContent(message.content ?? "", mine)}
-                <span aria-hidden className={`inline-block align-bottom ${spacer}`} />
-              </p>
+            {hasAttachment && (
+              <div className={hasText ? "mb-1.5" : ""}>
+                <MessageAttachment message={message} mine={mine} />
+              </div>
+            )}
+
+            <div className={mediaOnly ? "mt-1 flex justify-end" : "relative"}>
+              {hasText && (
+                <p className="whitespace-pre-wrap break-words">
+                  <LinkifiedText text={message.content ?? ""} mine={mine} />
+                  <span aria-hidden className={`inline-block align-bottom ${spacer}`} />
+                </p>
+              )}
 
               <span
-                className={`absolute -bottom-0.5 right-0 flex items-center gap-1 text-[10px] leading-none ${mine ? "text-white/75" : "text-slate-400"
+                className={`${mediaOnly ? "" : "absolute -bottom-0.5 right-0"} flex items-center gap-1 text-[10px] leading-none ${mine ? "text-white/75" : "text-slate-400"
                   }`}
               >
                 {message.editedAt && <span>edited</span>}

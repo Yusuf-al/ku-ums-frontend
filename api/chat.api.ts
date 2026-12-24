@@ -248,6 +248,24 @@ export function markChatMessagesReadApi(groupId: string, messageIds: string[]) {
   )
 }
 
+export interface UnreadCount {
+  groupId: string
+  offeredCourseId: string
+  unreadCount: number
+}
+
+export function getChatUnreadCountsApi() {
+  return unwrap<UnreadCount[]>(
+    apiClinet("/chat/unread-counts", { method: "GET" })
+  )
+}
+
+export function markChatRoomReadApi(groupId: string) {
+  return unwrap<ReadReceiptRow[]>(
+    apiClinet(`/chat/groups/${groupId}/read-all`, { method: "POST" })
+  )
+}
+
 export function updateChatPolicyApi(
   groupId: string,
   messagePolicy: ChatMessagePolicy
@@ -290,6 +308,8 @@ export const chatApi = {
   createMessage: createChatMessageApi,
   editMessage: editChatMessageApi,
   markRead: markChatMessagesReadApi,
+  markRoomRead: markChatRoomReadApi,
+  getUnreadCounts: getChatUnreadCountsApi,
   updatePolicy: updateChatPolicyApi,
   updateMemberPermission: updateChatMemberPermissionApi,
   assignModerator: assignChatModeratorApi,

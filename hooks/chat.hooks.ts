@@ -926,13 +926,39 @@ export function useChatRoom(groupId: string) {
             : await chatApi.markRead(groupId, chunk)
 
           applyReceipts(receipts)
+          qc.invalidateQueries({ queryKey: ["chat", "unread"] })
         } catch (error) {
           console.error("Could not mark messages as read:", error)
         }
       }
     },
-    [groupId, applyReceipts]
+    [groupId, applyReceipts, qc]
   )
+
+  // Opening the room (or returning to its tab) reads everything in it,
+  // including older messages that are not loaded yet.
+  useEffect(() => {
+    if (!groupId) return
+
+    const readAll = async () => {
+      if (document.visibilityState !== "visible") return
+
+      try {
+        const socket = getChatSocket()
+        const receipts = socket.connected
+          ? await emitWithAck<Receipt[]>(socket, "chat:read-all", { groupId })
+          : await chatApi.markRoomRead(groupId)
+        applyReceipts(receipts)
+        qc.invalidateQueries({ queryKey: ["chat", "unread"] })
+      } catch (error) {
+        console.error("Could not mark the room as read:", error)
+      }
+    }
+
+    void readAll()
+    document.addEventListener("visibilitychange", readAll)
+    return () => document.removeEventListener("visibilitychange", readAll)
+  }, [groupId, qc, applyReceipts])
 
   const typingRef = useRef({ lastSent: 0 })
 

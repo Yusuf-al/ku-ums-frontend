@@ -1,4 +1,6 @@
 "use client";
+import { useUnreadCounts } from "@/hooks/chat-unread.hooks";
+import { UnreadBadge } from "./chat_components/unread-badge";
 
 import { useState } from "react";
 import Link from "next/link";
@@ -47,6 +49,7 @@ function ChatGroupsNav({ pathname, courses, isLoading, onNavigate }: ChatGroupsN
   const sectionActive = pathname === chatsRoute || pathname.startsWith(`${chatsRoute}/`);
   // Starts open when the user lands on a chat page; afterwards the user controls it.
   const [open, setOpen] = useState(sectionActive);
+  const unread = useUnreadCounts();
 
   // Only courses whose chat group exists get a link.
   const chatCourses = courses.filter((course) => course.chatGroup);
@@ -61,6 +64,7 @@ function ChatGroupsNav({ pathname, courses, isLoading, onNavigate }: ChatGroupsN
       >
         <MessagesSquare size={19} />
         <span className="flex-1 text-left">Chat Groups</span>
+        {!open && <UnreadBadge count={unread.total} />}
         <ChevronDown size={16} className={`transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
 
@@ -83,10 +87,13 @@ function ChatGroupsNav({ pathname, courses, isLoading, onNavigate }: ChatGroupsN
                 onClick={onNavigate}
                 aria-current={active ? "page" : undefined}
                 title={item.course.title}
-                className={`block rounded-lg px-2 py-2 text-xs transition ${active ? "bg-[#E8F7FD] font-semibold text-[#007FAE]" : "text-slate-600 hover:bg-slate-50 hover:text-[#007FAE]"}`}
+                className={`flex items-center gap-2 rounded-lg px-2 py-2 text-xs transition ${active ? "bg-[#E8F7FD] font-semibold text-[#007FAE]" : "text-slate-600 hover:bg-slate-50 hover:text-[#007FAE]"}`}
               >
-                <span className="block font-semibold">{item.course.courseCode}</span>
-                <span className="block truncate text-[11px] font-normal text-slate-500">{item.course.title}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block font-semibold">{item.course.courseCode}</span>
+                  <span className="block truncate text-[11px] font-normal text-slate-500">{item.course.title}</span>
+                </span>
+                <UnreadBadge count={unread.byCourse[item.id]} />
               </Link>
             );
           })}

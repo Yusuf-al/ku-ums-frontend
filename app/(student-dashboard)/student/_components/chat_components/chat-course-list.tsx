@@ -1,4 +1,6 @@
 "use client";
+import { useUnreadCounts } from "@/hooks/chat-unread.hooks";
+import { UnreadBadge } from "./unread-badge";
 
 import Link from "next/link";
 import { ChevronRight, MessagesSquare } from "lucide-react";
@@ -18,6 +20,8 @@ interface ChatCourseListProps {
 
 /** Landing view for "Chat Groups": one card per course for the current term. */
 export function ChatCourseList({ items, isLoading, emptyText = "No courses available for chat yet." }: ChatCourseListProps) {
+  const unread = useUnreadCounts();
+
   return (
     <div>
       <div className="mb-5">
@@ -49,6 +53,7 @@ export function ChatCourseList({ items, isLoading, emptyText = "No courses avail
               <span className="block text-sm font-bold text-[#123B59]">{item.code}</span>
               <span className="block truncate text-xs text-slate-500">{item.title}</span>
             </span>
+            <UnreadBadge count={unread.byCourse[item.id]} />
             <ChevronRight size={18} className="text-slate-300 transition group-hover:text-[#007FAE]" />
           </Link>
         ))}

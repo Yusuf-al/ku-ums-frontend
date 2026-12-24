@@ -9,8 +9,9 @@ import type {
 } from "@/types/attendance.types";
 import { AssignedCourseStudent } from "@/types/student.type";
 import type { StudentCourseSummary } from "@/hooks/attendance.hook";
-import { getAttendanceLevel, LEVEL_COLORS } from "@/lib/attendance.utils";
+
 import AttendanceToggle from "./attendance-toggle";
+import { getAttendanceLevel, LEVEL_COLORS } from "@/lib/attendance.utils";
 
 interface AttendanceStudentTableProps {
     students: AssignedCourseStudent[];

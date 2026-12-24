@@ -1,0 +1,469 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useParams, useRouter } from "next/navigation";
+import Link from "next/link";
+
+import {
+    ArrowLeft,
+    AlertCircle,
+    CheckCircle2,
+    ClipboardCheck,
+    Loader2,
+} from "lucide-react";
+
+import { toast } from "sonner";
+
+import { Button } from "@/components/ui/button";
+
+import {
+    useCheckedMarkedAttendace,
+    useCreateAttendance,
+} from "@/hooks/attendance.hook";
+
+import { useSingleOfferedCourse } from "@/hooks/courses.hook";
+import { useClassScheduleById } from "@/hooks/cs.hooks";
+
+import type { OfferedCourseDetails } from "@/types/course.types";
+
+import type {
+    AttendanceStatus,
+    ICheckMarkedAttendance,
+    ICheckMarkedAttendanceResponse,
+    ICreateAttendance,
+} from "@/types/attendance.types";
+
+import AttendanceStudentTable from "../../../_components/attendance/attendance-student-table";
+import AttendanceConfirmDialog from "../../../_components/attendance/attendance-confirm-dialog";
+import AttendanceSessionBanner from "../../../_components/attendance/attendance-session-banner";
+import { ClassScheduleItem } from "@/types/schedule.types";
+
+
+
+const ATTENDANCE_HOME = "/teacher/dashboard/attendance";
+
+const PAGE_CLASS =
+    "mx-auto w-full max-w-[1800px] px-[clamp(0.5rem,1.5vw,1.5rem)] py-4";
+
+// Use browser-local date instead of UTC date.
+const getLocalDate = () => {
+    const now = new Date();
+
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, "0");
+    const day = String(now.getDate()).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+};
+
+
+const normalizeAttendanceResponse = (
+    response: any,
+): ICheckMarkedAttendanceResponse => {
+    return (
+        response?.data?.data ??
+        response?.data ??
+        response
+    ) as ICheckMarkedAttendanceResponse;
+};
+
+
+export default function OfferedCourseAttendancePage() {
+    const params = useParams<{ classScheduleId: string }>();
+    const router = useRouter();
+
+    const classScheduleId = params.classScheduleId;
+
+
+    const {
+        data: scheduleResponse,
+        isPending: scheduleLoading,
+        isError: scheduleError,
+    } = useClassScheduleById(classScheduleId);
+
+    const schedule: ClassScheduleItem | undefined =
+        scheduleResponse?.data;
+
+    const offeredCourseId = schedule?.offeredCourse.id ?? "";
+
+    const {
+        data: courseResponse,
+        isPending: courseLoading,
+        isError: courseError,
+    } = useSingleOfferedCourse(offeredCourseId);
+
+    const course: OfferedCourseDetails | undefined =
+        courseResponse?.data;
+
+    const students = course?.studentRegistrations ?? [];
+
+    const {
+        mutateAsync: createAttendance,
+        isPending: attendanceSubmitting,
+    } = useCreateAttendance();
+
+    const {
+        mutateAsync: checkMarkedAttendance,
+        isPending: attendanceLoading,
+    } = useCheckedMarkedAttendace(classScheduleId);
+
+    const [attendance, setAttendance] = useState<
+        Record<string, AttendanceStatus>
+    >({});
+
+    const [isAttendanceMarked, setIsAttendanceMarked] =
+        useState(false);
+
+    const [attendanceCheckDone, setAttendanceCheckDone] =
+        useState(false);
+
+    const [markedSession, setMarkedSession] =
+        useState<ICheckMarkedAttendanceResponse["session"]>(null);
+
+    const [confirmOpen, setConfirmOpen] = useState(false);
+
+    useEffect(() => {
+        if (!schedule || !course) return;
+
+        let isMounted = true;
+
+        const checkAttendance = async () => {
+            setAttendanceCheckDone(false);
+            setIsAttendanceMarked(false);
+            setMarkedSession(null);
+
+            try {
+                const payload: ICheckMarkedAttendance = {
+                    courseId: schedule.offeredCourse.id,
+                    sessionDate: getLocalDate(),
+                    startTime: schedule.startTime,
+                    endTime: schedule.endTime,
+                };
+
+                const response = await checkMarkedAttendance(payload);
+
+                const result = normalizeAttendanceResponse(response);
+
+                if (!isMounted) return;
+
+                const attendanceMap: Record<string, AttendanceStatus> = {};
+
+                // Map existing attendance using student database IDs.
+                if (result.alreadyMarked) {
+                    result.students.forEach((item) => {
+                        attendanceMap[item.student.id] = item.status;
+                    });
+
+                    setIsAttendanceMarked(true);
+                    setMarkedSession(result.session);
+                } else {
+                    setIsAttendanceMarked(false);
+                    setMarkedSession(null);
+                }
+
+                // Include all registered students.
+                // Any student without a saved record stays NOT_MARKED.
+                course.studentRegistrations.forEach((item) => {
+                    const studentId = item.registration.student.id;
+
+                    attendanceMap[studentId] ??= "NOT_MARKED";
+                });
+
+                setAttendance(attendanceMap);
+                setAttendanceCheckDone(true);
+            } catch (error) {
+                console.error("Attendance check error:", error);
+
+                if (isMounted) {
+                    toast.error("Unable to check existing attendance.");
+                    setAttendanceCheckDone(false);
+                }
+            }
+        };
+
+        checkAttendance();
+
+        return () => {
+            isMounted = false;
+        };
+    }, [schedule?.id, course?.id, checkMarkedAttendance]);
+
+
+    const statusOf = (studentId: string): AttendanceStatus =>
+        attendance[studentId] ?? "NOT_MARKED";
+
+    const totalStudents = students.length;
+
+    const countOf = (status: AttendanceStatus) =>
+        students.filter(
+            (item) =>
+                statusOf(item.registration.student.id) === status,
+        ).length;
+
+    const presentCount = countOf("PRESENT");
+    const absentCount = countOf("ABSENT");
+    const notMarkedCount = countOf("NOT_MARKED");
+
+    const handleStatusChange = (
+        studentId: string,
+        status: AttendanceStatus,
+    ) => {
+        if (isAttendanceMarked) return;
+
+        setAttendance((previous) => ({
+            ...previous,
+            [studentId]: status,
+        }));
+    };
+
+    const handleMarkAllPresent = () => {
+        if (isAttendanceMarked) return;
+
+        const updatedAttendance: Record<string, AttendanceStatus> = {};
+
+        students.forEach((item) => {
+            updatedAttendance[item.registration.student.id] = "PRESENT";
+        });
+
+        setAttendance(updatedAttendance);
+
+        toast.success("All students marked as present.");
+    };
+
+    // --------------------------------------------------
+    // 8. Open confirmation dialog
+    // --------------------------------------------------
+
+    const handleOpenConfirmation = () => {
+        if (isAttendanceMarked) {
+            toast.error("Attendance has already been submitted.");
+            return;
+        }
+
+        if (!students.length) {
+            toast.error("There are no registered students.");
+            return;
+        }
+
+        if (notMarkedCount > 0) {
+            toast.error(
+                `${notMarkedCount} student(s) are not marked yet. Please mark everyone.`,
+            );
+            return;
+        }
+
+        setConfirmOpen(true);
+    };
+
+    // --------------------------------------------------
+    // 9. Submit attendance
+    // --------------------------------------------------
+
+    const handleConfirmSubmit = async () => {
+        if (!schedule || isAttendanceMarked) return;
+
+        const payload: ICreateAttendance = {
+            offeredCourseId: schedule.offeredCourse.id,
+            classScheduleId: schedule.id,
+
+            attendances: students.map((item) => ({
+                studentId: item.registration.student.id,
+                status: statusOf(
+                    item.registration.student.id,
+                ) as Exclude<AttendanceStatus, "NOT_MARKED">,
+            })),
+        };
+
+        try {
+            await createAttendance(payload);
+
+            toast.success("Attendance submitted successfully.");
+
+            setConfirmOpen(false);
+
+            router.refresh();
+        } catch (error) {
+            console.error("Attendance submission error:", error);
+
+            toast.error("Failed to submit attendance.");
+        }
+    };
+
+    if (
+        scheduleLoading ||
+        (schedule && courseLoading)
+    ) {
+        return (
+            <div className={`${PAGE_CLASS} space-y-5`}>
+                <div className="h-8 w-64 animate-pulse rounded bg-muted" />
+                <div className="h-36 animate-pulse rounded-xl border bg-muted/40" />
+                <div className="h-64 animate-pulse rounded-xl border bg-muted/40" />
+            </div>
+        );
+    }
+
+
+    if (scheduleError || !schedule || courseError || !course) {
+        return (
+            <div className={PAGE_CLASS}>
+                <div className="flex flex-col items-center justify-center rounded-xl border border-dashed py-16 text-center">
+                    <AlertCircle className="mb-3 h-10 w-10 text-destructive" />
+
+                    <h2 className="font-semibold">
+                        Unable to Load Attendance Information
+                    </h2>
+
+                    <p className="mt-1 text-sm text-muted-foreground">
+                        The class schedule or its course could not be loaded.
+                    </p>
+
+                    <Button
+                        className="mt-4"
+                        variant="outline"
+                        onClick={() => router.push(ATTENDANCE_HOME)}
+                    >
+                        Back to Attendance
+                    </Button>
+                </div>
+            </div>
+        );
+    }
+
+    const todayName = new Date()
+        .toLocaleDateString("en-US", {
+            weekday: "long",
+        })
+        .toUpperCase();
+
+    const isScheduledToday = schedule.day === todayName;
+
+    return (
+        <div className={`${PAGE_CLASS} space-y-6`}>
+            {/* Back button */}
+
+            <div>
+                <Button variant="ghost" className="-ml-3" >
+                    <Link href={ATTENDANCE_HOME} className=" flex justify-between gap-1">
+                        <ArrowLeft className="mr-2 h-4 w-4" />
+                        Back to Courses
+                    </Link>
+                </Button>
+            </div>
+
+            {/* Course + class schedule banner */}
+
+            <AttendanceSessionBanner
+                course={course}
+                schedule={schedule}
+                totalStudents={totalStudents}
+                isScheduledToday={isScheduledToday}
+            />
+
+            {/* Attendance check loading */}
+
+            {!attendanceCheckDone ? (
+                <div className="flex items-center justify-center gap-2 rounded-xl border bg-card p-8 text-sm text-muted-foreground">
+                    <Loader2 className="h-5 w-5 animate-spin" />
+                    Checking existing attendance...
+                </div>
+            ) : (
+                <>
+                    {/* Already marked status banner */}
+
+                    {isAttendanceMarked && (
+                        <div className="flex items-start gap-3 rounded-xl border border-green-500/30 bg-green-500/5 p-4">
+                            <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-green-600" />
+
+                            <div>
+                                <h3 className="font-semibold text-green-700">
+                                    Attendance Already Submitted
+                                </h3>
+
+                                <p className="mt-1 text-sm text-muted-foreground">
+                                    Attendance has already been marked for this session.
+                                    The records below are read-only.
+                                </p>
+
+                                {markedSession && (
+                                    <p className="mt-2 text-xs text-muted-foreground">
+                                        Session: {markedSession.startTime} -{" "}
+                                        {markedSession.endTime}
+                                    </p>
+                                )}
+                            </div>
+                        </div>
+                    )}
+
+                    {/* New attendance banner */}
+
+                    {!isAttendanceMarked && (
+                        <div className="flex items-start gap-3 rounded-xl border border-blue-500/30 bg-blue-500/5 p-4">
+                            <ClipboardCheck className="mt-0.5 h-5 w-5 shrink-0 text-blue-600" />
+
+                            <div>
+                                <h3 className="font-semibold">
+                                    Attendance Not Marked
+                                </h3>
+
+                                <p className="mt-1 text-sm text-muted-foreground">
+                                    Select the attendance status for each registered
+                                    student and submit when finished.
+                                </p>
+                            </div>
+                        </div>
+                    )}
+
+                    <AttendanceStudentTable
+                        students={students}
+                        attendance={attendance}
+                        readOnly={isAttendanceMarked}
+                        onStatusChange={handleStatusChange}
+                        onMarkAllPresent={handleMarkAllPresent}
+                    />
+
+                    <div className="flex flex-col gap-4 rounded-xl border bg-card p-5 sm:flex-row sm:items-center sm:justify-between">
+                        <div>
+                            <h3 className="font-semibold">
+                                Attendance Summary
+                            </h3>
+
+                            <p className="mt-1 text-sm text-muted-foreground">
+                                Present: {presentCount} | Absent: {absentCount} |
+                                Not marked: {notMarkedCount}
+                            </p>
+                        </div>
+
+                        {!isAttendanceMarked && (
+                            <Button
+                                onClick={handleOpenConfirmation}
+                                isDisabled={
+                                    attendanceSubmitting ||
+                                    attendanceLoading ||
+                                    students.length === 0 ||
+                                    notMarkedCount > 0
+                                }
+                            >
+                                Review & Submit Attendance
+                            </Button>
+                        )}
+                    </div>
+                </>
+            )}
+
+            {/* Confirmation dialog */}
+
+            {!isAttendanceMarked && (
+                <AttendanceConfirmDialog
+                    open={confirmOpen}
+                    onOpenChange={setConfirmOpen}
+                    totalStudents={totalStudents}
+                    presentCount={presentCount}
+                    absentCount={absentCount}
+                    notMarkedCount={notMarkedCount}
+                    isLoading={attendanceSubmitting}
+                    onConfirm={handleConfirmSubmit}
+                />
+            )}
+        </div>
+    );
+}

@@ -43,3 +43,13 @@ export function getCourseStudentAttendanceAndMarksApi(offeredCourseId: string) {
     credentials: "include",
   })
 }
+
+export function getStudentCourseAttendanceHistoryApi(
+  offeredCourseId: string,
+  studentId: string
+) {
+  return apiClinet(
+    `/attendance/${offeredCourseId}/students/${studentId}/history`,
+    { credentials: "include" }
+  )
+}

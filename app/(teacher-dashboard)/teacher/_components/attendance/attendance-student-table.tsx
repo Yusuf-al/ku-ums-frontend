@@ -8,6 +8,9 @@ import type {
     AttendanceStatus,
 } from "@/types/attendance.types";
 import { AssignedCourseStudent } from "@/types/student.type";
+import type { StudentCourseSummary } from "@/hooks/attendance.hook";
+import { getAttendanceLevel, LEVEL_COLORS } from "@/lib/attendance.utils";
+import AttendanceToggle from "./attendance-toggle";
 
 interface AttendanceStudentTableProps {
     students: AssignedCourseStudent[];
@@ -19,25 +22,11 @@ interface AttendanceStudentTableProps {
     onMarkAllPresent: () => void;
     /** Saved attendance: show statuses as plain badges, no controls. */
     readOnly?: boolean;
+    summaries?: StudentCourseSummary[];
+    summaryState: "loading" | "error" | "ready";
+    onViewHistory: (student: { id: string; name: string; code: string }) => void;
+    highlightUnmarked?: boolean;
 }
-
-const ATTENDANCE_OPTIONS: {
-    value: AttendanceStatus;
-    label: string;
-}[] = [
-        { value: "NOT_MARKED", label: "Not Marked" },
-        { value: "PRESENT", label: "Present" },
-        { value: "ABSENT", label: "Absent" },
-    ];
-
-const STATUS_BADGE_STYLES: Partial<Record<AttendanceStatus, string>> = {
-    PRESENT: "bg-green-500/10 text-green-700",
-    ABSENT: "bg-red-500/10 text-red-700",
-};
-
-const getStatusLabel = (status: AttendanceStatus) =>
-    ATTENDANCE_OPTIONS.find((option) => option.value === status)?.label ??
-    status.charAt(0) + status.slice(1).toLowerCase().replaceAll("_", " ");
 
 export default function AttendanceStudentTable({
     students,
@@ -45,6 +34,10 @@ export default function AttendanceStudentTable({
     onStatusChange,
     onMarkAllPresent,
     readOnly = false,
+    summaries,
+    summaryState,
+    onViewHistory,
+    highlightUnmarked = false,
 }: AttendanceStudentTableProps) {
     if (!students.length) {
         return (
@@ -107,7 +100,7 @@ export default function AttendanceStudentTable({
                                 </th>
 
                                 <th className="px-4 py-3 text-left font-semibold">
-                                    Admission Session
+                                    Student Attendance
                                 </th>
 
                                 <th className="px-4 py-3 text-left font-semibold">
@@ -121,10 +114,19 @@ export default function AttendanceStudentTable({
                                 const student = item.registration.student;
                                 const status = attendance[student.id] ?? "NOT_MARKED";
 
+                                const summary = summaries?.find(
+                                    (s) => s.studentId === student.id,
+                                );
+                                const total = summary?.totalConductedLectures ?? 0;
+                                const level = LEVEL_COLORS[
+                                    getAttendanceLevel(summary?.attendancePercentage ?? 0)
+                                ];
+                                const unmarked = highlightUnmarked && status === "NOT_MARKED";
+
                                 return (
                                     <tr
                                         key={student.id}
-                                        className="transition-colors hover:bg-muted/30"
+                                        className={unmarked ? "bg-amber-50" : "transition-colors hover:bg-muted/30"}
                                     >
                                         <td className="px-4 py-3">
                                             {index + 1}
@@ -145,40 +147,48 @@ export default function AttendanceStudentTable({
                                         </td>
 
                                         <td className="px-4 py-3">
-                                            {student.admissionSession}
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    onViewHistory({
+                                                        id: student.id,
+                                                        name: student.user.name,
+                                                        code: String(student.studentId),
+                                                    })
+                                                }
+                                                aria-label={`View attendance history of ${student.user.name}`}
+                                                className={`rounded-lg border px-3 py-1.5 text-left hover:border-cyan-600 ${total ? level.bg : ""}`}
+                                            >
+                                                {summaryState === "loading" ? (
+                                                    <span className="text-muted-foreground">Loading...</span>
+                                                ) : summaryState === "error" ? (
+                                                    <span className="text-muted-foreground">Unavailable</span>
+                                                ) : total ? (
+                                                    <>
+                                                        <span className={`block font-semibold ${level.text}`}>
+                                                            {summary!.attendancePercentage}%
+                                                        </span>
+                                                        <span className="block text-xs text-muted-foreground">
+                                                            {summary!.totalPresent} of {total} classes
+                                                        </span>
+                                                    </>
+                                                ) : (
+                                                    <span className="text-muted-foreground">No classes yet</span>
+                                                )}
+                                            </button>
                                         </td>
 
                                         <td className="px-4 py-3">
-                                            {readOnly ? (
-                                                <span
-                                                    className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${STATUS_BADGE_STYLES[status] ??
-                                                        "bg-yellow-500/10 text-yellow-700"
-                                                        }`}
-                                                >
-                                                    {getStatusLabel(status)}
-                                                </span>
-                                            ) : (
-                                                <select
-                                                    className="h-9 min-w-32 rounded-md border bg-background px-3 text-sm"
-                                                    value={status}
-                                                    onChange={(event) =>
-                                                        onStatusChange(
-                                                            student.id,
-                                                            event.target.value as AttendanceStatus
-                                                        )
-                                                    }
-                                                >
-                                                    {ATTENDANCE_OPTIONS.map(
-                                                        (option) => (
-                                                            <option
-                                                                key={option.value}
-                                                                value={option.value}
-                                                            >
-                                                                {option.label}
-                                                            </option>
-                                                        )
-                                                    )}
-                                                </select>
+                                            <AttendanceToggle
+                                                status={status}
+                                                studentName={student.user.name}
+                                                disabled={readOnly}
+                                                onChange={(next) => onStatusChange(student.id, next)}
+                                            />
+                                            {unmarked && (
+                                                <p className="mt-1 text-xs font-medium text-amber-700">
+                                                    Not marked
+                                                </p>
                                             )}
                                         </td>
                                     </tr>

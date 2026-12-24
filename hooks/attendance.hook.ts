@@ -2,6 +2,7 @@ import {
   checkMarkedAttendanceApi,
   createAttendanceApi,
   getCourseStudentAttendanceAndMarksApi,
+  getStudentCourseAttendanceHistoryApi,
   studentAverageAttendanceApi,
 } from "@/api/attendance.api"
 import { ICheckMarkedAttendance } from "@/types/attendance.types"
@@ -73,5 +74,60 @@ export function useCalculateCourseAttendance() {
   return useMutation({
     mutationFn: (offeredCourseId: string) =>
       getCourseStudentAttendanceAndMarksApi(offeredCourseId),
+  })
+}
+
+export interface StudentCourseSummary {
+  studentId: string
+  totalConductedLectures: number
+  totalPresent: number
+  attendancePercentage: number
+}
+
+export interface AttendanceHistoryRecord {
+  sessionId: string
+  sessionDate: string
+  startTime: string
+  endTime: string
+  status: "PRESENT" | "ABSENT"
+}
+
+// Under teacherAttendance, so submitting attendance refreshes both queries
+export function useCourseAttendanceSummary(offeredCourseId: string) {
+  return useQuery({
+    queryKey: [
+      ...ATTENDANCE_KEYS.teacherAttendance,
+      "summary",
+      offeredCourseId,
+    ],
+    queryFn: async () => {
+      const res = (await getCourseStudentAttendanceAndMarksApi(
+        offeredCourseId
+      )) as { data: { students: StudentCourseSummary[] } }
+      return res.data.students
+    },
+    enabled: !!offeredCourseId,
+  })
+}
+
+export function useStudentAttendanceHistory(
+  offeredCourseId: string,
+  studentId?: string
+) {
+  return useQuery({
+    queryKey: [
+      ...ATTENDANCE_KEYS.teacherAttendance,
+      "history",
+      offeredCourseId,
+      studentId,
+    ],
+    queryFn: async () => {
+      const res = (await getStudentCourseAttendanceHistoryApi(
+        offeredCourseId,
+        studentId as string
+      )) as { data: AttendanceHistoryRecord[] }
+      return res.data
+    },
+    enabled: !!offeredCourseId && !!studentId,
   })
 }

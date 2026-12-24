@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 
@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/button";
 
 import {
     useCheckedMarkedAttendace,
+    useCourseAttendanceSummary,
     useCreateAttendance,
 } from "@/hooks/attendance.hook";
 
@@ -37,6 +38,7 @@ import AttendanceStudentTable from "../../../_components/attendance/attendance-s
 import AttendanceConfirmDialog from "../../../_components/attendance/attendance-confirm-dialog";
 import AttendanceSessionBanner from "../../../_components/attendance/attendance-session-banner";
 import { ClassScheduleItem } from "@/types/schedule.types";
+import StudentAttendanceHistoryDialog from "../../../_components/attendance/student-attendance-history-dialog";
 
 
 
@@ -121,6 +123,15 @@ export default function OfferedCourseAttendancePage() {
         useState<ICheckMarkedAttendanceResponse["session"]>(null);
 
     const [confirmOpen, setConfirmOpen] = useState(false);
+    const [showUnmarked, setShowUnmarked] = useState(false);
+    const [historyStudent, setHistoryStudent] = useState<{
+        id: string;
+        name: string;
+        code: string;
+    } | null>(null);
+    const closeHistory = useCallback(() => setHistoryStudent(null), []);
+
+    const summary = useCourseAttendanceSummary(offeredCourseId);
 
     useEffect(() => {
         if (!schedule || !course) return;
@@ -246,6 +257,7 @@ export default function OfferedCourseAttendancePage() {
         }
 
         if (notMarkedCount > 0) {
+            setShowUnmarked(true);
             toast.error(
                 `${notMarkedCount} student(s) are not marked yet. Please mark everyone.`,
             );
@@ -280,12 +292,16 @@ export default function OfferedCourseAttendancePage() {
             toast.success("Attendance submitted successfully.");
 
             setConfirmOpen(false);
-
-            router.refresh();
+            // Lock the table now; router.refresh() would not rerun the check
+            setIsAttendanceMarked(true);
         } catch (error) {
             console.error("Attendance submission error:", error);
 
-            toast.error("Failed to submit attendance.");
+            toast.error(
+                error instanceof Error && error.message
+                    ? error.message
+                    : "Failed to submit attendance.",
+            );
         }
     };
 
@@ -419,6 +435,12 @@ export default function OfferedCourseAttendancePage() {
                         readOnly={isAttendanceMarked}
                         onStatusChange={handleStatusChange}
                         onMarkAllPresent={handleMarkAllPresent}
+                        summaries={summary.data}
+                        summaryState={
+                            summary.isError ? "error" : summary.isPending ? "loading" : "ready"
+                        }
+                        onViewHistory={setHistoryStudent}
+                        highlightUnmarked={showUnmarked}
                     />
 
                     <div className="flex flex-col gap-4 rounded-xl border bg-card p-5 sm:flex-row sm:items-center sm:justify-between">
@@ -431,6 +453,11 @@ export default function OfferedCourseAttendancePage() {
                                 Present: {presentCount} | Absent: {absentCount} |
                                 Not marked: {notMarkedCount}
                             </p>
+                            {showUnmarked && notMarkedCount > 0 && (
+                                <p role="alert" className="mt-1 text-sm font-medium text-amber-700">
+                                    Mark the highlighted students before submitting.
+                                </p>
+                            )}
                         </div>
 
                         {!isAttendanceMarked && (
@@ -439,8 +466,7 @@ export default function OfferedCourseAttendancePage() {
                                 isDisabled={
                                     attendanceSubmitting ||
                                     attendanceLoading ||
-                                    students.length === 0 ||
-                                    notMarkedCount > 0
+                                    students.length === 0
                                 }
                             >
                                 Review & Submit Attendance
@@ -449,6 +475,13 @@ export default function OfferedCourseAttendancePage() {
                     </div>
                 </>
             )}
+
+            <StudentAttendanceHistoryDialog
+                offeredCourseId={offeredCourseId}
+                courseLabel={`${course.course.courseCode} ${course.course.title}`}
+                student={historyStudent}
+                onClose={closeHistory}
+            />
 
             {/* Confirmation dialog */}
 

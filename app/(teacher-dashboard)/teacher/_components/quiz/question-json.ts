@@ -8,26 +8,56 @@ import type { DraftQuestion } from "./question-editor"
 export const SAMPLE_JSON = JSON.stringify(
   [
     {
-      question_number: 1,
-      question: "Which data structure follows the LIFO principle?",
+      questionText: "Which data structure follows the LIFO principle?",
       type: "SINGLE_CHOICE",
       marks: 1,
+      displayOrder: 1,
+      isRequired: true,
       options: [
-        { label: "A", text: "Queue", is_correct: false },
-        { label: "B", text: "Stack", is_correct: true },
-        { label: "C", text: "Tree", is_correct: false },
-        { label: "D", text: "Graph", is_correct: false },
+        {
+          optionText: "Queue",
+          isCorrect: false,
+          displayOrder: 1,
+        },
+        {
+          optionText: "Stack",
+          isCorrect: true,
+          displayOrder: 2,
+        },
+        {
+          optionText: "Tree",
+          isCorrect: false,
+          displayOrder: 3,
+        },
+        {
+          optionText: "Graph",
+          isCorrect: false,
+          displayOrder: 4,
+        },
       ],
     },
     {
-      question_number: 2,
-      question: "Which of these are programming languages?",
+      questionText: "Which of these are programming languages?",
       type: "MULTIPLE_CHOICE",
       marks: 2,
+      displayOrder: 2,
+      isRequired: true,
       options: [
-        { label: "A", text: "JavaScript", is_correct: true },
-        { label: "B", text: "Python", is_correct: true },
-        { label: "C", text: "HTML", is_correct: false },
+        {
+          optionText: "JavaScript",
+          isCorrect: true,
+          displayOrder: 1,
+        },
+        {
+          optionText: "Python",
+          isCorrect: true,
+          displayOrder: 2,
+        },
+        {
+          optionText: "HTML",
+          isCorrect: false,
+          displayOrder: 3,
+        },
       ],
     },
   ],
@@ -117,8 +147,10 @@ export function parseQuestionJson(raw: string): ParseResult {
     const o = item as Record<string, unknown>
 
     // question
-    const questionText = typeof o.question === "string" ? o.question.trim() : ""
-    if (!questionText) bad('"question" is required')
+    // old names (question, text, is_correct, is_required) are still accepted
+    const rawText = o.questionText ?? o.question
+    const questionText = typeof rawText === "string" ? rawText.trim() : ""
+    if (!questionText) bad('"questionText" is required')
 
     // marks (optional, default 1)
     let marks = 1
@@ -146,11 +178,12 @@ export function parseQuestionJson(raw: string): ParseResult {
       }
     }
 
-    // is_required (optional, default true)
+    // isRequired (optional, default true)
     let isRequired = true
-    if (o.is_required !== undefined) {
-      if (typeof o.is_required === "boolean") isRequired = o.is_required
-      else bad('"is_required" must be true or false')
+    const rawRequired = o.isRequired ?? o.is_required
+    if (rawRequired !== undefined) {
+      if (typeof rawRequired === "boolean") isRequired = rawRequired
+      else bad('"isRequired" must be true or false')
     }
 
     // options
@@ -169,12 +202,14 @@ export function parseQuestionJson(raw: string): ParseResult {
       }
       const r = op as Record<string, unknown>
 
-      const optionText = typeof r.text === "string" ? r.text.trim() : ""
-      if (!optionText) bad(`${on}: "text" is required`)
-      if (typeof r.is_correct !== "boolean")
-        bad(`${on}: "is_correct" must be true or false`)
+      const rawOption = r.optionText ?? r.text
+      const optionText = typeof rawOption === "string" ? rawOption.trim() : ""
+      if (!optionText) bad(`${on}: "optionText" is required`)
+      const isCorrect = r.isCorrect ?? r.is_correct
+      if (typeof isCorrect !== "boolean")
+        bad(`${on}: "isCorrect" must be true or false`)
 
-      options.push({ text: optionText, isCorrect: r.is_correct === true })
+      options.push({ text: optionText, isCorrect: isCorrect === true })
     })
 
     if (!ok) return
@@ -185,7 +220,7 @@ export function parseQuestionJson(raw: string): ParseResult {
       type ?? (correct > 1 ? "MULTIPLE_CHOICE" : "SINGLE_CHOICE")
 
     if (correct === 0) {
-      return fail('no correct answer is marked ("is_correct": true)')
+      return fail('no correct answer is marked ("isCorrect": true)')
     }
     if (finalType === "SINGLE_CHOICE" && correct !== 1) {
       return fail(

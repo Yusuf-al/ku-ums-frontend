@@ -36,6 +36,7 @@ export function publishQuiz(quizId: string) {
 export function createQuizQuestions(quizId: string, payload: QuestionInput[]) {
   return apiClinet(`/quiz/${quizId}/questions`, {
     method: "POST",
+    credentials: "include",
     body: JSON.stringify(payload),
   })
 }
@@ -47,6 +48,7 @@ export function updateQuizQuestion(
 ) {
   return apiClinet(`/quiz/${quizId}/questions/${questionId}`, {
     method: "PATCH",
+    credentials: "include",
     body: JSON.stringify(payload),
   })
 }

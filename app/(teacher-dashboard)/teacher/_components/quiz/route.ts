@@ -436,7 +436,7 @@ export async function POST(request: NextRequest) {
 
     if (isDocx) {
       const { value } = await mammoth.extractRawText({
-        arrayBuffer: await file.arrayBuffer(),
+        buffer: Buffer.from(await file.arrayBuffer()),
       })
 
       const documentText = value.trim()

@@ -195,7 +195,7 @@ export default function ImportJsonDialog({ onImported, disabled }: Props) {
                             ? "border-red-300 focus:border-red-500 focus:ring-red-500/20"
                             : ""
                             }`}
-                        placeholder='Paste your JSON here, e.g. [ { "question": "...", "options": [ ... ] } ]'
+                        placeholder='Paste your JSON here, e.g. [ { "questionText": "...", "options": [ ... ] } ]'
                         value={text}
                         onChange={(e) => setText(e.target.value)}
                         aria-invalid={
@@ -247,7 +247,7 @@ export default function ImportJsonDialog({ onImported, disabled }: Props) {
                         <ul className="mt-3 list-disc space-y-1 pl-5 text-slate-600">
                             <li>
                                 The JSON is an array of questions, and each one has{" "}
-                                <code>question</code> and <code>options</code>.
+                                <code>questionText</code> and <code>options</code>.
                             </li>
                             <li>
                                 <code>type</code> is <code>SINGLE_CHOICE</code> or{" "}
@@ -256,11 +256,11 @@ export default function ImportJsonDialog({ onImported, disabled }: Props) {
                             </li>
                             <li>
                                 <code>marks</code> is optional (default 1).{" "}
-                                <code>is_required</code> is optional (default true).
+                                <code>isRequired</code> is optional (default true).
                             </li>
                             <li>
-                                Each option has <code>text</code> and <code>is_correct</code>.{" "}
-                                <code>label</code> is optional and ignored. Options keep the
+                                Each option has <code>optionText</code> and <code>isCorrect</code>.{" "}
+                                <code>displayOrder</code> is optional and ignored. Options keep the
                                 order you write them in.
                             </li>
                             <li>
@@ -268,7 +268,7 @@ export default function ImportJsonDialog({ onImported, disabled }: Props) {
                                 at least one.
                             </li>
                             <li>
-                                <code>question_number</code> is optional and ignored. Questions
+                                <code>displayOrder</code> is optional on questions too. Questions
                                 keep their order in the array.
                             </li>
                         </ul>

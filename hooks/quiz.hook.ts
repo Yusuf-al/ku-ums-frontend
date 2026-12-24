@@ -67,9 +67,9 @@ export function usePublishQuiz(quizId: string, assessmentId: string) {
       qc.invalidateQueries({ queryKey: ["quiz", quizId] })
       qc.invalidateQueries({ queryKey: assessmentKey(assessmentId) })
     },
-    onError: () => {
-      toast.error("Failed to publish quiz")
-      console.log(Error)
+    onError: (error: Error) => {
+      console.log(error)
+      toast.error(error.message || "Failed to publish quiz")
     },
   })
 }
@@ -104,7 +104,8 @@ export function useCreateQuizQuestions(quizId: string) {
       toast.success("Questions created")
       qc.invalidateQueries({ queryKey: ["quiz", quizId] })
     },
-    onError: () => toast.error("Failed to create questions"),
+    onError: (error: Error) =>
+      toast.error(error.message || "Failed to create questions"),
   })
 }
 

@@ -50,7 +50,6 @@ export interface IExamCourseOption {
 
 export interface IExamScheduleOptions {
   term: { id: string; name: string; startDate: string; endDate: string }
-  rooms: IExamRoom[]
   courses: IExamCourseOption[]
 }
 

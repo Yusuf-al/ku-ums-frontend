@@ -1,11 +1,16 @@
 "use client"
 
 import { useState, type FormEvent } from "react"
+import { useClassrooms } from "@/hooks/classroom.hook"
 import { useCreateExamSchedule } from "@/hooks/exam-schedule.hook"
 import { getApiErrorMessage } from "@/lib/exam-routine-utils"
 import { ExamType, IExamScheduleOptions } from "@/types/exam-schedule.types"
+import { IClassroom } from "@/types/classroom.types"
 import { toast } from "sonner"
 import { Field, inputClass, Panel, primaryButtonClass } from "./field"
+
+const EXAM_ROOM_TYPES = ["CLASSROOM", "SEMINAR_ROOM", "AUDITORIUM"]
+const UNUSABLE_STATUSES = ["UNDER_MAINTENANCE", "UNAVAILABLE"]
 
 const emptyForm = {
   offeredCourseId: "",
@@ -24,6 +29,17 @@ export function CreateExamForm({
 }) {
   const create = useCreateExamSchedule()
   const [form, setForm] = useState(emptyForm)
+  const { data: classroomsResponse, isPending: classroomsLoading } =
+    useClassrooms()
+
+  // Same conditions the server checks
+  const allClassrooms = (classroomsResponse?.data ?? []) as IClassroom[]
+  const rooms = allClassrooms.filter(
+    (room) =>
+      room.capacity &&
+      EXAM_ROOM_TYPES.includes(room.roomType) &&
+      !UNUSABLE_STATUSES.includes(room.status)
+  )
 
   const set = (key: keyof typeof emptyForm, value: string) =>
     setForm((current) => ({ ...current, [key]: value }))
@@ -82,10 +98,16 @@ export function CreateExamForm({
               onChange={(e) => set("roomId", e.target.value)}
               className={inputClass}
             >
-              <option value="">Select a room</option>
-              {options.rooms.map((room) => (
+              <option value="">
+                {classroomsLoading
+                  ? "Loading rooms..."
+                  : rooms.length
+                    ? "Select a room"
+                    : "No classroom has a capacity set"}
+              </option>
+              {rooms.map((room) => (
                 <option key={room.id} value={room.id}>
-                  {room.buildingNumber}-{room.roomNumber} ({room.capacity}{" "}
+                  {room.academicBuilding.code}-{room.roomNo} ({room.capacity}{" "}
                   seats)
                 </option>
               ))}

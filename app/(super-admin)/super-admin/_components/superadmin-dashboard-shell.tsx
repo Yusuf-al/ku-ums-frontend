@@ -14,6 +14,8 @@ interface Props {
 function getPageTitle(pathname: string) {
     if (pathname === "/superadmin/dashboard") return "Dashboard";
 
+    if (pathname.includes("/exam-routine")) return "Exam Routine";
+
     if (pathname.includes("/create-staff")) return "Create Staff";
 
     if (pathname.includes("/manage-staff")) return "Manage Staff";

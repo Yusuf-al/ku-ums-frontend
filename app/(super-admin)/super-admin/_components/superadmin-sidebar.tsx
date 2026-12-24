@@ -89,6 +89,7 @@ const navigation = [
         children: [
             { label: "Create New Term", href: "/super-admin/dashboard/create-term", icon: CalendarPlus },
             { label: "Class Schedule", href: "/super-admin/dashboard/class-schedule", icon: CalendarClock },
+            { label: "Exam Routine", href: "/super-admin/dashboard/exam-routine", icon: CalendarClock },
             { label: "Offered Courses", href: "/super-admin/dashboard/offered-courses", icon: LibraryBig },
             { label: "View Current Term", href: "/super-admin/dashboard/view-term", icon: PenBox },
             { label: "Registration Requests", href: "/super-admin/dashboard/registration-requests", icon: HourglassCog },

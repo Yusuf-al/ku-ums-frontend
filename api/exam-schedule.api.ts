@@ -1,79 +1,87 @@
-import type {
-  IApiEnvelope,
-  ICreateExamSchedule,
-  IExamRoom,
-  IExamRoutineItem,
-  IExamSession,
-  IOfferedCourseOption,
-} from "@/types/exam-schedule.types"
 import apiClinet from "@/lib/apiCilent"
-// These two lookup routes are integration points, not routes supplied by the uploaded
-// examSchedule backend module. Change them to the corresponding existing UMS endpoints.
-export const EXAM_LOOKUP_ENDPOINTS = {
-  offeredCourses: "/course/offer-courses/all",
-  rooms: "/common/classroom/all",
-} as const
+import {
+  ExamType,
+  ICalendarDay,
+  ICreateExamSchedule,
+  IGenerateExamRoutine,
+} from "@/types/exam-schedule.types"
 
-const unwrap = <T>(response: T | IApiEnvelope<T>): T => {
-  if (response && typeof response === "object" && "data" in response)
-    return (response as IApiEnvelope<T>).data
-  return response as T
+export function getExamScheduleOptionsApi() {
+  return apiClinet("/exam/options", { credentials: "include" })
 }
 
-export async function createExamScheduleApi(
-  payload: ICreateExamSchedule
-): Promise<IExamSession> {
-  const response = await apiClinet("/exam", {
-    method: "POST",
+export function getExamSessionsApi(examType: ExamType) {
+  return apiClinet("/exam/sessions", {
     credentials: "include",
-    headers: { "Content-Type": "application/json" },
+    query: { examType },
+  })
+}
+
+export function createExamScheduleApi(payload: ICreateExamSchedule) {
+  return apiClinet("/exam/sessions", {
+    credentials: "include",
+    method: "POST",
     body: JSON.stringify(payload),
   })
-  return unwrap<IExamSession>(
-    response as IExamSession | IApiEnvelope<IExamSession>
-  )
 }
 
-export async function publishExamScheduleApi(
-  examSessionId: string
-): Promise<IExamSession> {
-  const response = await apiClinet(`/exam/${examSessionId}/publish`, {
+export function generateExamRoutineApi(payload: IGenerateExamRoutine) {
+  return apiClinet("/exam/generate", {
+    credentials: "include",
+    method: "POST",
+    body: JSON.stringify(payload),
+  })
+}
+
+export function publishExamRoutineApi(examType: ExamType) {
+  return apiClinet("/exam/publish", {
+    credentials: "include",
+    method: "POST",
+    body: JSON.stringify({ examType }),
+  })
+}
+
+export function discardExamDraftsApi(examType: ExamType) {
+  return apiClinet("/exam/drafts", {
+    credentials: "include",
+    method: "DELETE",
+    query: { examType },
+  })
+}
+
+export function publishExamSessionApi(examSessionId: string) {
+  return apiClinet(`/exam/sessions/${examSessionId}/publish`, {
+    credentials: "include",
     method: "PATCH",
-    credentials: "include",
   })
-  return unwrap<IExamSession>(
-    response as IExamSession | IApiEnvelope<IExamSession>
-  )
 }
 
-export async function getOfferedCourseOptionsApi(): Promise<
-  IOfferedCourseOption[]
-> {
-  const response = await apiClinet(EXAM_LOOKUP_ENDPOINTS.offeredCourses, {
-    method: "GET",
+export function unpublishExamSessionApi(examSessionId: string) {
+  return apiClinet(`/exam/sessions/${examSessionId}/unpublish`, {
     credentials: "include",
+    method: "PATCH",
   })
-  return unwrap<IOfferedCourseOption[]>(
-    response as IOfferedCourseOption[] | IApiEnvelope<IOfferedCourseOption[]>
-  )
 }
 
-export async function getExamRoomsApi(): Promise<IExamRoom[]> {
-  const response = await apiClinet(EXAM_LOOKUP_ENDPOINTS.rooms, {
-    method: "GET",
+export function deleteExamSessionApi(examSessionId: string) {
+  return apiClinet(`/exam/sessions/${examSessionId}`, {
     credentials: "include",
+    method: "DELETE",
   })
-  return unwrap<IExamRoom[]>(
-    response as IExamRoom[] | IApiEnvelope<IExamRoom[]>
-  )
 }
 
-export async function getMyExamRoutineApi(): Promise<IExamRoutineItem[]> {
-  const response = await apiClinet("/exam/my-routine", {
-    method: "GET",
+export function getExamCalendarApi() {
+  return apiClinet("/exam/calendar", { credentials: "include" })
+}
+
+export function saveExamCalendarApi(days: ICalendarDay[]) {
+  return apiClinet("/exam/calendar", {
     credentials: "include",
+    method: "PUT",
+    body: JSON.stringify({ days }),
   })
-  return unwrap<IExamRoutineItem[]>(
-    response as IExamRoutineItem[] | IApiEnvelope<IExamRoutineItem[]>
-  )
+}
+
+export function getMyExamRoutineApi() {
+  return apiClinet("/exam/my-routine", { credentials: "include" })
 }

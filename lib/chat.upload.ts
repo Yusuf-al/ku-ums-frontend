@@ -80,7 +80,7 @@ export function getResourceType(file: File): ChatResourceType {
 
 export function apiBase(): string {
   return (
-    process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4040/api/v1"
+    process.env.NEXT_PUBLIC_BASE_API ?? "http://localhost:4040/api/v1"
   ).replace(/\/$/, "")
 }
 

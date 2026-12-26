@@ -16,8 +16,14 @@ import type {
     CourseAssessment,
     IUpdateCourseAssessment,
 } from "@/types/ca.types";
-import { AssessmentStatus, AssessmentType } from "@/types/assesment.types";
-import { ASSESSMENT_STATUSES, ASSESSMENT_TYPES, toNumber } from "@/lib/assesment.utils";
+import { AssessmentSection, AssessmentStatus, AssessmentType } from "@/types/assesment.types";
+import {
+    ASSESSMENT_SECTIONS,
+    ASSESSMENT_STATUSES,
+    ASSESSMENT_TYPES,
+    isSectionExempt,
+    toNumber,
+} from "@/lib/assesment.utils";
 import ConfirmSubmitDialog from "@/components/shared/ConfirmSubmitDialog";
 
 
@@ -54,7 +60,7 @@ function DialogBody({
             name: assessment.name,
             type: assessment.type as AssessmentType,
             maxMarks: String(toNumber(assessment.maxMarks)),
-            weightPercentage: String(toNumber(assessment.weightPercentage)),
+            section: (assessment.section ?? "") as AssessmentSection | "",
             status: assessment.status as AssessmentStatus,
             isRequired: assessment.isRequired,
         },
@@ -65,7 +71,7 @@ function DialogBody({
                 name: value.name.trim(),
                 type: value.type,
                 maxMarks: Number(value.maxMarks),
-                weightPercentage: Number(value.weightPercentage),
+                section: isSectionExempt(value.type) ? null : value.section || null,
                 status: value.status,
                 isRequired: value.isRequired,
             });
@@ -256,39 +262,56 @@ function DialogBody({
                             )}
                         </form.Field>
 
-                        <form.Field
-                            name="weightPercentage"
-                            validators={{
-                                onChange: ({ value }) => {
-                                    const number = Number(value);
-                                    return !value.trim() ||
-                                        !Number.isFinite(number) ||
-                                        number <= 0 ||
-                                        number > 100
-                                        ? "Enter a weight between 1 and 100"
-                                        : undefined;
-                                },
-                            }}
-                        >
-                            {(field) => (
-                                <Field
-                                    id="weightPercentage"
-                                    label="Weight (%)"
-                                    errors={field.state.meta.errors}
-                                >
-                                    <Input
-                                        id="weightPercentage"
-                                        type="number"
-                                        min={0}
-                                        max={100}
-                                        step="any"
-                                        value={field.state.value}
-                                        onBlur={field.handleBlur}
-                                        onChange={(event) => field.handleChange(event.target.value)}
-                                    />
-                                </Field>
-                            )}
-                        </form.Field>
+                        {/* Section: only for types that belong to one */}
+                        <form.Subscribe selector={(state) => state.values.type}>
+                            {(type) =>
+                                isSectionExempt(type) ? (
+                                    <p className="self-end pb-2.5 text-xs text-muted-foreground">
+                                        This type does not belong to a section.
+                                    </p>
+                                ) : (
+                                    <form.Field
+                                        name="section"
+                                        validators={{
+                                            onChangeListenTo: ["type"],
+                                            onChange: ({ value, fieldApi }) =>
+                                                value || isSectionExempt(fieldApi.form.getFieldValue("type"))
+                                                    ? undefined
+                                                    : "Select a section",
+                                        }}
+                                    >
+                                        {(field) => (
+                                            <Field
+                                                id="section"
+                                                label="Section"
+                                                errors={field.state.meta.errors}
+                                            >
+                                                <SelectShell>
+                                                    <select
+                                                        id="section"
+                                                        className={selectClass}
+                                                        value={field.state.value}
+                                                        onBlur={field.handleBlur}
+                                                        onChange={(event) =>
+                                                            field.handleChange(
+                                                                event.target.value as AssessmentSection | ""
+                                                            )
+                                                        }
+                                                    >
+                                                        <option value="">Select section</option>
+                                                        {ASSESSMENT_SECTIONS.map((section) => (
+                                                            <option key={section.value} value={section.value}>
+                                                                {section.label}
+                                                            </option>
+                                                        ))}
+                                                    </select>
+                                                </SelectShell>
+                                            </Field>
+                                        )}
+                                    </form.Field>
+                                )
+                            }
+                        </form.Subscribe>
 
                         <form.Field name="isRequired">
                             {(field) => (

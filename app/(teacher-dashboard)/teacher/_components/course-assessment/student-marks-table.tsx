@@ -11,13 +11,18 @@ import { Input } from "@/components/ui/input";
 
 import { useInputCourseAssessmentMarks } from "@/hooks/ca.hook";
 import type { AssessmentStudent, IMarkInput } from "@/types/ca.types";
-import { getInitials } from "@/lib/assesment.utils";
+import type { AssessmentSection } from "@/types/assesment.types";
+import { WEIGHTS } from "@/types/result.types";
+import { getInitials, isSectionExempt } from "@/lib/assesment.utils";
 import ConfirmSubmitDialog from "@/components/shared/ConfirmSubmitDialog";
+import SectionBadge from "./section-badge";
 
 
 interface Props {
     assessmentId: string;
     assessmentName: string;
+    type: string;
+    section: AssessmentSection | null;
     maxMarks: number;
     /** Marks can only be edited while the assessment is IN_PROGRESS */
     assessmentStatus: string;
@@ -51,12 +56,15 @@ const toRows = (students: AssessmentStudent[]) =>
 export default function StudentMarksTable({
     assessmentId,
     assessmentName,
+    type,
+    section,
     maxMarks,
     assessmentStatus,
     students,
 }: Props) {
     const status = assessmentStatus?.toUpperCase();
     const isEditable = status === "IN_PROGRESS";
+    const isSectional = !isSectionExempt(type);
     const [rows, setRows] = useState<Record<string, Row>>(() => toRows(students));
     const [confirmOpen, setConfirmOpen] = useState(false);
 
@@ -138,10 +146,15 @@ export default function StudentMarksTable({
                             </div>
 
                             <div>
-                                <h2 className="font-bold text-slate-900">Student marks</h2>
+                                <div className="flex flex-wrap items-center gap-2">
+                                    <h2 className="font-bold text-slate-900">Student marks</h2>
+                                    <SectionBadge type={type} section={section} />
+                                </div>
                                 <p className="mt-0.5 text-xs text-slate-500">
                                     {students.length} student{students.length === 1 ? "" : "s"} ·
                                     out of {maxMarks}
+                                    {isSectional &&
+                                        ` · scaled to ${WEIGHTS.ASSESSMENT}, best of the section counts`}
                                 </p>
                             </div>
                         </div>
@@ -197,6 +210,9 @@ export default function StudentMarksTable({
                                         <th className={headCell}>Student</th>
                                         <th className={headCell}>UID</th>
                                         <th className={headCell}>Marks</th>
+                                        {isSectional && (
+                                            <th className={headCell}>Scaled /{WEIGHTS.ASSESSMENT}</th>
+                                        )}
                                         <th className={headCell}>Remarks</th>
                                         <th className={headCell}>Status</th>
                                     </tr>
@@ -264,6 +280,17 @@ export default function StudentMarksTable({
                                                         </p>
                                                     )}
                                                 </td>
+
+                                                {isSectional && (
+                                                    <td className="px-5 py-3 font-semibold text-slate-700">
+                                                        {row.marks === "" || error
+                                                            ? "—"
+                                                            : (
+                                                                (Number(row.marks) * WEIGHTS.ASSESSMENT) /
+                                                                maxMarks
+                                                            ).toFixed(2)}
+                                                    </td>
+                                                )}
 
                                                 <td className="px-5 py-3">
                                                     <Input

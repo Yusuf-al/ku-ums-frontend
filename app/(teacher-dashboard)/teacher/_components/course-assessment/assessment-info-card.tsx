@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Award, CheckCircle2, ClipboardList, Pencil, Percent, Users } from "lucide-react";
+import { Award, CheckCircle2, ClipboardList, Pencil, Users } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
@@ -11,7 +11,7 @@ import type { CourseAssessmentData } from "@/types/ca.types";
 
 
 import UpdateAssessmentDialog from "./update-assessment-dialog";
-import { DEFAULT_STATUS_STYLE, formatStatus, getAssessmentTypeLabel, STATUS_STYLES, toNumber } from "@/lib/assesment.utils";
+import { DEFAULT_STATUS_STYLE, formatStatus, getAssessmentTypeLabel, getSectionLabel, STATUS_STYLES, toNumber } from "@/lib/assesment.utils";
 import AssessmentHero from "./assesment-hero";
 
 interface Props {
@@ -87,11 +87,6 @@ export default function AssessmentInfoCard({ data }: Props) {
                         value={String(toNumber(assessment.maxMarks))}
                     />
                     <InfoItem
-                        icon={<Percent className="h-4 w-4" />}
-                        label="Weight"
-                        value={`${toNumber(assessment.weightPercentage)}%`}
-                    />
-                    <InfoItem
                         icon={<Users className="h-4 w-4" />}
                         label="Students"
                         value={String(students.length)}
@@ -113,7 +108,7 @@ export default function AssessmentInfoCard({ data }: Props) {
                 isRequired={assessment.isRequired}
                 typeLabel={getAssessmentTypeLabel(assessment.type)}
                 maxMarks={toNumber(assessment.maxMarks)}
-                weight={toNumber(assessment.weightPercentage)}
+                sectionLabel={getSectionLabel(assessment.type, assessment.section)}
                 studentCount={students.length}
                 marksEntered={marksEntered}
                 onEdit={() => setEditOpen(true)}

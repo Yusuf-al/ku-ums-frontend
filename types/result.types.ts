@@ -1,20 +1,27 @@
-
+import { AssessmentSection } from "./assesment.types"
 
 export interface IAttendanceBreakdown {
   totalCounted: number
   attended: number
-  percentage: number 
-  marks: number 
+  percentage: number
+  marks: number
 }
 
-export interface IOtherAssessmentItem {
+export interface IAssessmentItem {
   componentId: string
   name: string
   type: string
-  obtained: number
+  section: AssessmentSection | null // null = legacy component, not counted
+  obtained: number | null // raw mark; null = not entered
   maxMarks: number
-  percentage: number
-  selected: boolean // part of the best-two
+  scaledMarks: number // raw mark scaled to 30
+  selected: boolean // best score of its section
+}
+
+export interface ISectionScore {
+  section: AssessmentSection
+  componentId: string | null // null = no mark in this section
+  scaledMarks: number // 0-30
 }
 
 export interface ICourseResultRow {
@@ -26,8 +33,9 @@ export interface ICourseResultRow {
 
   finalExamMarks: number // out of 60
   attendance: IAttendanceBreakdown // marks out of 10
-  otherAssessmentMarks: number // out of 30
-  otherAssessments: IOtherAssessmentItem[]
+  assessmentMarks: number // out of 30, average of the two section scores
+  sectionScores: ISectionScore[]
+  assessments: IAssessmentItem[]
 
   totalMarks: number // out of 100
   letterGrade: string
@@ -35,7 +43,7 @@ export interface ICourseResultRow {
   creditsEarned: number
 
   isFinalized: boolean
-  /** may contain the flags MISSING_FINAL_EXAM / ALREADY_FINALIZED plus readable messages */
+  /** may contain RESULT_FLAGS plus readable messages */
   warnings: string[]
 }
 
@@ -53,6 +61,7 @@ export interface ICourseResultSummary {
   finalized: number
   skippedFinalized: string[]
   skippedNoEnrollment: string[]
+  courseWarnings: string[] // set-up problems that affect every student
   results: ICourseResultRow[]
 }
 
@@ -73,12 +82,19 @@ export interface IApiEnvelope<T> {
 export const WEIGHTS = {
   FINAL_EXAM: 60,
   ATTENDANCE: 10,
-  OTHER: 30,
+  ASSESSMENT: 30,
   TOTAL: 100,
 } as const
 
 /** Machine flags the backend appends to `warnings` */
 export const RESULT_FLAGS = {
   MISSING_FINAL_EXAM: "MISSING_FINAL_EXAM",
+  MISSING_SECTION_MARK: "MISSING_SECTION_MARK",
+  UNASSIGNED_SECTION: "UNASSIGNED_SECTION",
   ALREADY_FINALIZED: "ALREADY_FINALIZED",
 } as const
+
+/** The backend keeps rows with one of these in draft */
+export const isFinalizeBlocked = (row: ICourseResultRow) =>
+  row.warnings.includes(RESULT_FLAGS.MISSING_FINAL_EXAM) ||
+  row.warnings.includes(RESULT_FLAGS.UNASSIGNED_SECTION)

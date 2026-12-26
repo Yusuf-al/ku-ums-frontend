@@ -1,9 +1,9 @@
 
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
-import { ClipboardList, Eye, Plus, Trash2 } from "lucide-react";
+import { AlertTriangle, ClipboardList, Eye, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -13,11 +13,16 @@ import {
     DEFAULT_STATUS_STYLE,
     formatStatus,
     getAssessmentTypeLabel,
+    isSectionExempt,
+    matchesSectionFilter,
+    type SectionFilterValue,
     STATUS_STYLES,
     toNumber,
 } from "@/lib/assesment.utils";
 
 import CreateAssessmentDialog from "./create-assesment-dialog";
+import SectionBadge from "../course-assessment/section-badge";
+import SectionFilter from "../course-assessment/section-filter";
 import { useDeleteCourseAssessment } from "@/hooks/ca.hook";
 import ConfirmSubmitDialog from "@/components/shared/ConfirmSubmitDialog";
 
@@ -36,17 +41,16 @@ export default function AssessmentSection({
         null
     );
 
-    const allocatedWeight = useMemo(
-        () =>
-            assessments.reduce(
-                (sum, assessment) =>
-                    sum + toNumber(assessment.weightPercentage),
-                0
-            ),
-        [assessments]
+    const [sectionFilter, setSectionFilter] = useState<SectionFilterValue>("ALL");
+
+    const visibleAssessments = assessments.filter((assessment) =>
+        matchesSectionFilter(assessment, sectionFilter)
     );
 
-    const progress = Math.min(allocatedWeight, 100);
+    // Created before sections existed: they block finalizing the course result
+    const unassignedCount = assessments.filter(
+        (assessment) => !isSectionExempt(assessment.type) && !assessment.section
+    ).length;
 
     const deleteMutation = useDeleteCourseAssessment(
         deleteAssessmentId ?? ""
@@ -96,39 +100,29 @@ export default function AssessmentSection({
                         </Button>
                     </div>
 
-                    {/* Weight progress */}
-                    <div className="mb-5 rounded-xl bg-slate-50 p-4">
-                        <div className="flex items-center justify-between text-xs font-medium">
-                            <span className="text-slate-500">
-                                Weight allocated
-                            </span>
-
-                            <span
-                                className={
-                                    allocatedWeight > 100
-                                        ? "text-red-600"
-                                        : "text-slate-800"
-                                }
-                            >
-                                {allocatedWeight}% of 100%
-                            </span>
+                    {unassignedCount > 0 && (
+                        <div className="mb-5 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-800">
+                            <AlertTriangle className="mt-0.5 size-4 shrink-0" />
+                            {unassignedCount} assessment{unassignedCount === 1 ? " has" : "s have"} no
+                            section. Open and update {unassignedCount === 1 ? "it" : "them"} before
+                            finalizing results.
                         </div>
+                    )}
 
-                        <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-200">
-                            <div
-                                className={`h-full rounded-full transition-all ${allocatedWeight > 100
-                                    ? "bg-red-500"
-                                    : "bg-cyan-600"
-                                    }`}
-                                style={{ width: `${progress}%` }}
+                    {assessments.length > 0 && (
+                        <div className="mb-5">
+                            <SectionFilter
+                                assessments={assessments}
+                                value={sectionFilter}
+                                onChange={setSectionFilter}
                             />
                         </div>
-                    </div>
+                    )}
 
                     {/* Assessment list */}
-                    {assessments.length > 0 ? (
+                    {visibleAssessments.length > 0 ? (
                         <ul className="space-y-3">
-                            {assessments.map((assessment) => {
+                            {visibleAssessments.map((assessment) => {
                                 const status =
                                     STATUS_STYLES[
                                     assessment.status?.toUpperCase()
@@ -144,11 +138,17 @@ export default function AssessmentSection({
                                                 {assessment.name}
                                             </p>
 
-                                            <p className="mt-0.5 text-xs font-semibold text-cyan-700">
-                                                {getAssessmentTypeLabel(
-                                                    assessment.type
-                                                )}
-                                            </p>
+                                            <div className="mt-1 flex flex-wrap items-center gap-2">
+                                                <p className="text-xs font-semibold text-cyan-700">
+                                                    {getAssessmentTypeLabel(
+                                                        assessment.type
+                                                    )}
+                                                </p>
+                                                <SectionBadge
+                                                    type={assessment.type}
+                                                    section={assessment.section}
+                                                />
+                                            </div>
                                         </div>
 
                                         <div className="flex items-center gap-6 text-sm">
@@ -160,18 +160,6 @@ export default function AssessmentSection({
                                                     {toNumber(
                                                         assessment.maxMarks
                                                     )}
-                                                </p>
-                                            </div>
-
-                                            <div>
-                                                <p className="text-xs text-slate-500">
-                                                    Weight
-                                                </p>
-                                                <p className="font-semibold text-slate-800">
-                                                    {toNumber(
-                                                        assessment.weightPercentage
-                                                    )}
-                                                    %
                                                 </p>
                                             </div>
                                         </div>
@@ -220,11 +208,15 @@ export default function AssessmentSection({
                             </div>
 
                             <p className="mt-3 text-sm font-semibold text-slate-700">
-                                No assessments yet
+                                {assessments.length === 0
+                                    ? "No assessments yet"
+                                    : "No assessments in this section"}
                             </p>
 
                             <p className="mt-1 text-sm text-slate-500">
-                                Create the first assessment for this course.
+                                {assessments.length === 0
+                                    ? "Create the first assessment for this course."
+                                    : "Choose another section to see the rest."}
                             </p>
                         </div>
                     )}
@@ -236,7 +228,6 @@ export default function AssessmentSection({
                 open={createOpen}
                 onOpenChange={setCreateOpen}
                 courseId={courseId}
-                allocatedWeight={allocatedWeight}
             />
 
             {/* Delete confirmation */}

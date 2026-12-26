@@ -8,7 +8,8 @@ export interface ResultStats {
     total: number;
     finalized: number;
     ready: number; // can be finalized now
-    incomplete: number; // missing final exam mark
+    incomplete: number; // missing final exam mark or section
+    missingSection: number; // ready, but a section has no mark and counts as 0
     averageTotal: number;
     passRate: number; // 0-100
 }
@@ -31,7 +32,7 @@ export default function ResultSummaryCards({ stats }: { stats: ResultStats }) {
             <StatCard
                 icon={<AlertTriangle className="h-5 w-5" />}
                 tone="bg-amber-50 text-amber-700"
-                label="Missing final exam"
+                label="Incomplete"
                 value={String(stats.incomplete)}
             />
             <StatCard

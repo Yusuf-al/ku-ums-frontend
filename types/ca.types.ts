@@ -1,11 +1,15 @@
-import { AssessmentStatus, AssessmentType } from "./assesment.types"
+import {
+  AssessmentSection,
+  AssessmentStatus,
+  AssessmentType,
+} from "./assesment.types"
 import { Quiz } from "./quiz.types"
 
 export interface IUpdateCourseAssessment {
   name?: string
   type?: AssessmentType
   maxMarks?: number
-  weightPercentage?: number
+  section?: AssessmentSection | null
   isRequired?: boolean
   displayOrder?: number
   status?: AssessmentStatus
@@ -25,7 +29,7 @@ export interface CourseAssessment {
   name: string
   type: AssessmentType | string
   maxMarks: number | string
-  weightPercentage: number | string
+  section: AssessmentSection | null
   isRequired: boolean
   displayOrder: number
   status: AssessmentStatus | string

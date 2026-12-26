@@ -1,4 +1,8 @@
-import { AssessmentStatus, AssessmentType } from "@/types/assesment.types"
+import {
+  AssessmentSection,
+  AssessmentStatus,
+  AssessmentType,
+} from "@/types/assesment.types"
 
 export const ASSESSMENT_TYPES: { value: AssessmentType; label: string }[] = [
   { value: "CONTINUOUS_ASSESSMENT", label: "Continuous Assessment" },
@@ -9,8 +13,53 @@ export const ASSESSMENT_TYPES: { value: AssessmentType; label: string }[] = [
   { value: "ASSIGNMENT", label: "Assignment" },
   { value: "PRESENTATION", label: "Presentation" },
   { value: "LAB", label: "Lab" },
+  { value: "VIVA", label: "Viva" },
   { value: "OTHER", label: "Other" },
 ]
+
+export const ASSESSMENT_SECTIONS: {
+  value: AssessmentSection
+  label: string
+  badge: string
+}[] = [
+  {
+    value: "SECTION_1",
+    label: "Section 1",
+    badge: "border-sky-200 bg-sky-50 text-sky-700",
+  },
+  {
+    value: "SECTION_2",
+    label: "Section 2",
+    badge: "border-orange-200 bg-orange-50 text-orange-700",
+  },
+]
+
+const SECTION_EXEMPT_TYPES = ["ATTENDANCE", "MIDTERM", "FINAL_EXAM"]
+
+/** Attendance, midterm and final exam never belong to a section */
+export const isSectionExempt = (type?: string | null) =>
+  !!type && SECTION_EXEMPT_TYPES.includes(type)
+
+/** "Section 1", "No section" (exempt) or "Section not set" (needs fixing) */
+export function getSectionLabel(
+  type?: string | null,
+  section?: AssessmentSection | null
+) {
+  if (isSectionExempt(type)) return "No section"
+  return (
+    ASSESSMENT_SECTIONS.find((item) => item.value === section)?.label ??
+    "Section not set"
+  )
+}
+
+export type SectionFilterValue = "ALL" | AssessmentSection | "NONE"
+
+export const matchesSectionFilter = (
+  assessment: { section?: AssessmentSection | null },
+  filter: SectionFilterValue
+) =>
+  filter === "ALL" ||
+  (filter === "NONE" ? !assessment.section : assessment.section === filter)
 
 export const ASSESSMENT_STATUSES: { value: AssessmentStatus; label: string }[] =
   [

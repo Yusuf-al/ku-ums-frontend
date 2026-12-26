@@ -10,8 +10,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 import { useCreateCourseAssessment } from "@/hooks/courses.hook";
-import { AssessmentStatus, AssessmentType } from "@/types/assesment.types";
-import { ASSESSMENT_STATUSES, ASSESSMENT_TYPES } from "@/lib/assesment.utils";
+import { AssessmentSection, AssessmentStatus, AssessmentType } from "@/types/assesment.types";
+import {
+    ASSESSMENT_SECTIONS,
+    ASSESSMENT_STATUSES,
+    ASSESSMENT_TYPES,
+    isSectionExempt,
+} from "@/lib/assesment.utils";
 
 
 
@@ -19,8 +24,6 @@ interface Props {
     open: boolean;
     onOpenChange: (open: boolean) => void;
     courseId: string;
-    /** Weight already used by existing assessments, so the total can't pass 100% */
-    allocatedWeight: number;
 }
 
 // Form values are kept as strings (inputs return strings) and converted on submit
@@ -28,7 +31,7 @@ interface FormValues {
     name: string;
     type: AssessmentType | "";
     maxMarks: string;
-    weightPercentage: string;
+    section: AssessmentSection | "";
     status: AssessmentStatus;
     isRequired: boolean;
 }
@@ -37,7 +40,7 @@ const defaultValues: FormValues = {
     name: "",
     type: "",
     maxMarks: "",
-    weightPercentage: "",
+    section: "",
     status: "PLANNED",
     isRequired: true,
 };
@@ -51,12 +54,9 @@ export default function CreateAssessmentDialog({
     open,
     onOpenChange,
     courseId,
-    allocatedWeight,
 }: Props) {
     const { mutateAsync: createAssessment, isPending } =
         useCreateCourseAssessment(courseId);
-
-    const remainingWeight = Math.max(100 - allocatedWeight, 0);
 
     const form = useForm({
         defaultValues,
@@ -67,7 +67,7 @@ export default function CreateAssessmentDialog({
                     name: value.name.trim(),
                     type: value.type as AssessmentType,
                     maxMarks: Number(value.maxMarks),
-                    weightPercentage: Number(value.weightPercentage),
+                    section: isSectionExempt(value.type) ? null : value.section || null,
                     status: value.status,
                     isRequired: value.isRequired,
                 });
@@ -137,7 +137,7 @@ export default function CreateAssessmentDialog({
                                 New Assessment
                             </h2>
                             <p className="text-sm text-muted-foreground">
-                                {remainingWeight}% of the weight is still available
+                                The best score of each section counts towards the result
                             </p>
                         </div>
                     </div>
@@ -280,43 +280,56 @@ export default function CreateAssessmentDialog({
                         )}
                     </form.Field>
 
-                    {/* Weight */}
-                    <form.Field
-                        name="weightPercentage"
-                        validators={{
-                            onChange: ({ value }) => {
-                                if (!value.trim()) return "Weight is required";
-                                const number = Number(value);
-                                if (!Number.isFinite(number) || number <= 0) {
-                                    return "Enter a number greater than 0";
-                                }
-                                if (number > remainingWeight) {
-                                    return `Only ${remainingWeight}% is available`;
-                                }
-                                return undefined;
-                            },
-                        }}
-                    >
-                        {(field) => (
-                            <Field
-                                id="weightPercentage"
-                                label="Weight (%)"
-                                errors={field.state.meta.errors}
-                            >
-                                <Input
-                                    id="weightPercentage"
-                                    type="number"
-                                    min={0}
-                                    max={100}
-                                    step="any"
-                                    placeholder="e.g. 10"
-                                    value={field.state.value}
-                                    onBlur={field.handleBlur}
-                                    onChange={(event) => field.handleChange(event.target.value)}
-                                />
-                            </Field>
-                        )}
-                    </form.Field>
+                    {/* Section: only for types that belong to one */}
+                    <form.Subscribe selector={(state) => state.values.type}>
+                        {(type) =>
+                            isSectionExempt(type) ? (
+                                <p className="self-end pb-2.5 text-xs text-muted-foreground">
+                                    This type does not belong to a section.
+                                </p>
+                            ) : (
+                                <form.Field
+                                    name="section"
+                                    validators={{
+                                        onChangeListenTo: ["type"],
+                                        onChange: ({ value, fieldApi }) =>
+                                            value || isSectionExempt(fieldApi.form.getFieldValue("type"))
+                                                ? undefined
+                                                : "Select a section",
+                                    }}
+                                >
+                                    {(field) => (
+                                        <Field
+                                            id="section"
+                                            label="Section"
+                                            errors={field.state.meta.errors}
+                                        >
+                                            <SelectShell>
+                                                <select
+                                                    id="section"
+                                                    className={selectClass}
+                                                    value={field.state.value}
+                                                    onBlur={field.handleBlur}
+                                                    onChange={(event) =>
+                                                        field.handleChange(
+                                                            event.target.value as AssessmentSection | ""
+                                                        )
+                                                    }
+                                                >
+                                                    <option value="">Select section</option>
+                                                    {ASSESSMENT_SECTIONS.map((section) => (
+                                                        <option key={section.value} value={section.value}>
+                                                            {section.label}
+                                                        </option>
+                                                    ))}
+                                                </select>
+                                            </SelectShell>
+                                        </Field>
+                                    )}
+                                </form.Field>
+                            )
+                        }
+                    </form.Subscribe>
 
                     {/* Required */}
                     <form.Field name="isRequired">

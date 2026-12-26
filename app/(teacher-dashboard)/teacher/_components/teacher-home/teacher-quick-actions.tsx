@@ -32,12 +32,6 @@ export function TeacherQuickActions({ courses, onAssessmentChanged }: Props) {
 
     const selectedCourse = courses.find((c) => c.id === selectedId);
 
-    // Weight already used by this course's assessments
-    const allocatedWeight = (selectedCourse?.assessmentComponents ?? []).reduce(
-        (sum, a) => sum + Number(a.weightPercentage || 0),
-        0,
-    );
-
     const startCreate = () => {
         if (courses.length === 0) {
             toast.error("You have no assigned courses yet.");
@@ -168,7 +162,6 @@ export function TeacherQuickActions({ courses, onAssessmentChanged }: Props) {
                         if (!open) onAssessmentChanged?.();
                     }}
                     courseId={selectedCourse.id}
-                    allocatedWeight={allocatedWeight}
                 />
             )}
         </>

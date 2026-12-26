@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import {
     ClipboardList,
     FileCheck2,
@@ -14,6 +14,8 @@ import { Button } from "@/components/ui/button";
 import { useTeacherAssessmentsData } from "@/hooks/ca.hook";
 import { ITeacherAssessment } from "@/types/assesment.types";
 import AssessmentList from "../../_components/course-assessment/assessment-list";
+import SectionFilter from "../../_components/course-assessment/section-filter";
+import { matchesSectionFilter, type SectionFilterValue } from "@/lib/assesment.utils";
 
 
 
@@ -26,6 +28,7 @@ export default function TeacherAssessmentsPage() {
     } = useTeacherAssessmentsData();
 
     const assessments: ITeacherAssessment[] = data?.data ?? [];
+    const [sectionFilter, setSectionFilter] = useState<SectionFilterValue>("ALL");
 
     const stats = useMemo(() => {
         return {
@@ -206,7 +209,17 @@ export default function TeacherAssessmentsPage() {
                     </p>
                 </div>
 
-                <AssessmentList assessments={assessments} />
+                <SectionFilter
+                    assessments={assessments}
+                    value={sectionFilter}
+                    onChange={setSectionFilter}
+                />
+
+                <AssessmentList
+                    assessments={assessments.filter((item) =>
+                        matchesSectionFilter(item, sectionFilter)
+                    )}
+                />
             </section>
         </div>
     );

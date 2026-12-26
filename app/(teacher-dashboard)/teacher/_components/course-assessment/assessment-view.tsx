@@ -107,6 +107,8 @@ export default function AssessmentView({ assessmentId }: Props) {
                         <StudentMarksTable
                             assessmentId={assessmentId}
                             assessmentName={assessmentData.assessment.name}
+                            type={assessmentData.assessment.type}
+                            section={assessmentData.assessment.section}
                             maxMarks={Number(assessmentData.assessment.maxMarks)}
                             assessmentStatus={assessmentData.assessment.status}
                             students={assessmentData.students}

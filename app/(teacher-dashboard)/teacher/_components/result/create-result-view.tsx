@@ -22,7 +22,7 @@ import ConfirmSubmitDialog from "@/components/shared/ConfirmSubmitDialog";
 import CourseResultTable from "./course-result-table";
 import ResultSummaryCards, { type ResultStats } from "./result-summary-cards";
 import { useCourseResultPreview, useGenerateCourseResults } from "@/hooks/result.hook";
-import { RESULT_FLAGS } from "@/types/result.types";
+import { ICourseResultRow, isFinalizeBlocked, RESULT_FLAGS } from "@/types/result.types";
 
 
 interface Props {
@@ -46,10 +46,16 @@ export default function CreateResultView({ offeredCourseId }: Props) {
     const stats = useMemo<ResultStats>(() => {
         const finalized = rows.filter((r: any) => r.isFinalized).length;
         const incomplete = rows.filter(
-            (r: any) => !r.isFinalized && r.warnings.includes(RESULT_FLAGS.MISSING_FINAL_EXAM)
+            (r: any) => !r.isFinalized && isFinalizeBlocked(r)
         ).length;
         const ready = rows.filter(
-            (r: any) => !r.isFinalized && !r.warnings.includes(RESULT_FLAGS.MISSING_FINAL_EXAM)
+            (r: any) => !r.isFinalized && !isFinalizeBlocked(r)
+        ).length;
+        const missingSection = rows.filter(
+            (r: ICourseResultRow) =>
+                !r.isFinalized &&
+                !isFinalizeBlocked(r) &&
+                r.warnings.includes(RESULT_FLAGS.MISSING_SECTION_MARK)
         ).length;
 
         return {
@@ -57,6 +63,7 @@ export default function CreateResultView({ offeredCourseId }: Props) {
             finalized,
             ready,
             incomplete,
+            missingSection,
             averageTotal: rows.length ? rows.reduce((s: any, r: any) => s + r.totalMarks, 0) / rows.length : 0,
             passRate: rows.length ? (rows.filter((r: any) => r.gradePoint > 0).length / rows.length) * 100 : 0,
         };
@@ -174,10 +181,16 @@ export default function CreateResultView({ offeredCourseId }: Props) {
                                 <ResultSummaryCards stats={stats} />
 
                                 {/* Notices */}
+                                {summary.courseWarnings.map((warning: string) => (
+                                    <Notice key={warning} tone="amber">
+                                        {warning}
+                                    </Notice>
+                                ))}
                                 {stats.incomplete > 0 && (
                                     <Notice tone="amber">
-                                        {stats.incomplete} student{stats.incomplete === 1 ? "" : "s"} have no
-                                        final exam mark. Their results stay in draft and are not finalized.
+                                        {stats.incomplete} student{stats.incomplete === 1 ? " is" : "s are"} missing a
+                                        final exam mark or an assessment section. Their results stay in draft
+                                        and are not finalized.
                                     </Notice>
                                 )}
                                 {summary.skippedNoEnrollment.length > 0 && (
@@ -192,7 +205,7 @@ export default function CreateResultView({ offeredCourseId }: Props) {
                                 <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-4 shadow-sm">
                                     <p className="text-sm text-slate-500">
                                         Figures below are calculated live from final exam marks, attendance
-                                        and the best two other assessments.
+                                        and the average of the best score in each section.
                                     </p>
 
                                     <div className="flex flex-wrap items-center gap-2">
@@ -243,7 +256,10 @@ export default function CreateResultView({ offeredCourseId }: Props) {
                 title="Finalize Course Results"
                 description={`This will recalculate and finalize results for ${stats.ready} student${stats.ready === 1 ? "" : "s"
                     }.${stats.incomplete > 0
-                        ? ` ${stats.incomplete} student${stats.incomplete === 1 ? "" : "s"} without a final exam mark will stay in draft.`
+                        ? ` ${stats.incomplete} student${stats.incomplete === 1 ? "" : "s"} that are incomplete will stay in draft.`
+                        : ""
+                    }${stats.missingSection > 0
+                        ? ` ${stats.missingSection} of them ${stats.missingSection === 1 ? "has" : "have"} no mark in a section, which counts as 0.`
                         : ""
                     }${stats.finalized > 0 ? ` ${stats.finalized} already finalized result(s) are kept as they are.` : ""
                     } Please check the values before confirming.`}

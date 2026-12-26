@@ -3,8 +3,8 @@
 import { AlertTriangle, Lock, UsersRound } from "lucide-react";
 
 import { Card, CardContent } from "@/components/ui/card";
-import { getInitials } from "@/lib/assesment.utils";
-import { ICourseResultRow, RESULT_FLAGS, WEIGHTS } from "@/types/result.types";
+import { getInitials, getSectionLabel } from "@/lib/assesment.utils";
+import { ICourseResultRow, isFinalizeBlocked, RESULT_FLAGS, WEIGHTS } from "@/types/result.types";
 
 
 interface Props {
@@ -16,9 +16,7 @@ const hasMissingFinal = (row: ICourseResultRow) =>
 
 /** Human-readable warnings only (hide the machine flags) */
 const readableWarnings = (row: ICourseResultRow) =>
-    row.warnings.filter(
-        (w) => w !== RESULT_FLAGS.MISSING_FINAL_EXAM && w !== RESULT_FLAGS.ALREADY_FINALIZED
-    );
+    row.warnings.filter((w) => !(Object.values(RESULT_FLAGS) as string[]).includes(w));
 
 export default function CourseResultTable({ rows }: Props) {
     return (
@@ -31,8 +29,8 @@ export default function CourseResultTable({ rows }: Props) {
                     <div>
                         <h2 className="font-bold text-slate-900">Student results</h2>
                         <p className="mt-0.5 text-xs text-slate-500">
-                            Final exam /{WEIGHTS.FINAL_EXAM} · Attendance /{WEIGHTS.ATTENDANCE} · Best
-                            two other assessments /{WEIGHTS.OTHER} · Total /{WEIGHTS.TOTAL}
+                            Final exam /{WEIGHTS.FINAL_EXAM} · Attendance /{WEIGHTS.ATTENDANCE} ·
+                            Assessments (average of each section&apos;s best) /{WEIGHTS.ASSESSMENT} · Total /{WEIGHTS.TOTAL}
                         </p>
                     </div>
                 </div>
@@ -46,7 +44,7 @@ export default function CourseResultTable({ rows }: Props) {
                                 <th className={headCell}>UID</th>
                                 <th className={headCell}>Final exam /{WEIGHTS.FINAL_EXAM}</th>
                                 <th className={headCell}>Attendance /{WEIGHTS.ATTENDANCE}</th>
-                                <th className={headCell}>Other (best 2) /{WEIGHTS.OTHER}</th>
+                                <th className={headCell}>Assessments /{WEIGHTS.ASSESSMENT}</th>
                                 <th className={headCell}>Total /{WEIGHTS.TOTAL}</th>
                                 <th className={headCell}>Grade</th>
                                 <th className={headCell}>Status</th>
@@ -108,16 +106,26 @@ export default function CourseResultTable({ rows }: Props) {
 
                                         <td className="px-5 py-3">
                                             <span className="font-semibold text-slate-800">
-                                                {row.otherAssessmentMarks.toFixed(2)}
+                                                {row.assessmentMarks.toFixed(2)}
                                             </span>
                                             <div className="mt-0.5 space-y-0.5 text-xs text-slate-500">
-                                                {row.otherAssessments
-                                                    .filter((item) => item.selected)
-                                                    .map((item) => (
-                                                        <p key={item.componentId}>
-                                                            {item.name}: {item.obtained}/{item.maxMarks}
+                                                {row.sectionScores.map((score) => {
+                                                    const item = row.assessments.find(
+                                                        (a) => a.componentId === score.componentId
+                                                    );
+
+                                                    return (
+                                                        <p
+                                                            key={score.section}
+                                                            className={item ? "" : "font-semibold text-amber-600"}
+                                                        >
+                                                            {getSectionLabel(null, score.section)}:{" "}
+                                                            {item
+                                                                ? `${score.scaledMarks} (${item.name} ${item.obtained}/${item.maxMarks})`
+                                                                : "no mark, counts as 0"}
                                                         </p>
-                                                    ))}
+                                                    );
+                                                })}
                                             </div>
                                         </td>
 
@@ -137,7 +145,7 @@ export default function CourseResultTable({ rows }: Props) {
                                         </td>
 
                                         <td className="px-5 py-3">
-                                            <StatusBadge row={row} missingFinal={missingFinal} />
+                                            <StatusBadge row={row} />
                                             {warnings.length > 0 && (
                                                 <p
                                                     className="mt-1.5 flex max-w-[180px] items-start gap-1 text-[11px] text-slate-500"
@@ -159,7 +167,7 @@ export default function CourseResultTable({ rows }: Props) {
     );
 }
 
-function StatusBadge({ row, missingFinal }: { row: ICourseResultRow; missingFinal: boolean }) {
+function StatusBadge({ row }: { row: ICourseResultRow }) {
     if (row.isFinalized) {
         return (
             <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-slate-600 ring-1 ring-inset ring-slate-500/25">
@@ -168,7 +176,7 @@ function StatusBadge({ row, missingFinal }: { row: ICourseResultRow; missingFina
             </span>
         );
     }
-    if (missingFinal) {
+    if (isFinalizeBlocked(row)) {
         return (
             <span className="inline-flex whitespace-nowrap rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-amber-700 ring-1 ring-inset ring-amber-600/25">
                 Incomplete

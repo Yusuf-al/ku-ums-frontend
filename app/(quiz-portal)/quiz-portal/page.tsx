@@ -17,6 +17,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { IStudentAssessment } from "@/types/assesment.types";
+import { getSectionLabel } from "@/lib/assesment.utils";
 import { formatDate } from "@/lib/formateDate";
 import { useStudentAssessments } from "@/hooks/use-student";
 
@@ -123,10 +124,10 @@ function QuizCard({
 
                     <div className="rounded-xl border border-slate-100 bg-slate-50 p-3">
                         <p className="text-xs font-medium text-slate-500">
-                            Weight
+                            Section
                         </p>
-                        <p className="mt-1 text-xl font-bold text-[#17364D]">
-                            {assessment.weightPercentage}%
+                        <p className="mt-1 text-base font-bold text-[#17364D]">
+                            {getSectionLabel(assessment.type, assessment.section)}
                         </p>
                     </div>
                 </div>

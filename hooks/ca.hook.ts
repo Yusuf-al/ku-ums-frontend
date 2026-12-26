@@ -51,7 +51,7 @@ export function useUpdateCourseAssessment(assessmentId: string) {
       queryClient.invalidateQueries({
         queryKey: courseAssessmentKey(assessmentId),
       })
-      // the course page lists assessments too (name / weight / status)
+      // the course page lists assessments too (name / section / status)
       queryClient.invalidateQueries({ queryKey: ["assigned-course-data"] })
     },
   })

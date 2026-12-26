@@ -2,6 +2,7 @@ import { FileText } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ITeacherAssignedCourse } from "@/types/teacher.types";
+import { getSectionLabel } from "@/lib/assesment.utils";
 import { formatLabel } from "@/lib/teacher-dashboard.utils";
 
 
@@ -51,7 +52,7 @@ export function TeacherAssessmentQueue({ courses, isLoading }: Props) {
                                 <p className="text-sm font-semibold text-[#17364D]">{task.name}</p>
                                 <p className="mt-1 text-xs text-slate-500">{task.courseCode} · {task.courseTitle}</p>
                                 <p className="mt-2 text-xs text-slate-500">
-                                    {Number(task.maxMarks)} marks · {Number(task.weightPercentage)}% weight
+                                    {Number(task.maxMarks)} marks · {getSectionLabel(task.type, task.section)}
                                 </p>
                             </div>
                         </div>

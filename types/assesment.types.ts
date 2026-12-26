@@ -7,7 +7,11 @@ export type AssessmentType =
   | "ASSIGNMENT"
   | "PRESENTATION"
   | "LAB"
+  | "VIVA"
   | "OTHER"
+
+/** null for section-exempt types: ATTENDANCE, MIDTERM, FINAL_EXAM */
+export type AssessmentSection = "SECTION_1" | "SECTION_2"
 
 export type AssessmentStatus =
   "PLANNED" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED"
@@ -17,7 +21,7 @@ export interface ICreateCourseAssessment {
   name: string
   type: AssessmentType
   maxMarks: number
-  weightPercentage: number
+  section: AssessmentSection | null
   isRequired?: boolean
   displayOrder?: number
   status?: AssessmentStatus
@@ -28,7 +32,7 @@ export interface CourseAssessmentComponent {
   id: string
   name: string
   maxMarks: number | string
-  weightPercentage: number | string
+  section: AssessmentSection | null
   type: AssessmentType | string
   status: AssessmentStatus | string
 }
@@ -76,6 +80,7 @@ export interface ITeacherAssessment {
   id: string
   name: string
   type: string
+  section: AssessmentSection | null
   maxMarks: string | number
   status: "IN_PROGRESS" | "COMPLETED" | "PENDING" | string
   offeredCourseId: string
@@ -101,7 +106,7 @@ export interface IStudentAssessment {
   name: string
   type: AssessmentType
   maxMarks: string | number
-  weightPercentage: string | number
+  section: AssessmentSection | null
   isRequired: boolean
   displayOrder: number
   status: AssessmentStatus

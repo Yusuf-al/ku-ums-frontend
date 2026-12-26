@@ -1,3 +1,4 @@
+import { AssessmentSection } from "./assesment.types"
 import { AssignedCourseStudent } from "./student.type"
 
 export type CourseStatus = "ACTIVE" | "ARCHIVED" | "INACTIVE"
@@ -87,7 +88,7 @@ export interface IRegisteredCourseAssessment {
   id: string
   name: string
   maxMarks: number
-  weightPercentage: number
+  section: AssessmentSection | null
   status: string
   myMark: IMyAssessmentMark | null
   type: string
@@ -172,7 +173,7 @@ export interface ICreateCourseAssessment {
   name: string
   type: string
   maxMarks: number
-  weightPercentage: number
+  section: AssessmentSection | null
   isRequired?: boolean
   displayOrder?: number
   status?: string

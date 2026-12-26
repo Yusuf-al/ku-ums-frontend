@@ -1,3 +1,5 @@
+import { AssessmentSection } from "./assesment.types"
+
 export interface IApiResponse<T> {
   success: boolean
   message: string
@@ -34,7 +36,7 @@ export interface IAssessmentMark {
   name: string
   type: string
   maxMarks: number
-  weightPercentage: number
+  section: AssessmentSection | null
   isRequired: boolean
   displayOrder: number
   marksObtained: number | null

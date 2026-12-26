@@ -2,6 +2,7 @@
 
 import { Fragment, useState } from "react";
 import { ChevronDown } from "lucide-react";
+import { getSectionLabel } from "@/lib/assesment.utils";
 import { ICourseResult, ITermResult } from "@/types/termResult.types";
 
 
@@ -21,7 +22,7 @@ function AssessmentBreakdown({ course }: { course: ICourseResult }) {
                     <tr className="text-left text-slate-500">
                         <th className="px-2 py-1.5 font-medium">Assessment</th>
                         <th className="px-2 py-1.5 font-medium">Type</th>
-                        <th className="px-2 py-1.5 text-center font-medium">Weight</th>
+                        <th className="px-2 py-1.5 text-center font-medium">Section</th>
                         <th className="px-2 py-1.5 text-center font-medium">Marks</th>
                         <th className="px-2 py-1.5 font-medium">Remarks</th>
                     </tr>
@@ -31,7 +32,7 @@ function AssessmentBreakdown({ course }: { course: ICourseResult }) {
                         <tr key={a.id} className="border-t border-slate-200/70">
                             <td className="px-2 py-1.5 text-slate-800">{a.name}</td>
                             <td className="px-2 py-1.5 text-slate-500">{a.type.replace(/_/g, " ")}</td>
-                            <td className="px-2 py-1.5 text-center text-slate-600">{a.weightPercentage}%</td>
+                            <td className="px-2 py-1.5 text-center text-slate-600">{getSectionLabel(a.type, a.section)}</td>
                             <td className="px-2 py-1.5 text-center font-medium text-slate-800">
                                 {a.marksObtained ?? "—"} <span className="font-normal text-slate-400">/ {a.maxMarks}</span>
                             </td>

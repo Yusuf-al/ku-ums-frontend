@@ -2,7 +2,7 @@ import { ClipboardList } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { formatStatus } from "@/lib/assesment.utils";
+import { formatStatus, getSectionLabel } from "@/lib/assesment.utils";
 import { IStudentAssessment } from "@/types/assesment.types";
 
 interface AssessmentsCardProps {
@@ -70,7 +70,7 @@ export default function AssessmentsCard({ assessments, isLoading }: AssessmentsC
                                     {item.offeredCourse.course.courseCode} · {item.offeredCourse.course.title}
                                 </p>
                                 <p className="mt-2 text-xs text-slate-500">
-                                    {item.maxMarks} marks · {item.weightPercentage}% weight
+                                    {item.maxMarks} marks · {getSectionLabel(item.type, item.section)}
                                 </p>
                             </div>
                         </div>

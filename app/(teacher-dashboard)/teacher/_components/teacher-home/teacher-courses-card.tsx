@@ -15,14 +15,11 @@ interface Props {
     onRetry: () => void;
 }
 
-// Share of the total weight that belongs to completed assessments
-const getCompletedWeight = (course: ITeacherAssignedCourse) =>
-    Math.min(
-        100,
-        course.assessmentComponents
-            .filter((a) => a.status === "COMPLETED")
-            .reduce((sum, a) => sum + Number(a.weightPercentage || 0), 0),
-    );
+// Share of the course's assessments that are completed
+const getCompletedShare = ({ assessmentComponents: items }: ITeacherAssignedCourse) =>
+    items.length === 0
+        ? 0
+        : Math.round((items.filter((a) => a.status === "COMPLETED").length / items.length) * 100);
 
 export function TeacherCoursesCard({ courses, isLoading, isError, onRetry }: Props) {
     return (
@@ -53,7 +50,7 @@ export function TeacherCoursesCard({ courses, isLoading, isError, onRetry }: Pro
 
                 {courses.map((item) => {
                     const color = colorFor(item.id);
-                    const completed = getCompletedWeight(item);
+                    const completed = getCompletedShare(item);
 
                     return (
                         <div key={item.id} className="flex flex-col gap-3 sm:flex-row sm:items-center">

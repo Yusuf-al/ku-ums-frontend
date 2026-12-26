@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ITeacherAssessment } from "@/types/assesment.types";
+import SectionBadge from "./section-badge";
 
 
 interface AssessmentCardProps {
@@ -45,6 +46,9 @@ const getTypeStyles = (type: string) => {
 
         case "PRESENTATION":
             return "bg-cyan-50 text-cyan-700";
+
+        case "VIVA":
+            return "bg-pink-50 text-pink-700";
 
         case "CONTINUOUS_ASSESSMENT":
             return "bg-indigo-50 text-indigo-700";
@@ -97,6 +101,8 @@ export default function AssessmentCard({
                         >
                             {assessment.type.replaceAll("_", " ")}
                         </Badge>
+
+                        <SectionBadge type={assessment.type} section={assessment.section} />
 
                         <Badge
                             variant="outline"

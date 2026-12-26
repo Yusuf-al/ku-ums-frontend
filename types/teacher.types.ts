@@ -1,4 +1,8 @@
-import { AssessmentStatus, AssessmentType } from "./assesment.types"
+import {
+  AssessmentSection,
+  AssessmentStatus,
+  AssessmentType,
+} from "./assesment.types"
 import { IClassSchedule } from "./course.types"
 
 export enum Designation {
@@ -131,7 +135,7 @@ export interface ITeacherAssignedCourse {
     }
     name: string
     maxMarks: string
-    weightPercentage: string
+    section: AssessmentSection | null
     type: AssessmentType
     status: AssessmentStatus
   }[]

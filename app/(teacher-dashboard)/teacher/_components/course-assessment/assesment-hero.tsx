@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { Award, CheckCircle2, ClipboardList, Pencil, Percent, Users } from "lucide-react";
+import { Award, CheckCircle2, ClipboardList, Layers, Pencil, Users } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 
@@ -12,7 +12,7 @@ interface AssessmentHeroProps {
     isRequired: boolean;
     typeLabel: string;
     maxMarks: number;
-    weight: number;
+    sectionLabel: string;
     studentCount: number;
     marksEntered: number;
     onEdit: () => void;
@@ -49,7 +49,7 @@ export default function AssessmentHero({
     isRequired,
     typeLabel,
     maxMarks,
-    weight,
+    sectionLabel,
     studentCount,
     marksEntered,
     onEdit,
@@ -97,7 +97,7 @@ export default function AssessmentHero({
                 <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
                     <HeroStat icon={ClipboardList} label="Type" value={typeLabel} />
                     <HeroStat icon={Award} label="Max marks" value={String(maxMarks)} />
-                    <HeroStat icon={Percent} label="Weight" value={`${weight}%`} />
+                    <HeroStat icon={Layers} label="Section" value={sectionLabel} />
                     <HeroStat icon={Users} label="Students" value={String(studentCount)} />
                     <HeroStat
                         icon={CheckCircle2}

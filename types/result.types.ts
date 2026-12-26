@@ -4,7 +4,11 @@ export interface IAttendanceBreakdown {
   totalCounted: number
   attended: number
   percentage: number
-  marks: number
+  autoMarks: number // 0-10, from the attendance percentage
+  overrideMarks: number | null // 0-10, set by a teacher
+  marks: number // the one that counts: override, otherwise auto
+  overriddenBy: string | null
+  overriddenAt: string | null
 }
 
 export interface IAssessmentItem {
@@ -31,7 +35,7 @@ export interface ICourseResultRow {
   enrollmentId: string
   offeredCourseId: string
 
-  finalExamMarks: number // out of 60
+  finalExamMarks: number | null // out of 60; null = not entered
   attendance: IAttendanceBreakdown // marks out of 10
   assessmentMarks: number // out of 30, average of the two section scores
   sectionScores: ISectionScore[]
@@ -47,6 +51,11 @@ export interface ICourseResultRow {
   warnings: string[]
 }
 
+export interface IGradingRules {
+  scale: { min: number; letter: string; point: number }[]
+  passMinGradePoint: number
+}
+
 export interface ICourseResultSummary {
   offeredCourseId: string
   offeredCourse: {
@@ -54,7 +63,9 @@ export interface ICourseResultSummary {
     courseCode: string
     courseTitle: string
     termName: string
+    credit: number
   }
+  grading: IGradingRules
   dryRun: boolean
   processed: number
   persisted: number
@@ -70,6 +81,15 @@ export interface IGenerateCourseResultPayload {
   dryRun?: boolean
   finalize?: boolean
   overwriteFinalized?: boolean
+  /** null removes a saved override; omitted students keep theirs */
+  attendanceOverrides?: IStudentMarkInput[]
+  /** out of 60; null clears a saved mark; omitted students keep theirs */
+  finalExamMarks?: IStudentMarkInput[]
+}
+
+export interface IStudentMarkInput {
+  studentId: string
+  marks: number | null
 }
 
 /** sendResponse envelope */

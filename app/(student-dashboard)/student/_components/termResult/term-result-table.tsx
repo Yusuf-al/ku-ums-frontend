@@ -11,7 +11,7 @@ const fmt = (n: number | null | undefined) => (n === null || n === undefined ? "
 function AssessmentBreakdown({ course }: { course: ICourseResult }) {
     const items = course.assessments ?? [];
 
-    if (items.length === 0) {
+    if (items.length === 0 && course.finalExamMarks === null) {
         return <p className="px-2 py-2 text-xs text-slate-400">No assessment breakdown available.</p>;
     }
 
@@ -41,6 +41,20 @@ function AssessmentBreakdown({ course }: { course: ICourseResult }) {
                     ))}
                 </tbody>
                 <tfoot>
+                    <tr className="border-t border-slate-200/70">
+                        <td colSpan={3} className="px-2 py-1.5 text-slate-800">Attendance</td>
+                        <td className="px-2 py-1.5 text-center font-medium text-slate-800">
+                            {course.attendanceMarks ?? "—"} <span className="font-normal text-slate-400">/ 10</span>
+                        </td>
+                        <td />
+                    </tr>
+                    <tr className="border-t border-slate-200/70">
+                        <td colSpan={3} className="px-2 py-1.5 text-slate-800">Final exam</td>
+                        <td className="px-2 py-1.5 text-center font-medium text-slate-800">
+                            {course.finalExamMarks ?? "—"} <span className="font-normal text-slate-400">/ 60</span>
+                        </td>
+                        <td />
+                    </tr>
                     <tr className="border-t border-slate-300">
                         <td colSpan={3} className="px-2 py-1.5 font-semibold text-[#123B59]">Total marks</td>
                         <td className="px-2 py-1.5 text-center font-semibold text-[#123B59]">{course.totalMarks ?? "—"}</td>

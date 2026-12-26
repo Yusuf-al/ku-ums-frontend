@@ -6,10 +6,10 @@ import { AlertCircle, ArrowLeft, ClipboardList } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useCourseAssessmentData } from "@/hooks/ca.hook";
 
+import { isResultPageType } from "@/lib/assesment.utils";
 import AssessmentInfoCard from "./assessment-info-card";
 import StudentMarksTable from "./student-marks-table";
 import QuizPanel from "../quiz/quiz-panel";
-import CalculateAttendancePanel from "./calculate-attendance-panel";
 
 interface Props {
     assessmentId: string;
@@ -94,25 +94,28 @@ export default function AssessmentView({ assessmentId }: Props) {
                             />
                         )}
 
-                        {assessmentData.assessment.type === "ATTENDANCE" && (
-                            <CalculateAttendancePanel
-                                assessmentId={assessmentData.assessment.id}
-                                offeredCourseId={assessmentData.offeredCourse.id}
+                        {isResultPageType(assessmentData.assessment.type) ? (
+                            <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-800">
+                                Attendance and final exam marks are now entered on the{" "}
+                                <Link
+                                    href={`/teacher/dashboard/create-result/${assessmentData.offeredCourse.id}`}
+                                    className="underline"
+                                >
+                                    Create Result page
+                                </Link>
+                                . This assessment is not used anymore, so you can delete it.
+                            </p>
+                        ) : (
+                            <StudentMarksTable
+                                assessmentId={assessmentId}
+                                assessmentName={assessmentData.assessment.name}
+                                type={assessmentData.assessment.type}
+                                section={assessmentData.assessment.section}
                                 maxMarks={Number(assessmentData.assessment.maxMarks)}
                                 assessmentStatus={assessmentData.assessment.status}
                                 students={assessmentData.students}
                             />
                         )}
-
-                        <StudentMarksTable
-                            assessmentId={assessmentId}
-                            assessmentName={assessmentData.assessment.name}
-                            type={assessmentData.assessment.type}
-                            section={assessmentData.assessment.section}
-                            maxMarks={Number(assessmentData.assessment.maxMarks)}
-                            assessmentStatus={assessmentData.assessment.status}
-                            students={assessmentData.students}
-                        />
                     </>
                 )}
             </div>

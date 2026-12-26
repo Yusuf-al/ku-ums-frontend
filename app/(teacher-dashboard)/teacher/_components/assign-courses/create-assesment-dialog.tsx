@@ -12,11 +12,11 @@ import { Label } from "@/components/ui/label";
 import { useCreateCourseAssessment } from "@/hooks/courses.hook";
 import { AssessmentSection, AssessmentStatus, AssessmentType } from "@/types/assesment.types";
 import {
-    ASSESSMENT_SECTIONS,
     ASSESSMENT_STATUSES,
-    ASSESSMENT_TYPES,
+    CREATABLE_ASSESSMENT_TYPES,
     isSectionExempt,
 } from "@/lib/assesment.utils";
+import SectionCheckboxes from "../course-assessment/section-checkboxes";
 
 
 
@@ -210,7 +210,7 @@ export default function CreateAssessmentDialog({
                                         }
                                     >
                                         <option value="">Select type</option>
-                                        {ASSESSMENT_TYPES.map((type) => (
+                                        {CREATABLE_ASSESSMENT_TYPES.map((type) => (
                                             <option key={type.value} value={type.value}>
                                                 {type.label}
                                             </option>
@@ -304,26 +304,11 @@ export default function CreateAssessmentDialog({
                                             label="Section"
                                             errors={field.state.meta.errors}
                                         >
-                                            <SelectShell>
-                                                <select
-                                                    id="section"
-                                                    className={selectClass}
-                                                    value={field.state.value}
-                                                    onBlur={field.handleBlur}
-                                                    onChange={(event) =>
-                                                        field.handleChange(
-                                                            event.target.value as AssessmentSection | ""
-                                                        )
-                                                    }
-                                                >
-                                                    <option value="">Select section</option>
-                                                    {ASSESSMENT_SECTIONS.map((section) => (
-                                                        <option key={section.value} value={section.value}>
-                                                            {section.label}
-                                                        </option>
-                                                    ))}
-                                                </select>
-                                            </SelectShell>
+                                            <SectionCheckboxes
+                                                value={field.state.value}
+                                                onBlur={field.handleBlur}
+                                                onChange={field.handleChange}
+                                            />
                                         </Field>
                                     )}
                                 </form.Field>

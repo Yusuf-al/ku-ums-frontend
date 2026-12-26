@@ -18,12 +18,13 @@ import type {
 } from "@/types/ca.types";
 import { AssessmentSection, AssessmentStatus, AssessmentType } from "@/types/assesment.types";
 import {
-    ASSESSMENT_SECTIONS,
     ASSESSMENT_STATUSES,
     ASSESSMENT_TYPES,
+    isResultPageType,
     isSectionExempt,
     toNumber,
 } from "@/lib/assesment.utils";
+import SectionCheckboxes from "./section-checkboxes";
 import ConfirmSubmitDialog from "@/components/shared/ConfirmSubmitDialog";
 
 
@@ -53,6 +54,11 @@ function DialogBody({
 
     const { mutateAsync: updateAssessment, isPending } = useUpdateCourseAssessment(
         assessment.id
+    );
+
+    // Older attendance / final exam assessments keep their type; no other can switch to it
+    const typeOptions = ASSESSMENT_TYPES.filter(
+        (type) => !isResultPageType(type.value) || type.value === assessment.type
     );
 
     const form = useForm({
@@ -197,7 +203,7 @@ function DialogBody({
                                                 field.handleChange(event.target.value as AssessmentType)
                                             }
                                         >
-                                            {ASSESSMENT_TYPES.map((type) => (
+                                            {typeOptions.map((type) => (
                                                 <option key={type.value} value={type.value}>
                                                     {type.label}
                                                 </option>
@@ -286,26 +292,11 @@ function DialogBody({
                                                 label="Section"
                                                 errors={field.state.meta.errors}
                                             >
-                                                <SelectShell>
-                                                    <select
-                                                        id="section"
-                                                        className={selectClass}
-                                                        value={field.state.value}
-                                                        onBlur={field.handleBlur}
-                                                        onChange={(event) =>
-                                                            field.handleChange(
-                                                                event.target.value as AssessmentSection | ""
-                                                            )
-                                                        }
-                                                    >
-                                                        <option value="">Select section</option>
-                                                        {ASSESSMENT_SECTIONS.map((section) => (
-                                                            <option key={section.value} value={section.value}>
-                                                                {section.label}
-                                                            </option>
-                                                        ))}
-                                                    </select>
-                                                </SelectShell>
+                                                <SectionCheckboxes
+                                                    value={field.state.value}
+                                                    onBlur={field.handleBlur}
+                                                    onChange={field.handleChange}
+                                                />
                                             </Field>
                                         )}
                                     </form.Field>

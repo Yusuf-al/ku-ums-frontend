@@ -1,24 +1,38 @@
 "use client";
 
-import { AlertTriangle, Lock, UsersRound } from "lucide-react";
+import { AlertTriangle, Lock, RotateCcw, UsersRound } from "lucide-react";
 
 import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { getInitials, getSectionLabel } from "@/lib/assesment.utils";
+import {
+    getAttendanceError,
+    getFinalExamError,
+    IRowEdits,
+    savedInputs,
+} from "@/lib/result.utils";
 import { ICourseResultRow, isFinalizeBlocked, RESULT_FLAGS, WEIGHTS } from "@/types/result.types";
 
 
 interface Props {
+    /** Rows with unsaved edits already applied */
     rows: ICourseResultRow[];
+    /** Unsaved input per student */
+    edits: Record<string, IRowEdits>;
+    onEdit: (row: ICourseResultRow, field: keyof IRowEdits, value: string) => void;
+    disabled: boolean;
 }
-
-const hasMissingFinal = (row: ICourseResultRow) =>
-    row.warnings.includes(RESULT_FLAGS.MISSING_FINAL_EXAM);
 
 /** Human-readable warnings only (hide the machine flags) */
 const readableWarnings = (row: ICourseResultRow) =>
     row.warnings.filter((w) => !(Object.values(RESULT_FLAGS) as string[]).includes(w));
 
-export default function CourseResultTable({ rows }: Props) {
+export default function CourseResultTable({
+    rows,
+    edits,
+    onEdit,
+    disabled,
+}: Props) {
     return (
         <Card className="rounded-2xl border-slate-200 shadow-sm">
             <CardContent className="p-0">
@@ -53,7 +67,6 @@ export default function CourseResultTable({ rows }: Props) {
 
                         <tbody className="divide-y divide-slate-100">
                             {rows.map((row, index) => {
-                                const missingFinal = hasMissingFinal(row);
                                 const warnings = readableWarnings(row);
                                 const failed = row.gradePoint <= 0;
 
@@ -82,26 +95,21 @@ export default function CourseResultTable({ rows }: Props) {
                                         </td>
 
                                         <td className="px-5 py-3">
-                                            {missingFinal ? (
-                                                <span className="text-xs font-semibold text-amber-600">
-                                                    Not entered
-                                                </span>
-                                            ) : (
-                                                <span className="font-semibold text-slate-800">
-                                                    {row.finalExamMarks.toFixed(2)}
-                                                </span>
-                                            )}
+                                            <FinalExamCell
+                                                row={row}
+                                                value={edits[row.studentId]?.finalExam}
+                                                disabled={disabled}
+                                                onChange={(value) => onEdit(row, "finalExam", value)}
+                                            />
                                         </td>
 
                                         <td className="px-5 py-3">
-                                            <span className="font-semibold text-slate-800">
-                                                {row.attendance.marks}
-                                            </span>
-                                            <p className="mt-0.5 text-xs text-slate-500">
-                                                {row.attendance.totalCounted === 0
-                                                    ? "No marked sessions"
-                                                    : `${row.attendance.percentage}% (${row.attendance.attended}/${row.attendance.totalCounted})`}
-                                            </p>
+                                            <AttendanceCell
+                                                row={row}
+                                                value={edits[row.studentId]?.attendance}
+                                                disabled={disabled}
+                                                onChange={(value) => onEdit(row, "attendance", value)}
+                                            />
                                         </td>
 
                                         <td className="px-5 py-3">
@@ -164,6 +172,139 @@ export default function CourseResultTable({ rows }: Props) {
                 </div>
             </CardContent>
         </Card>
+    );
+}
+
+interface CellProps {
+    row: ICourseResultRow;
+    /** Unsaved input; undefined shows the saved mark */
+    value: string | undefined;
+    disabled: boolean;
+    onChange: (value: string) => void;
+}
+
+// Text, not number: scrolling cannot change a mark, and invalid input stays visible
+function MarkInput({
+    label,
+    max,
+    value,
+    error,
+    disabled,
+    onChange,
+}: {
+    label: string;
+    max: number;
+    value: string;
+    error: string | null;
+    disabled: boolean;
+    onChange: (value: string) => void;
+}) {
+    return (
+        <>
+            <Input
+                type="text"
+                inputMode="decimal"
+                autoComplete="off"
+                aria-label={label}
+                aria-invalid={error !== null}
+                disabled={disabled}
+                value={value}
+                onChange={(event) => onChange(event.target.value)}
+                className="h-8 w-16 font-semibold text-slate-800"
+            />
+            <span className="text-xs text-slate-400">/ {max}</span>
+        </>
+    );
+}
+
+function FinalExamCell({ row, value, disabled, onChange }: CellProps) {
+    const error = value === undefined ? null : getFinalExamError(value);
+
+    if (row.isFinalized) {
+        return (
+            <span className="font-semibold text-slate-800">
+                {row.finalExamMarks?.toFixed(2) ?? "—"}
+            </span>
+        );
+    }
+
+    return (
+        <div className="min-w-[110px]">
+            <div className="flex items-center gap-2">
+                <MarkInput
+                    label={`Final exam marks for ${row.studentName}`}
+                    max={WEIGHTS.FINAL_EXAM}
+                    value={value ?? savedInputs(row).finalExam}
+                    error={error}
+                    disabled={disabled}
+                    onChange={onChange}
+                />
+            </div>
+
+            {error ? (
+                <p className="mt-1 text-xs font-medium text-destructive">{error}</p>
+            ) : (
+                row.finalExamMarks === null && (
+                    <p className="mt-0.5 text-xs font-semibold text-amber-600">Not entered</p>
+                )
+            )}
+        </div>
+    );
+}
+
+function AttendanceCell({ row, value, disabled, onChange }: CellProps) {
+    const { attendance } = row;
+    const isEdited = value !== undefined;
+    const error = isEdited ? getAttendanceError(value) : null;
+    const isOverridden = attendance.overrideMarks !== null;
+
+    return (
+        <div className="min-w-[150px]">
+            {row.isFinalized ? (
+                <span className="font-semibold text-slate-800">{attendance.marks}</span>
+            ) : (
+                <div className="flex items-center gap-2">
+                    <MarkInput
+                        label={`Attendance marks for ${row.studentName}`}
+                        max={WEIGHTS.ATTENDANCE}
+                        value={value ?? savedInputs(row).attendance}
+                        error={error}
+                        disabled={disabled}
+                        onChange={onChange}
+                    />
+
+                    {(isOverridden || error) && (
+                        <button
+                            type="button"
+                            disabled={disabled}
+                            onClick={() => onChange(String(attendance.autoMarks))}
+                            aria-label={`Use the automatic attendance mark for ${row.studentName}`}
+                            title={`Use the automatic mark (${attendance.autoMarks})`}
+                            className="rounded p-1 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 disabled:opacity-50"
+                        >
+                            <RotateCcw className="size-3.5" />
+                        </button>
+                    )}
+                </div>
+            )}
+
+            {error && <p className="mt-1 text-xs font-medium text-destructive">{error}</p>}
+
+            <p className="mt-0.5 text-xs text-slate-500">
+                {attendance.totalCounted === 0
+                    ? "No marked sessions"
+                    : `${attendance.percentage}% (${attendance.attended}/${attendance.totalCounted})`}
+            </p>
+
+            {isOverridden && (
+                <p className="mt-0.5 text-xs font-medium text-cyan-700">
+                    Auto {attendance.autoMarks} ·{" "}
+                    {isEdited || !attendance.overriddenAt
+                        ? "edited, not saved"
+                        : `edited${attendance.overriddenBy ? ` by ${attendance.overriddenBy}` : ""} on ${new Date(attendance.overriddenAt).toLocaleDateString()}`}
+                </p>
+            )}
+        </div>
     );
 }
 

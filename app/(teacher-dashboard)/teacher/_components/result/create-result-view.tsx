@@ -22,7 +22,21 @@ import ConfirmSubmitDialog from "@/components/shared/ConfirmSubmitDialog";
 import CourseResultTable from "./course-result-table";
 import ResultSummaryCards, { type ResultStats } from "./result-summary-cards";
 import { useCourseResultPreview, useGenerateCourseResults } from "@/hooks/result.hook";
-import { ICourseResultRow, isFinalizeBlocked, RESULT_FLAGS } from "@/types/result.types";
+import {
+    applyRowEdits,
+    hasEditError,
+    IRowEdits,
+    savedInputs,
+    toFinalExamMarks,
+    toOverride,
+} from "@/lib/result.utils";
+import {
+    ICourseResultRow,
+    ICourseResultSummary,
+    IGenerateCourseResultPayload,
+    isFinalizeBlocked,
+    RESULT_FLAGS,
+} from "@/types/result.types";
 
 
 interface Props {
@@ -40,19 +54,65 @@ export default function CreateResultView({ offeredCourseId }: Props) {
 
     const [confirmOpen, setConfirmOpen] = useState(false);
 
-    const summary = data?.data;
-    const rows = useMemo(() => summary?.results ?? [], [summary]);
+    // Unsaved final exam / attendance input per student, until saved or finalized
+    const [edits, setEdits] = useState<Record<string, IRowEdits>>({});
+
+    const summary: ICourseResultSummary | undefined = data?.data;
+    const rows = useMemo<ICourseResultRow[]>(
+        () =>
+            summary?.results.map((row) =>
+                applyRowEdits(row, edits[row.studentId], summary)
+            ) ?? [],
+        [summary, edits]
+    );
+
+    const handleEdit = (row: ICourseResultRow, field: keyof IRowEdits, value: string) =>
+        setEdits((current) => {
+            const { [row.studentId]: previous, ...rest } = current;
+            const next: IRowEdits = { ...previous, [field]: value };
+            const saved = summary?.results.find((r) => r.studentId === row.studentId);
+
+            // Back to the saved mark -> nothing to save
+            if (saved && value === savedInputs(saved)[field]) delete next[field];
+
+            return Object.keys(next).length ? { ...rest, [row.studentId]: next } : rest;
+        });
+
+    const editCount = Object.keys(edits).length;
+    const hasErrors = Object.values(edits).some(hasEditError);
+
+    const getEditedMarks = (): Pick<
+        IGenerateCourseResultPayload,
+        "attendanceOverrides" | "finalExamMarks"
+    > => {
+        const editable = (summary?.results ?? []).filter((row) => !row.isFinalized);
+
+        return {
+            attendanceOverrides: editable.flatMap((row) => {
+                const value = edits[row.studentId]?.attendance;
+                return value === undefined
+                    ? []
+                    : { studentId: row.studentId, marks: toOverride(row, value) };
+            }),
+            finalExamMarks: editable.flatMap((row) => {
+                const value = edits[row.studentId]?.finalExam;
+                return value === undefined
+                    ? []
+                    : { studentId: row.studentId, marks: toFinalExamMarks(value) };
+            }),
+        };
+    };
 
     const stats = useMemo<ResultStats>(() => {
-        const finalized = rows.filter((r: any) => r.isFinalized).length;
+        const finalized = rows.filter((r) => r.isFinalized).length;
         const incomplete = rows.filter(
-            (r: any) => !r.isFinalized && isFinalizeBlocked(r)
+            (r) => !r.isFinalized && isFinalizeBlocked(r)
         ).length;
         const ready = rows.filter(
-            (r: any) => !r.isFinalized && !isFinalizeBlocked(r)
+            (r) => !r.isFinalized && !isFinalizeBlocked(r)
         ).length;
         const missingSection = rows.filter(
-            (r: ICourseResultRow) =>
+            (r) =>
                 !r.isFinalized &&
                 !isFinalizeBlocked(r) &&
                 r.warnings.includes(RESULT_FLAGS.MISSING_SECTION_MARK)
@@ -64,14 +124,18 @@ export default function CreateResultView({ offeredCourseId }: Props) {
             ready,
             incomplete,
             missingSection,
-            averageTotal: rows.length ? rows.reduce((s: any, r: any) => s + r.totalMarks, 0) / rows.length : 0,
-            passRate: rows.length ? (rows.filter((r: any) => r.gradePoint > 0).length / rows.length) * 100 : 0,
+            averageTotal: rows.length ? rows.reduce((s, r) => s + r.totalMarks, 0) / rows.length : 0,
+            passRate: rows.length ? (rows.filter((r) => r.gradePoint > 0).length / rows.length) * 100 : 0,
         };
     }, [rows]);
 
     const handleSaveDraft = async () => {
         try {
-            const res = await generate({ finalize: false });
+            const res = await generate({
+                finalize: false,
+                ...getEditedMarks(),
+            });
+            setEdits({});
             toast.success(`Draft saved for ${res.data.persisted} student(s).`);
         } catch (err) {
             console.error("Save draft error:", err);
@@ -81,7 +145,11 @@ export default function CreateResultView({ offeredCourseId }: Props) {
 
     const handleFinalize = async () => {
         try {
-            const res = await generate({ finalize: true });
+            const res = await generate({
+                finalize: true,
+                ...getEditedMarks(),
+            });
+            setEdits({});
             toast.success(`Finalized ${res.data.finalized} student result(s).`);
             setConfirmOpen(false);
         } catch (err) {
@@ -181,7 +249,7 @@ export default function CreateResultView({ offeredCourseId }: Props) {
                                 <ResultSummaryCards stats={stats} />
 
                                 {/* Notices */}
-                                {summary.courseWarnings.map((warning: string) => (
+                                {summary.courseWarnings.map((warning) => (
                                     <Notice key={warning} tone="amber">
                                         {warning}
                                     </Notice>
@@ -204,8 +272,15 @@ export default function CreateResultView({ offeredCourseId }: Props) {
                                 {/* Actions */}
                                 <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-4 shadow-sm">
                                     <p className="text-sm text-slate-500">
-                                        Figures below are calculated live from final exam marks, attendance
-                                        and the average of the best score in each section.
+                                        Enter the final exam marks and check the attendance marks, which are
+                                        filled in automatically and can be edited. Assessments use the average
+                                        of the best score in each section.
+                                        {editCount > 0 && (
+                                            <span className="font-semibold text-cyan-700">
+                                                {" "}
+                                                Unsaved changes for {editCount} student{editCount === 1 ? "" : "s"}.
+                                            </span>
+                                        )}
                                     </p>
 
                                     <div className="flex flex-wrap items-center gap-2">
@@ -219,7 +294,11 @@ export default function CreateResultView({ offeredCourseId }: Props) {
                                         <Button
                                             variant="outline"
                                             onClick={handleSaveDraft}
-                                            isDisabled={busy || stats.ready + stats.incomplete === 0}
+                                            isDisabled={
+                                                busy ||
+                                                hasErrors ||
+                                                stats.ready + stats.incomplete === 0
+                                            }
                                         >
                                             {isSubmitting ? (
                                                 <Loader2 className="mr-2 size-4 animate-spin" />
@@ -231,7 +310,7 @@ export default function CreateResultView({ offeredCourseId }: Props) {
 
                                         <Button
                                             onClick={() => setConfirmOpen(true)}
-                                            isDisabled={busy || stats.ready === 0}
+                                            isDisabled={busy || hasErrors || stats.ready === 0}
                                             className="bg-[#075477] hover:bg-[#0088C2]"
                                         >
                                             <ShieldCheck className="mr-2 size-4" />
@@ -241,7 +320,12 @@ export default function CreateResultView({ offeredCourseId }: Props) {
                                     </div>
                                 </div>
 
-                                <CourseResultTable rows={rows} />
+                                <CourseResultTable
+                                    rows={rows}
+                                    edits={edits}
+                                    onEdit={handleEdit}
+                                    disabled={isSubmitting}
+                                />
                             </>
                         )}
                     </>

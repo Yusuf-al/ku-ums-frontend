@@ -17,6 +17,14 @@ export const ASSESSMENT_TYPES: { value: AssessmentType; label: string }[] = [
   { value: "OTHER", label: "Other" },
 ]
 
+/** Their marks are entered on the Create Result page, not as an assessment */
+export const isResultPageType = (type?: string | null) =>
+  type === "ATTENDANCE" || type === "FINAL_EXAM"
+
+export const CREATABLE_ASSESSMENT_TYPES = ASSESSMENT_TYPES.filter(
+  (type) => !isResultPageType(type.value)
+)
+
 export const ASSESSMENT_SECTIONS: {
   value: AssessmentSection
   label: string

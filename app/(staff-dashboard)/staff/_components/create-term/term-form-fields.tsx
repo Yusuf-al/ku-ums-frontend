@@ -30,12 +30,10 @@ interface TermFormFieldsProps {
     form: any;
 }
 
+// A new term starts in one of these. The rest follows in Term Management.
 const statuses = [
     { label: "Planned", value: "PLANNED", hint: "Not started yet", dot: "bg-slate-400" },
     { label: "Registration Open", value: "REGISTRATION_OPEN", hint: "Students can register", dot: "bg-[#00AEEF]" },
-    { label: "In Progress", value: "IN_PROGRESS", hint: "Classes running", dot: "bg-emerald-500" },
-    { label: "Completed", value: "COMPLETED", hint: "Term has ended", dot: "bg-[#123B59]" },
-    { label: "Cancelled", value: "CANCELLED", hint: "Term called off", dot: "bg-red-500" },
 ];
 
 const termNames = [
@@ -100,7 +98,7 @@ function Section({
 /** Status picker: plain radio cards, so it never depends on Select internals. */
 function StatusPicker({ value, onChange }: { value: string; onChange: (v: string) => void }) {
     return (
-        <div role="radiogroup" aria-labelledby="term-status-label" className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+        <div role="radiogroup" aria-labelledby="term-status-label" className="grid gap-2.5 sm:grid-cols-2">
             {statuses.map((status) => {
                 const checked = value === status.value;
                 return (
@@ -131,37 +129,6 @@ function StatusPicker({ value, onChange }: { value: string; onChange: (v: string
                     </button>
                 );
             })}
-        </div>
-    );
-}
-
-/** Current-term toggle: a plain switch button, independent of the Checkbox component. */
-function CurrentTermSwitch({ checked, onChange }: { checked: boolean; onChange: (v: boolean) => void }) {
-    return (
-        <div
-            className={`flex items-center justify-between gap-4 rounded-xl border p-4 transition ${checked ? "border-[#00AEEF]/50 bg-[#F2F9FC]" : "border-slate-200 bg-slate-50/60"
-                }`}
-        >
-            <div className="space-y-1">
-                <p id="current-term-label" className="text-sm font-semibold text-[#123B59]">Current Term</p>
-                <p className="text-xs leading-5 text-slate-500">
-                    Mark this as the current academic term. It will be highlighted across the portal.
-                </p>
-            </div>
-            <button
-                type="button"
-                role="switch"
-                aria-checked={checked}
-                aria-labelledby="current-term-label"
-                onClick={() => onChange(!checked)}
-                className={`relative h-6 w-11 shrink-0 rounded-full transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00AEEF]/40 ${checked ? "bg-[#00AEEF]" : "bg-slate-300"
-                    }`}
-            >
-                <span
-                    className={`absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform ${checked ? "translate-x-5" : "translate-x-0"
-                        }`}
-                />
-            </button>
         </div>
     );
 }
@@ -380,7 +347,7 @@ export default function TermFormFields({ form }: TermFormFieldsProps) {
             <Section
                 icon={Flag}
                 title="Status"
-                description="Control where this term is in its lifecycle."
+                description="Opening registration also makes this the current term."
             >
                 <form.Field name="status">
                     {(field: any) => (
@@ -393,17 +360,6 @@ export default function TermFormFields({ form }: TermFormFieldsProps) {
                             {field.state.meta.isTouched && (
                                 <FieldError errors={field.state.meta.errors} />
                             )}
-                        </Field>
-                    )}
-                </form.Field>
-
-                <form.Field name="isCurrent">
-                    {(field: any) => (
-                        <Field className="sm:col-span-2">
-                            <CurrentTermSwitch
-                                checked={!!field.state.value}
-                                onChange={(v) => field.handleChange(v)}
-                            />
                         </Field>
                     )}
                 </form.Field>

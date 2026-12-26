@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { Loader2, X, AlertCircle } from "lucide-react";
 import {
     Dialog as AriaDialog,
@@ -16,6 +17,9 @@ interface ConfirmSubmitDialogProps {
     description?: string;
     confirmText?: string;
     isLoading?: boolean;
+    confirmDisabled?: boolean;
+    /** Extra content below the description, e.g. a form field */
+    children?: ReactNode;
 }
 
 export default function ConfirmSubmitDialog({
@@ -26,6 +30,8 @@ export default function ConfirmSubmitDialog({
     description = "Are you sure you want to submit this information?",
     confirmText = "Confirm",
     isLoading = false,
+    confirmDisabled = false,
+    children,
 }: ConfirmSubmitDialogProps) {
     const handleConfirm = async () => {
         if (isLoading) return;
@@ -73,6 +79,8 @@ export default function ConfirmSubmitDialog({
                         </button>
                     </div>
 
+                    {children && <div className="mt-4">{children}</div>}
+
                     <div className="mt-6 flex justify-end gap-3">
                         <button
                             type="button"
@@ -85,7 +93,7 @@ export default function ConfirmSubmitDialog({
 
                         <button
                             type="button"
-                            disabled={isLoading}
+                            disabled={isLoading || confirmDisabled}
                             onClick={() => void handleConfirm()}
                             className="inline-flex items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-60"
                         >

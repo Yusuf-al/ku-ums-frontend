@@ -21,18 +21,18 @@ export const createTermSchema = z
     registrationStart: optionalDateSchema,
     registrationEnd: optionalDateSchema,
 
-    status: z
-      .enum([
-        "CANCELLED",
-        "COMPLETED",
-        "IN_PROGRESS",
-        "PLANNED",
-        "REGISTRATION_OPEN",
-      ])
-      .optional(),
-
-    isCurrent: z.boolean().optional().default(true),
+    // The backend derives "current" from the status
+    status: z.enum(["PLANNED", "REGISTRATION_OPEN"]).optional(),
   })
+  .refine(
+    (data) =>
+      data.status !== "REGISTRATION_OPEN" ||
+      (!!data.registrationStart && !!data.registrationEnd),
+    {
+      message: "Set the registration dates to open registration",
+      path: ["registrationStart"],
+    }
+  )
   .refine((data) => !data.endDate || data.endDate >= data.startDate, {
     message: "End date must be on or after the start date",
     path: ["endDate"],

@@ -20,6 +20,7 @@ import {
 import { useOfferedCourses } from "@/hooks/courses.hook";
 import { useTermRegistration, useTerms } from "@/hooks/term.hook";
 import { useStudentProfile } from "@/hooks/use-student";
+import { formatDate } from "@/lib/formateDate";
 import { IRegistrationTerm, ITermRegistrationPayload } from "@/types/term.types";
 import TermRegistrationFilters from "../../_components/term_registration/term-registration-filters";
 import OfferedCourseList from "../../_components/term_registration/offered-course-list";
@@ -27,7 +28,6 @@ import { IOfferedCourse } from "@/types/offered-course.types";
 
 const initialFilters = {
     academicYear: "",
-    academicTerm: "",
     academicRegTerm: "",
 };
 
@@ -51,6 +51,23 @@ const courseLabel = (item: IOfferedCourse): string => {
     const course = item.course as { courseCode?: string; title?: string };
     return course?.courseCode || course?.title || "Untitled course";
 };
+
+/** The backend checks the same: status, then both dates inclusive in Dhaka time */
+function getClosedReason(term?: IRegistrationTerm): string | null {
+    if (!term) return "There is no academic term open for registration.";
+    if (term.status !== "REGISTRATION_OPEN") {
+        return `Registration for ${term.name} (${term.academicSession}) has ended.`;
+    }
+
+    const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Dhaka" });
+    const start = term.registrationStart?.slice(0, 10);
+    const end = term.registrationEnd?.slice(0, 10);
+
+    if (!start || !end) return "The registration dates are not set yet.";
+    if (today < start) return `Registration starts on ${formatDate(start)}.`;
+    if (today > end) return `Registration ended on ${formatDate(end)}.`;
+    return null;
+}
 
 /* ---------- Small presentational helpers ---------- */
 
@@ -232,12 +249,14 @@ export default function TermRegistrationPage() {
         isPending: isLoadingTerms,
     } = useTerms();
 
-    const terms = asArray<IRegistrationTerm>(termsResponse?.data);
-
-
-    const selectedTerm = terms.find(
-        (term) => term.id === filters.academicTerm
+    // Registration is only possible for the current term, between its dates
+    const currentTerm = asArray<IRegistrationTerm>(termsResponse?.data).find(
+        (term) => term.isCurrent
     );
+    const closedReason = isLoadingTerms
+        ? null
+        : getClosedReason(currentTerm);
+    const selectedTerm = closedReason ? undefined : currentTerm;
 
     // Everything needed before registering.
     const detailsComplete =
@@ -245,12 +264,14 @@ export default function TermRegistrationPage() {
 
     const queryReady =
         !!studentDisciplineId &&
+        !!selectedTerm &&
         !!filters.academicYear &&
         !!filters.academicRegTerm;
 
     const courseQuery = queryReady
         ? {
             disciplineId: studentDisciplineId,
+            termId: selectedTerm.id,
             academicTerm: filters.academicRegTerm,
             academicYear: filters.academicYear,
         }
@@ -327,8 +348,8 @@ export default function TermRegistrationPage() {
         }));
 
         // The offered list changes with year / term, so start the optional
-        // picks over. (Session only changes the term id, not the list.)
-        if (key !== "academicTerm") setOptionalCourseIds([]);
+        // picks over.
+        setOptionalCourseIds([]);
     };
 
     // Selected courses = compulsory (always) + optional ones still open.
@@ -381,7 +402,7 @@ export default function TermRegistrationPage() {
         }
 
         if (!selectedTerm) {
-            toast.error("Please select an academic session.");
+            toast.error("Registration is closed.");
             return;
         }
 
@@ -494,6 +515,16 @@ export default function TermRegistrationPage() {
                 </div>
             </section>
 
+            {closedReason && (
+                <div className="flex gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-amber-800">
+                    <Lock className="mt-0.5 size-5 shrink-0" />
+                    <div>
+                        <p className="text-sm font-bold">Registration is closed</p>
+                        <p className="mt-1 text-sm">{closedReason}</p>
+                    </div>
+                </div>
+            )}
+
             {/* ---------- Progress ---------- */}
             <Stepper
                 steps={[
@@ -520,11 +551,10 @@ export default function TermRegistrationPage() {
             >
                 <TermRegistrationFilters
                     academicYear={filters.academicYear}
-                    academicTerm={filters.academicTerm}
                     academicRegTerm={filters.academicRegTerm}
                     discipline={studentDiscipline ?? "Not available"}
-                    terms={terms}
-                    isLoadingTerms={isLoadingTerms}
+                    term={selectedTerm}
+                    isLoadingTerm={isLoadingTerms}
                     onChange={handleFilterChange}
                 />
             </SectionCard>

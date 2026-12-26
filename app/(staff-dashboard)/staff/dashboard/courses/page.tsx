@@ -1,5 +1,6 @@
 "use client";
 
+import { OFFERABLE_TERM_STATUSES } from "@/types/term.types";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { BookOpen, ListPlus } from "lucide-react";
@@ -126,7 +127,11 @@ export default function CoursesPage() {
 
     const courses: ICourse[] = coursesResponse?.data ?? [];
     const activeCourses: ICourse[] = activeCoursesResponse?.data ?? [];
-    const terms: ICourseTerm[] = termsResponse?.data ?? [];
+    // Courses cannot be offered in a completed or cancelled term
+    const terms: ICourseTerm[] = (termsResponse?.data ?? []).filter(
+        (term: ICourseTerm) =>
+            !!term.status && OFFERABLE_TERM_STATUSES.includes(term.status),
+    );
     const total: number = coursesResponse?.meta?.total ?? 0;
 
     const handleStatusUpdate = async (

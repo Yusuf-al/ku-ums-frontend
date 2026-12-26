@@ -24,7 +24,6 @@ const initialValues = {
     registrationStart: "",
     registrationEnd: "",
     status: "PLANNED",
-    isCurrent: false,
 };
 
 function toTermPayload(value: typeof initialValues) {
@@ -38,7 +37,6 @@ function toTermPayload(value: typeof initialValues) {
         registrationStart: value.registrationStart || undefined,
         registrationEnd: value.registrationEnd || undefined,
         ...(value.status ? { status: value.status } : {}),
-        isCurrent: value.isCurrent,
     };
 }
 
@@ -78,8 +76,8 @@ export default function CreateTermPage() {
             toast.success("New term created successfully.");
             setConfirmOpen(false);
             form.reset();
-        } catch {
-            toast.error("Failed to create term. Please try again.");
+        } catch (error: any) {
+            toast.error(error?.message ?? "Failed to create term. Please try again.");
         }
     };
 

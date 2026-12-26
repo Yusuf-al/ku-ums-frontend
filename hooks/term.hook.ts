@@ -1,13 +1,18 @@
 import {
+  completeTermApi,
   createTermApi,
   getAllRegistrationRequestApi,
   getAllTermApi,
+  getTermCompletionCheckApi,
   multipleRegistrationStatusUpdateApi,
   termRegistrationApi,
   termRegistrationStatusUpdateApi,
+  updateTermApi,
 } from "@/api/term.api"
 import {
   IRegistrationRequestQuery,
+  ITermCompletionCheck,
+  IUpdateTermPayload,
   TermRegistrationStatus,
 } from "@/types/term.types"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
@@ -17,6 +22,7 @@ import { toast } from "sonner"
 // invalidate a key that the query doesn't actually use.
 export const TERM_KEYS = {
   terms: ["all-terms"] as const,
+  completionCheck: ["term-completion-check"] as const,
   registrationRequests: ["all-registration-requests"] as const,
 }
 
@@ -27,6 +33,49 @@ export function useCreateTerm() {
     mutationFn: createTermApi,
     onSuccess: () =>
       queryClient.invalidateQueries({ queryKey: TERM_KEYS.terms }),
+  })
+}
+
+export function useUpdateTerm() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: ({
+      termId,
+      payload,
+    }: {
+      termId: string
+      payload: IUpdateTermPayload
+    }) => updateTermApi(termId, payload),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: TERM_KEYS.terms }),
+  })
+}
+
+/** What completing the term would delete and keep. Always read fresh. */
+export function useTermCompletionCheck(termId: string) {
+  return useQuery({
+    queryKey: [...TERM_KEYS.completionCheck, termId],
+    queryFn: async () => {
+      const res = (await getTermCompletionCheckApi(termId)) as {
+        data: ITermCompletionCheck
+      }
+      return res.data
+    },
+    retry: false,
+    staleTime: 0,
+    gcTime: 0,
+    refetchOnWindowFocus: false,
+  })
+}
+
+export function useCompleteTerm() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: completeTermApi,
+    // Schedules, routines and offered courses are gone, so nothing cached is safe
+    onSuccess: () => queryClient.invalidateQueries(),
   })
 }
 

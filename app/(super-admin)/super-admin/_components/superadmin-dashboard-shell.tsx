@@ -16,6 +16,8 @@ function getPageTitle(pathname: string) {
 
     if (pathname.includes("/exam-routine")) return "Exam Routine";
 
+    if (pathname.includes("/result-publication")) return "Result Publication";
+
     if (pathname.includes("/create-staff")) return "Create Staff";
 
     if (pathname.includes("/manage-staff")) return "Manage Staff";

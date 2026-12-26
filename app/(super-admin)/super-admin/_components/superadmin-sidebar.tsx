@@ -25,6 +25,7 @@ import {
     LibraryBig,
     PenBox,
     HourglassCog,
+    FileCheck2,
 } from "lucide-react";
 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -93,6 +94,7 @@ const navigation = [
             { label: "Offered Courses", href: "/super-admin/dashboard/offered-courses", icon: LibraryBig },
             { label: "View Current Term", href: "/super-admin/dashboard/view-term", icon: PenBox },
             { label: "Registration Requests", href: "/super-admin/dashboard/registration-requests", icon: HourglassCog },
+            { label: "Result Publication", href: "/super-admin/dashboard/result-publication", icon: FileCheck2 },
         ],
     },
     {

@@ -1,27 +1,35 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Loader2, X } from "lucide-react";
 import { toast } from "sonner";
-import { updateTermApi } from "@/api/term.api";
-import { ITerm, IUpdateTermPayload, TermStatus } from "@/types/term.types";
-import { useRouter } from "next/navigation";
+import { useUpdateTerm } from "@/hooks/term.hook";
+import {
+    ITerm,
+    IUpdateTermPayload,
+    TERM_TRANSITIONS,
+    TermStatus,
+} from "@/types/term.types";
 
 interface UpdateTermDialogProps {
     term: ITerm;
     open: boolean;
     onOpenChange: (open: boolean) => void;
-    onUpdated: (term: ITerm) => void;
+    /** Only a super admin can cancel a term */
+    canCancel?: boolean;
 }
 
-const statuses: TermStatus[] = [
-    "PLANNED",
-    "REGISTRATION_OPEN",
-    "IN_PROGRESS",
-    "COMPLETED",
-    "CANCELLED",
-];
+const STATUS_EFFECTS: Record<TermStatus, string> = {
+    PLANNED: "",
+    REGISTRATION_OPEN:
+        "Students can register between the registration dates. Class schedules and exam routines cannot be changed while registration is open.",
+    IN_PROGRESS:
+        "Registration closes. Class schedules, exam routines and results can be managed.",
+    COMPLETED: "",
+    CANCELLED:
+        "Class schedules and exams are switched off and the courses can be offered again. This cannot be undone.",
+};
 
 function toDateInput(value: string | null | undefined) {
     if (!value) return "";
@@ -32,10 +40,17 @@ export default function UpdateTermDialog({
     term,
     open,
     onOpenChange,
-    onUpdated,
+    canCancel = false,
 }: UpdateTermDialogProps) {
-    const [isLoading, setIsLoading] = useState(false);
-    const router = useRouter()
+    const { mutateAsync: updateTerm, isPending: isLoading } = useUpdateTerm();
+
+    const currentStatus = term.status as TermStatus;
+    const statuses = [
+        currentStatus,
+        ...TERM_TRANSITIONS[currentStatus].filter(
+            (status) => canCancel || status !== "CANCELLED",
+        ),
+    ];
 
     const [values, setValues] = useState<IUpdateTermPayload>({
         startDate: toDateInput(term.startDate as string),
@@ -43,19 +58,7 @@ export default function UpdateTermDialog({
         registrationStart: toDateInput(term.registrationStart as string),
         registrationEnd: toDateInput(term.registrationEnd as string),
         status: term.status as TermStatus,
-        isCurrent: term.isCurrent as boolean,
     });
-
-    useEffect(() => {
-        setValues({
-            startDate: toDateInput(term.startDate as string),
-            endDate: toDateInput(term.endDate as string),
-            registrationStart: toDateInput(term.registrationStart as string),
-            registrationEnd: toDateInput(term.registrationEnd as string),
-            status: term.status as TermStatus,
-            isCurrent: term.isCurrent as boolean,
-        });
-    }, [term, open]);
 
     if (!open) return null;
 
@@ -112,7 +115,13 @@ export default function UpdateTermDialog({
             return;
         }
 
-        setIsLoading(true);
+        if (
+            values.status === "REGISTRATION_OPEN" &&
+            (!values.registrationStart || !values.registrationEnd)
+        ) {
+            toast.error("Set the registration dates to open registration.");
+            return;
+        }
 
         try {
             const payload: IUpdateTermPayload = {
@@ -123,40 +132,28 @@ export default function UpdateTermDialog({
                     ? new Date(
                         `${values.endDate}T00:00:00.000Z`,
                     ).toISOString()
-                    : undefined,
+                    : null,
                 registrationStart: values.registrationStart
                     ? new Date(
                         `${values.registrationStart}T00:00:00.000Z`,
                     ).toISOString()
-                    : undefined,
+                    : null,
                 registrationEnd: values.registrationEnd
                     ? new Date(
                         `${values.registrationEnd}T00:00:00.000Z`,
                     ).toISOString()
-                    : undefined,
+                    : null,
                 status: values.status,
-                isCurrent: values.isCurrent,
             };
 
-            await updateTermApi(term.id, payload);
-
-            onUpdated({
-                ...term,
-                ...payload,
-                endDate: payload.endDate ?? null,
-                registrationStart:
-                    payload.registrationStart ?? null,
-                registrationEnd:
-                    payload.registrationEnd ?? null,
-            });
+            await updateTerm({ termId: term.id, payload });
 
             toast.success("Term updated successfully.");
             onOpenChange(false);
-            router.refresh()
-        } catch {
-            toast.error("Failed to update term. Please try again.");
-        } finally {
-            setIsLoading(false);
+        } catch (error: any) {
+            toast.error(
+                error?.message ?? "Failed to update term. Please try again.",
+            );
         }
     };
 
@@ -265,28 +262,11 @@ export default function UpdateTermDialog({
                         </select>
                     </div>
 
-                    <label className="flex cursor-pointer items-center gap-3 rounded-lg border p-3">
-                        <input
-                            type="checkbox"
-                            checked={values.isCurrent}
-                            onChange={(event) =>
-                                updateField(
-                                    "isCurrent",
-                                    event.target.checked,
-                                )
-                            }
-                            className="size-4 accent-primary"
-                        />
-                        <span>
-                            <span className="block text-sm font-medium">
-                                Set as current term
-                            </span>
-                            <span className="block text-xs text-muted-foreground">
-                                The backend should ensure only one term
-                                is current at a time.
-                            </span>
-                        </span>
-                    </label>
+                    {values.status !== term.status && (
+                        <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-800">
+                            {STATUS_EFFECTS[values.status]}
+                        </p>
+                    )}
 
                     <div className="flex justify-end gap-3 border-t pt-4">
                         <button

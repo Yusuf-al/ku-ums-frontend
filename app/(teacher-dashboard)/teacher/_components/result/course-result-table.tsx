@@ -154,6 +154,12 @@ export default function CourseResultTable({
 
                                         <td className="px-5 py-3">
                                             <StatusBadge row={row} />
+                                            {row.returnRemarks && (
+                                                <p className="mt-1.5 max-w-[200px] rounded-md bg-amber-50 px-2 py-1.5 text-[11px] leading-4 text-amber-800">
+                                                    <span className="font-semibold">Returned by staff:</span>{" "}
+                                                    {row.returnRemarks}
+                                                </p>
+                                            )}
                                             {warnings.length > 0 && (
                                                 <p
                                                     className="mt-1.5 flex max-w-[180px] items-start gap-1 text-[11px] text-slate-500"

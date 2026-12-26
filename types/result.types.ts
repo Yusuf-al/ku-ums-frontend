@@ -47,6 +47,8 @@ export interface ICourseResultRow {
   creditsEarned: number
 
   isFinalized: boolean
+  /** reason given by discipline staff when they returned this result */
+  returnRemarks: string | null
   /** may contain RESULT_FLAGS plus readable messages */
   warnings: string[]
 }

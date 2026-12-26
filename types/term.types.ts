@@ -13,6 +13,38 @@ export interface ITerm {
   registrationEnd?: Date | string | null
   status?: TermStatus
   isCurrent?: boolean
+  resultsPublishedAt?: string | null
+  completedAt?: string | null
+}
+
+/** Must match TERM_TRANSITIONS in the backend. COMPLETED has its own action. */
+export const TERM_TRANSITIONS: Record<TermStatus, TermStatus[]> = {
+  PLANNED: ["REGISTRATION_OPEN", "CANCELLED"],
+  REGISTRATION_OPEN: ["IN_PROGRESS", "CANCELLED"],
+  IN_PROGRESS: ["REGISTRATION_OPEN", "CANCELLED"],
+  COMPLETED: [],
+  CANCELLED: [],
+}
+
+/** Statuses in which courses can be offered */
+export const OFFERABLE_TERM_STATUSES: TermStatus[] = [
+  "PLANNED",
+  "REGISTRATION_OPEN",
+  "IN_PROGRESS",
+]
+
+export interface ITermCompletionCheck {
+  termId: string
+  canComplete: boolean
+  blockers: string[]
+  willDelete: {
+    offeredCourses: number
+    classSchedules: number
+    classSessions: number
+    examSessions: number
+    assessments: number
+  }
+  willKeep: { publishedResults: number; archivedChatGroups: number }
 }
 
 export interface IUpdateTerm {
@@ -30,11 +62,10 @@ export interface IUpdateTerm {
 
 export interface IUpdateTermPayload {
   startDate: string
-  endDate?: string
-  registrationStart?: string
-  registrationEnd?: string
+  endDate: string | null
+  registrationStart: string | null
+  registrationEnd: string | null
   status: TermStatus
-  isCurrent: boolean
 }
 
 export interface ITermRegistrationPayload {
@@ -53,6 +84,9 @@ export interface IRegistrationTerm {
   name: string
   academicSession: string
   status?: TermStatus
+  isCurrent?: boolean
+  registrationStart?: string | null
+  registrationEnd?: string | null
 }
 
 export interface IOfferedCourse {

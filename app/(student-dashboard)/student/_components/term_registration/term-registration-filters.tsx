@@ -1,6 +1,6 @@
 "use client";
 
-import { Building2, X } from "lucide-react";
+import { Building2, CalendarDays, X } from "lucide-react";
 
 import {
     Select,
@@ -11,17 +11,16 @@ import {
 } from "@/components/ui/select";
 import type { IRegistrationTerm } from "@/types/term.types";
 
-type FilterKey = "academicYear" | "academicTerm" | "academicRegTerm";
+type FilterKey = "academicYear" | "academicRegTerm";
 
 interface TermRegistrationFiltersProps {
     academicYear: string;
-    /** The selected term's id (termId). Shown to the user as its academic session. */
-    academicTerm: string;
     /** 1st Term / 2nd Term / Short Term */
     academicRegTerm: string;
     discipline: string;
-    terms: IRegistrationTerm[];
-    isLoadingTerms: boolean;
+    /** The current term, when registration is open */
+    term?: IRegistrationTerm;
+    isLoadingTerm: boolean;
     onChange: (key: FilterKey, value: string) => void;
 }
 
@@ -113,30 +112,12 @@ function FilterSelect({
 
 export default function TermRegistrationFilters({
     academicYear,
-    academicTerm,
     academicRegTerm,
     discipline,
-    terms,
-    isLoadingTerms,
+    term,
+    isLoadingTerm,
     onChange,
 }: TermRegistrationFiltersProps) {
-    // Label = academic session. If two terms share a session, add the term
-    // name so the options can still be told apart.
-    const sessionOptions = terms.map((term) => {
-        const sharesSession =
-            terms.filter((t) => t.academicSession === term.academicSession)
-                .length > 1;
-
-        return {
-            id: term.id,
-            label: sharesSession
-                ? `${term.academicSession} (${term.name})`
-                : term.academicSession,
-        };
-    });
-
-    const noTerms = !isLoadingTerms && terms.length === 0;
-
     return (
         <div className="grid gap-5 md:grid-cols-2">
             {/* Discipline (read-only) */}
@@ -170,22 +151,21 @@ export default function TermRegistrationFilters({
                 onSelect={(value) => onChange("academicRegTerm", value)}
             />
 
-            <div className="md:col-span-2">
-                <FilterSelect
-                    label="Academic Session"
-                    ariaLabel="academic session"
-                    placeholder={
-                        isLoadingTerms
-                            ? "Loading sessions..."
-                            : noTerms
-                                ? "No sessions available"
-                                : "Select an academic session"
-                    }
-                    value={academicTerm}
-                    options={sessionOptions}
-                    disabled={isLoadingTerms || noTerms}
-                    onSelect={(value) => onChange("academicTerm", value)}
-                />
+            {/* Always the current term */}
+            <div className="space-y-2 md:col-span-2">
+                <p className="text-xs font-bold uppercase tracking-wider text-slate-600">
+                    Academic Session
+                </p>
+                <div className="flex items-center gap-3 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5">
+                    <CalendarDays className="size-4 shrink-0 text-[#00AEEF]" />
+                    <span className="break-words text-sm font-bold text-[#075477]">
+                        {isLoadingTerm
+                            ? "Loading session..."
+                            : term
+                                ? `${term.academicSession} (${term.name})`
+                                : "No session open for registration"}
+                    </span>
+                </div>
             </div>
         </div>
     );

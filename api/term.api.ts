@@ -30,6 +30,20 @@ export const updateTermApi = async (
     body: JSON.stringify(payload),
   })
 }
+
+export function getTermCompletionCheckApi(termId: string) {
+  return apiClinet(`/academic-term/${termId}/completion-check`, {
+    credentials: "include",
+  })
+}
+
+export function completeTermApi(termId: string) {
+  return apiClinet(`/academic-term/${termId}/complete`, {
+    method: "POST",
+    credentials: "include",
+  })
+}
+
 export const termRegistrationApi = async (
   payload: ITermRegistrationPayload
 ) => {

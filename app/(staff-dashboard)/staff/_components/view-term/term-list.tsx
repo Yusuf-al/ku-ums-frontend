@@ -1,40 +1,36 @@
 
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { CalendarDays, Search } from "lucide-react";
 import type { ITerm } from "@/types/term.types";
+import CompleteTermDialog from "./complete-term-dialog";
 import TermCard from "./term-card";
 import UpdateTermDialog from "./update-term-dialog";
 
 export default function TermList({
-    initialTerms,
+    terms,
+    isSuperAdmin = false,
 }: {
-    initialTerms: ITerm[];
+    terms: ITerm[];
+    /** Super admins can also cancel and complete terms */
+    isSuperAdmin?: boolean;
 }) {
-    const [terms, setTerms] = useState<ITerm[]>(initialTerms);
-    const [selectedTerm, setSelectedTerm] = useState<ITerm | null>(null);
+    const [updatingId, setUpdatingId] = useState<string | null>(null);
+    const [completingId, setCompletingId] = useState<string | null>(null);
     const [search, setSearch] = useState("");
 
+    // Looked up by id, so the dialogs always show the latest data
+    const updatingTerm = terms.find((term) => term.id === updatingId);
+    const completingTerm = terms.find((term) => term.id === completingId);
 
-    const handleUpdated = (updatedTerm: ITerm) => {
-        setTerms((previous) => {
-            // Keep the current-term flag unique in the UI.
-            return previous.map((term) => {
-                if (term.id === updatedTerm.id) {
-                    return updatedTerm;
-                }
-
-                if (updatedTerm.isCurrent && term.isCurrent) {
-                    return { ...term, isCurrent: false };
-                }
-
-                return term;
-            });
-        });
-
-        setSelectedTerm(null);
-    };
+    const keyword = search.trim().toLowerCase();
+    const visibleTerms = terms.filter((term) =>
+        [term.name, term.academicSession, term.year, term.status?.replaceAll("_", " ")]
+            .join(" ")
+            .toLowerCase()
+            .includes(keyword),
+    );
 
     return (
         <section className="space-y-6">
@@ -66,7 +62,7 @@ export default function TermList({
                 />
             </div>
 
-            {initialTerms.length === 0 ? (
+            {visibleTerms.length === 0 ? (
                 <div className="rounded-xl border border-dashed px-6 py-12 text-center">
                     <CalendarDays className="mx-auto size-10 text-muted-foreground" />
                     <h2 className="mt-3 font-semibold">No terms found</h2>
@@ -78,25 +74,37 @@ export default function TermList({
                 </div>
             ) : (
                 <div className="grid gap-5 xl:grid-cols-2">
-                    {initialTerms.map((term) => (
+                    {visibleTerms.map((term) => (
                         <TermCard
                             key={term.id}
                             term={term}
-                            onUpdate={setSelectedTerm}
+                            onUpdate={(item) => setUpdatingId(item.id)}
+                            onComplete={
+                                isSuperAdmin
+                                    ? (item) => setCompletingId(item.id)
+                                    : undefined
+                            }
                         />
                     ))}
                 </div>
             )}
 
-            {selectedTerm && (
+            {updatingTerm && (
                 <UpdateTermDialog
-                    key={selectedTerm.id}
-                    term={selectedTerm}
+                    key={updatingTerm.id}
+                    term={updatingTerm}
                     open={true}
+                    canCancel={isSuperAdmin}
                     onOpenChange={(open) => {
-                        if (!open) setSelectedTerm(null);
+                        if (!open) setUpdatingId(null);
                     }}
-                    onUpdated={handleUpdated}
+                />
+            )}
+
+            {completingTerm && (
+                <CompleteTermDialog
+                    term={completingTerm}
+                    onClose={() => setCompletingId(null)}
                 />
             )}
         </section>

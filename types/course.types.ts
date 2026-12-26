@@ -1,3 +1,4 @@
+import { TermStatus } from "./term.types"
 import { AssessmentSection } from "./assesment.types"
 import { AssignedCourseStudent } from "./student.type"
 
@@ -27,6 +28,7 @@ export interface ICourseTerm {
   year: number
   termNo: number
   academicSession: string
+  status?: TermStatus
 }
 
 export interface IOfferCoursePayload {
@@ -48,6 +50,7 @@ export interface IOfferedCourseFilters {
   academicYear?: string
   academicTerm?: string
   disciplineId?: string
+  termId?: string
   page?: number
   limit?: number
   sortBy?: string

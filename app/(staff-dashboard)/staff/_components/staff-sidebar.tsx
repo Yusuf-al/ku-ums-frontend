@@ -12,6 +12,7 @@ import {
   BookPlus,
   HourglassCog,
   CalendarClock,
+  FileCheck2,
 } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
@@ -34,6 +35,7 @@ const navigation: NavItem[] = [
       { label: "Offered Courses", href: "/staff/dashboard/offered-courses", icon: LibraryBig },
       { label: "View Current Term", href: "/staff/dashboard/view-term", icon: PenBox },
       { label: "Registration Requests", href: "/staff/dashboard/registration-requests", icon: HourglassCog },
+      { label: "Result Review", href: "/staff/dashboard/result-review", icon: FileCheck2 },
     ],
   },
   { label: "Announcements", href: "/staff/dashboard/announcements", icon: Megaphone },

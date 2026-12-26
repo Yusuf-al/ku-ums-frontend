@@ -13,7 +13,7 @@ export default function ViewTermPage() {
 
     return (
         <main className="container mx-auto space-y-6 p-4 md:p-6">
-            <TermList initialTerms={terms} />
+            <TermList terms={terms} />
         </main>
     );
 }

@@ -27,7 +27,7 @@ function HeroStat({
             </div>
             <div className="min-w-0">
                 {/* Wraps instead of truncating, so long discipline names stay fully visible. */}
-                <p className="break-words text-base font-extrabold leading-tight">{value}</p>
+                <p className="break-words text-base font-bold leading-tight">{value}</p>
                 <p className="mt-1 text-xs font-medium text-white/80">{label}</p>
             </div>
         </div>
@@ -39,21 +39,21 @@ export default function CourseInfoCard({ course }: Props) {
         STATUS_STYLES[course.status?.toUpperCase()] ?? DEFAULT_STATUS_STYLE;
 
     return (
-        <section className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#075477] via-[#0088C2] to-[#00AEEF] p-6 text-white shadow-sm sm:p-8">
+        <section className="relative overflow-hidden rounded-xl bg-hero p-6 text-white shadow-sm sm:p-8">
             <div className="pointer-events-none absolute -right-10 -top-24 h-72 w-72 rounded-full border-[38px] border-white/[0.08]" />
 
             <div className="relative space-y-6">
                 <div>
-                    <p className="font-mono text-sm font-semibold tracking-wide text-white/85">
+                    <p className="font-mono text-sm font-semibold text-white/85">
                         {course.course.courseCode}
                     </p>
 
-                    <h2 className="mt-1 break-words text-2xl font-extrabold tracking-tight sm:text-3xl">
+                    <h2 className="mt-1 break-words text-2xl font-bold tracking-tight sm:text-3xl">
                         {course.course.title}
                     </h2>
 
                     <div className="mt-4 flex flex-wrap items-center gap-2">
-                        <Badge variant="outline" className={`rounded-full px-2 py-1 bg-white ${statusStyle.badge}`}>
+                        <Badge variant="outline" className={`rounded-full px-2 py-1 bg-card ${statusStyle.badge}`}>
                             <span className={`mr-1.5 h-1.5 w-1.5 rounded-full  ${statusStyle.dot}`} />
                             {formatStatus(course.status)}
                         </Badge>
@@ -102,11 +102,11 @@ function InfoItem({
 }) {
     return (
         <div className="flex min-w-0 items-start gap-3">
-            <div className="rounded-lg bg-slate-100 p-2 text-slate-500">{icon}</div>
+            <div className="rounded-lg bg-muted p-2 text-muted-foreground">{icon}</div>
 
             <div className="min-w-0">
-                <p className="text-xs text-slate-500">{label}</p>
-                <p className="mt-1 break-words text-sm font-semibold text-slate-800">
+                <p className="text-xs text-muted-foreground">{label}</p>
+                <p className="mt-1 break-words text-sm font-semibold text-foreground">
                     {value}
                 </p>
             </div>

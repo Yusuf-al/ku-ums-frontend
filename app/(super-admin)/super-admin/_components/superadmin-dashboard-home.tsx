@@ -22,7 +22,7 @@ import {
 } from "@/components/ui/card";
 
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import ButtonLink from "@/components/shared/ButtonLink";
 
 const stats = [
     {
@@ -63,7 +63,7 @@ const quickActions = [
     {
         title: "Create Staff",
         description: "Register a new university staff member",
-        href: "/superadmin/dashboard/manage-staff/create-staff",
+        href: "/super-admin/dashboard/manage-staff/create-staff",
         icon: UserPlus,
         color: "#007FAE",
         tint: "#E5F7FD",
@@ -71,7 +71,7 @@ const quickActions = [
     {
         title: "Manage Staff",
         description: "View and manage staff profiles",
-        href: "/superadmin/dashboard/manage-staff",
+        href: "/super-admin/dashboard/manage-staff",
         icon: Users,
         color: "#159D78",
         tint: "#E4F7EF",
@@ -79,7 +79,7 @@ const quickActions = [
     {
         title: "Authority Management",
         description: "Manage administrative responsibilities",
-        href: "/superadmin/dashboard/authority",
+        href: "/super-admin/dashboard/authority",
         icon: ShieldCheck,
         color: "#7C6CE0",
         tint: "#F0EDFF",
@@ -87,7 +87,7 @@ const quickActions = [
     {
         title: "University Structure",
         description: "Manage schools and disciplines",
-        href: "/superadmin/dashboard/university-structure",
+        href: "/super-admin/dashboard/university-structure",
         icon: Building2,
         color: "#F58220",
         tint: "#FFF0E2",
@@ -98,7 +98,7 @@ export function SuperAdminDashboardHome() {
     return (
         <main className="mx-auto max-w-[1600px] space-y-7 p-4 sm:p-6 lg:p-8">
             {/* Welcome section */}
-            <section className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#006D9E] via-[#00AEEF] to-[#32B9E9] p-6 text-white shadow-sm sm:p-8">
+            <section className="relative overflow-hidden rounded-xl bg-hero p-6 text-white shadow-sm sm:p-8">
                 <div className="pointer-events-none absolute -right-8 -top-20 h-64 w-64 rounded-full border-[35px] border-white/[0.09]" />
 
                 <div className="relative flex flex-col justify-between gap-6 sm:flex-row sm:items-center">
@@ -134,7 +134,7 @@ export function SuperAdminDashboardHome() {
                         </div>
                     </div>
 
-                    <div className="flex items-center gap-3 rounded-2xl border border-white/20 bg-white/10 p-4 backdrop-blur-sm">
+                    <div className="flex items-center gap-3 rounded-xl border border-white/20 bg-white/10 p-4 backdrop-blur-sm">
                         <CalendarDays size={26} />
 
                         <div>
@@ -153,11 +153,11 @@ export function SuperAdminDashboardHome() {
             {/* Statistics */}
             <section>
                 <div className="mb-4 flex items-center justify-between">
-                    <h2 className="text-lg font-bold text-[#17364D]">
+                    <h2 className="text-lg font-bold text-foreground">
                         University Overview
                     </h2>
 
-                    <span className="text-xs text-slate-400">
+                    <span className="text-xs text-muted-foreground/70">
                         Illustrative demo data
                     </span>
                 </div>
@@ -167,22 +167,21 @@ export function SuperAdminDashboardHome() {
                         const Icon = item.icon;
 
                         return (
-                            <Card
+                            <Card className="gap-0 py-0"
                                 key={item.title}
-                                className="rounded-2xl border-slate-200/80 shadow-sm"
                             >
                                 <CardContent className="p-5">
                                     <div className="flex items-start justify-between gap-3">
                                         <div>
-                                            <p className="text-xs font-medium text-slate-500">
+                                            <p className="text-xs font-medium text-muted-foreground">
                                                 {item.title}
                                             </p>
 
-                                            <p className="mt-2 text-2xl font-bold tracking-tight text-[#17364D]">
+                                            <p className="mt-2 text-2xl font-bold tracking-tight text-foreground">
                                                 {item.value}
                                             </p>
 
-                                            <p className="mt-1 text-xs text-slate-500">
+                                            <p className="mt-1 text-xs text-muted-foreground">
                                                 {item.detail}
                                             </p>
                                         </div>
@@ -206,7 +205,7 @@ export function SuperAdminDashboardHome() {
 
             {/* Quick actions */}
             <section>
-                <h2 className="mb-4 text-lg font-bold text-[#17364D]">
+                <h2 className="mb-4 text-lg font-bold text-foreground">
                     Administrative Operations
                 </h2>
 
@@ -218,7 +217,7 @@ export function SuperAdminDashboardHome() {
                             <Link
                                 key={item.title}
                                 href={item.href}
-                                className="group flex items-center gap-3 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm transition hover:border-[#00AEEF]/50 hover:shadow"
+                                className="group flex items-center gap-3 rounded-xl border border-border bg-card p-4 shadow-sm transition hover:border-primary/50 hover:shadow"
                             >
                                 <span
                                     className="rounded-xl p-3"
@@ -231,18 +230,18 @@ export function SuperAdminDashboardHome() {
                                 </span>
 
                                 <span className="min-w-0 flex-1">
-                                    <span className="block text-sm font-semibold text-[#17364D]">
+                                    <span className="block text-sm font-semibold text-foreground">
                                         {item.title}
                                     </span>
 
-                                    <span className="mt-1 block text-xs leading-5 text-slate-500">
+                                    <span className="mt-1 block text-xs leading-5 text-muted-foreground">
                                         {item.description}
                                     </span>
                                 </span>
 
                                 <ArrowUpRight
                                     size={17}
-                                    className="text-slate-400 transition group-hover:text-[#007FAE]"
+                                    className="text-muted-foreground/70 transition group-hover:text-primary"
                                 />
                             </Link>
                         );
@@ -252,13 +251,13 @@ export function SuperAdminDashboardHome() {
 
             {/* Overview cards */}
             <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
-                <Card className="rounded-2xl border-slate-200/80 shadow-sm xl:col-span-2">
+                <Card className="xl:col-span-2">
                     <CardHeader>
-                        <CardTitle className="text-base text-[#17364D]">
+                        <CardTitle className="text-base text-foreground">
                             System Administration
                         </CardTitle>
 
-                        <p className="text-xs text-slate-500">
+                        <p className="text-xs text-muted-foreground">
                             Important administrative responsibilities
                         </p>
                     </CardHeader>
@@ -291,18 +290,18 @@ export function SuperAdminDashboardHome() {
                             return (
                                 <div
                                     key={item.title}
-                                    className="flex gap-3 rounded-xl border border-slate-100 p-4"
+                                    className="flex gap-3 rounded-xl border border-border p-4"
                                 >
-                                    <div className="rounded-lg bg-[#E5F7FD] p-2.5 text-[#007FAE]">
+                                    <div className="rounded-lg bg-secondary p-2.5 text-primary">
                                         <Icon size={19} />
                                     </div>
 
                                     <div>
-                                        <p className="text-sm font-semibold text-[#17364D]">
+                                        <p className="text-sm font-semibold text-foreground">
                                             {item.title}
                                         </p>
 
-                                        <p className="mt-1 text-xs leading-5 text-slate-500">
+                                        <p className="mt-1 text-xs leading-5 text-muted-foreground">
                                             {item.detail}
                                         </p>
                                     </div>
@@ -312,13 +311,13 @@ export function SuperAdminDashboardHome() {
                     </CardContent>
                 </Card>
 
-                <Card className="rounded-2xl border-slate-200/80 shadow-sm">
+                <Card>
                     <CardHeader>
-                        <CardTitle className="text-base text-[#17364D]">
+                        <CardTitle className="text-base text-foreground">
                             System Activities
                         </CardTitle>
 
-                        <p className="text-xs text-slate-500">
+                        <p className="text-xs text-muted-foreground">
                             Example activity overview
                         </p>
                     </CardHeader>
@@ -350,15 +349,15 @@ export function SuperAdminDashboardHome() {
 
                             return (
                                 <div key={item.title} className="flex gap-3">
-                                    <div className="rounded-lg bg-slate-100 p-2 text-slate-600">
+                                    <div className="rounded-lg bg-muted p-2 text-muted-foreground">
                                         <Icon size={17} />
                                     </div>
 
                                     <div>
-                                        <p className="text-sm font-semibold text-[#17364D]">
+                                        <p className="text-sm font-semibold text-foreground">
                                             {item.title}
                                         </p>
-                                        <p className="mt-1 text-xs text-slate-500">
+                                        <p className="mt-1 text-xs text-muted-foreground">
                                             {item.detail}
                                         </p>
                                     </div>
@@ -366,20 +365,13 @@ export function SuperAdminDashboardHome() {
                             );
                         })}
 
-                        <Button
-                            variant="outline"
-                            className="w-full rounded-xl border-slate-200 text-[#007FAE]"
-                        >
-                            <Link href="/superadmin/dashboard/audit-logs">
-                                View audit logs
-                                <ArrowUpRight size={15} className="ml-2" />
-                            </Link>
-                        </Button>
+                        <ButtonLink href="/super-admin/dashboard/audit-logs" variant="outline" className="w-full">View audit logs
+                                <ArrowUpRight /></ButtonLink>
                     </CardContent>
                 </Card>
             </div>
 
-            <footer className="flex flex-col justify-between gap-3 border-t border-slate-200 py-5 text-xs text-slate-400 sm:flex-row sm:items-center">
+            <footer className="flex flex-col justify-between gap-3 border-t border-border py-5 text-xs text-muted-foreground/70 sm:flex-row sm:items-center">
                 <p>
                     © {new Date().getFullYear()} Khulna University · Super Admin Portal
                 </p>

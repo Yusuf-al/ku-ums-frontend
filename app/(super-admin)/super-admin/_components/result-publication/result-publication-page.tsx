@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Eye, Lock, Megaphone, Undo2 } from "lucide-react";
+import { Eye, Lock, Megaphone, Undo2 } from "lucide-react";
 import { toast } from "sonner";
 
 import ConfirmSubmitDialog from "@/components/shared/ConfirmSubmitDialog";
@@ -18,6 +18,8 @@ import {
 } from "@/hooks/resultReview.hook";
 import { formatDate } from "@/lib/formateDate";
 import type { IReviewDiscipline, IReviewOverview } from "@/types/resultReview.types";
+import { Button } from "@/components/ui/button";
+import BackButton from "@/components/shared/BackButton";
 
 export default function ResultPublicationPage() {
     const { terms, term, setTermId, isPending: isLoadingTerms, error: termsError } = useResultTerm();
@@ -28,8 +30,8 @@ export default function ResultPublicationPage() {
         <main className="container mx-auto space-y-6 p-4 md:p-6">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div>
-                    <h1 className="text-2xl font-bold tracking-tight text-[#123B59]">Result Publication</h1>
-                    <p className="mt-1 text-sm text-slate-500">
+                    <h1 className="text-2xl font-bold tracking-tight text-foreground">Result Publication</h1>
+                    <p className="mt-1 text-sm text-muted-foreground">
                         Recheck and publish once every discipline has submitted its results.
                     </p>
                 </div>
@@ -104,36 +106,35 @@ function Overview({ overview }: { overview: IReviewOverview }) {
                     )}
                 </ReviewNotice>
             ) : (
-                <section className="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+                <section className="flex flex-col gap-4 rounded-xl border border-border bg-card p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                        <p className="font-semibold text-[#123B59]">
+                        <p className="font-semibold text-foreground">
                             <span className="tabular-nums">
                                 {submitted} of {disciplines.length}
                             </span>{" "}
                             disciplines submitted
                         </p>
-                        <p className="mt-1 flex items-center gap-1.5 text-sm text-slate-500">
+                        <p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
                             {!isUnlocked && <Lock className="size-3.5" />}
                             {isUnlocked
                                 ? "Everything is ready to recheck and publish."
                                 : "Student results open here when all of them have submitted."}
                         </p>
                     </div>
-                    <button
+                    <Button
                         type="button"
-                        disabled={!isUnlocked}
+                        isDisabled={!isUnlocked}
                         onClick={() => setIsPublishOpen(true)}
-                        className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#007FAE] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#006b93] disabled:cursor-not-allowed disabled:opacity-50"
                     >
-                        <Megaphone className="size-4" />
+                        <Megaphone />
                         Publish results
-                    </button>
+                    </Button>
                 </section>
             )}
 
-            <section className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <section className="relative overflow-x-auto rounded-xl border border-border bg-card shadow-sm">
                 <table className="w-full min-w-[680px] text-sm">
-                    <thead className="bg-slate-50 text-left text-xs text-slate-500">
+                    <thead className="bg-muted/50 text-left text-xs text-muted-foreground">
                         <tr>
                             <th className="px-5 py-3 font-semibold">Discipline</th>
                             <th className="px-4 py-3 font-semibold">Approved students</th>
@@ -144,19 +145,19 @@ function Overview({ overview }: { overview: IReviewOverview }) {
                             </th>
                         </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
+                    <tbody className="divide-y divide-border">
                         {disciplines.map((item) => (
                             <tr key={item.discipline.id}>
-                                <td className="px-5 py-4 font-semibold text-[#123B59]">{item.discipline.name}</td>
+                                <td className="px-5 py-4 font-semibold text-foreground">{item.discipline.name}</td>
                                 <td className="px-4 py-4">
                                     <div className="flex items-center gap-3">
-                                        <div className="h-1.5 w-28 overflow-hidden rounded-full bg-slate-100">
+                                        <div className="h-1.5 w-28 overflow-hidden rounded-full bg-muted">
                                             <div
                                                 className="h-full rounded-full bg-emerald-500"
                                                 style={{ width: `${(item.approved / item.total) * 100}%` }}
                                             />
                                         </div>
-                                        <span className="whitespace-nowrap tabular-nums text-slate-600">
+                                        <span className="whitespace-nowrap tabular-nums text-muted-foreground">
                                             {item.approved}/{item.total}
                                         </span>
                                     </div>
@@ -164,7 +165,7 @@ function Overview({ overview }: { overview: IReviewOverview }) {
                                 <td className="px-4 py-4">
                                     <ReviewStatusBadge status={item.status} />
                                 </td>
-                                <td className="px-4 py-4 text-slate-600">
+                                <td className="px-4 py-4 text-muted-foreground">
                                     {item.status === "SUBMITTED"
                                         ? `${item.submittedBy ?? "Staff"}, ${formatDate(item.submittedAt)}`
                                         : "–"}
@@ -172,24 +173,22 @@ function Overview({ overview }: { overview: IReviewOverview }) {
                                 <td className="px-5 py-4">
                                     <div className="flex justify-end gap-2">
                                         {!isPublished && item.status === "SUBMITTED" && (
-                                            <button
+                                            <Button variant="outline" size="sm"
                                                 type="button"
                                                 onClick={() => setReturning(item.discipline)}
-                                                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-100"
                                             >
-                                                <Undo2 className="size-3.5" />
+                                                <Undo2 />
                                                 Return
-                                            </button>
+                                            </Button>
                                         )}
                                         {canOpen && (
-                                            <button
+                                            <Button variant="secondary" size="sm"
                                                 type="button"
                                                 onClick={() => setSelected(item.discipline)}
-                                                className="inline-flex items-center gap-1.5 rounded-lg bg-[#E8F7FD] px-3 py-1.5 text-xs font-semibold text-[#007FAE] transition hover:bg-[#d5f0fb]"
                                             >
-                                                <Eye className="size-3.5" />
+                                                <Eye />
                                                 View results
-                                            </button>
+                                            </Button>
                                         )}
                                     </div>
                                 </td>
@@ -233,15 +232,8 @@ function DisciplineDetail({
 
     return (
         <>
-            <button
-                type="button"
-                onClick={onBack}
-                className="inline-flex items-center gap-2 text-sm font-medium text-[#007FAE] hover:underline"
-            >
-                <ArrowLeft className="size-4" />
-                All disciplines
-            </button>
-            <h2 className="text-lg font-semibold text-[#123B59]">{discipline.name}</h2>
+            <BackButton onClick={onBack}>All disciplines</BackButton>
+            <h2 className="text-lg font-semibold text-foreground">{discipline.name}</h2>
 
             {isPending && <ReviewNotice tone="neutral">Loading results...</ReviewNotice>}
             {error && <ReviewNotice tone="error">{error.message}</ReviewNotice>}
@@ -292,7 +284,7 @@ function ReturnDisciplineDialog({
                     maxLength={500}
                     rows={3}
                     onChange={(event) => setRemarks(event.target.value)}
-                    className="mt-2 w-full rounded-md border bg-background px-3 py-2 text-sm font-normal outline-none focus:ring-2 focus:ring-primary"
+                    className="mt-2 w-full rounded-lg border bg-background px-3 py-2 text-sm font-normal outline-none focus:ring-2 focus:ring-primary"
                 />
             </label>
         </ConfirmSubmitDialog>

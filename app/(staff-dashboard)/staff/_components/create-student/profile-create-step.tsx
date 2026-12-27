@@ -64,7 +64,7 @@ const EDUCATION_BOARDS = [
 ];
 
 const selectClass =
-    "flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm";
+    "flex h-10 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm";
 
 export default function ProfileCreateStep({
     onNext,
@@ -387,7 +387,7 @@ export default function ProfileCreateStep({
 
                                 <select
                                     id="admissionSession"
-                                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                                    className="flex h-10 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm"
                                     value={field.state.value}
                                     onBlur={field.handleBlur}
                                     onChange={(event) =>
@@ -423,7 +423,7 @@ export default function ProfileCreateStep({
 
                                 <select
                                     id="discipline"
-                                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                                    className="flex h-10 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm"
                                     value={field.state.value}
                                     onBlur={field.handleBlur}
                                     onChange={(event) =>
@@ -588,7 +588,7 @@ export default function ProfileCreateStep({
 
                                 <select
                                     id="district"
-                                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                                    className="flex h-10 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm"
                                     value={field.state.value}
                                     disabled={loadingDistricts}
                                     onBlur={field.handleBlur}
@@ -633,7 +633,7 @@ export default function ProfileCreateStep({
 
                                 <select
                                     id="upazilla"
-                                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                                    className="flex h-10 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm"
                                     value={field.state.value}
                                     disabled={!districts.length || loadingUpazillas}
                                     onBlur={field.handleBlur}
@@ -721,12 +721,12 @@ export default function ProfileCreateStep({
                     </p>
                 )}
 
-                <div className="flex flex-col-reverse gap-3 border-t border-slate-100 pt-6 sm:flex-row sm:justify-between">
+                <div className="flex flex-col-reverse gap-3 border-t border-border pt-6 sm:flex-row sm:justify-between">
                     <Button type="button" variant="outline" onClick={onBack}>
                         Back
                     </Button>
-                    <Button type="submit" className="bg-cyan-700 text-white hover:bg-cyan-800">
-                        Save & Continue
+                    <Button type="submit">
+                        Save & continue
                     </Button>
                 </div>
             </div>

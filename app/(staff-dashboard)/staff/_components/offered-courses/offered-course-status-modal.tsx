@@ -125,14 +125,14 @@ export function MultipleOfferedCourseStatusModal({
                 aria-modal="true"
                 aria-labelledby="offered-status-title"
                 onClick={(e) => e.stopPropagation()}
-                className="flex max-h-[90vh] w-full max-w-2xl flex-col rounded-2xl bg-white shadow-xl"
+                className="flex max-h-[90vh] w-full max-w-2xl flex-col rounded-2xl bg-card shadow-xl"
             >
                 {/* Header */}
                 <div className="flex items-start justify-between gap-4 border-b p-5">
                     <div>
                         <h2
                             id="offered-status-title"
-                            className="text-lg font-semibold text-[#075477]"
+                            className="text-lg font-semibold text-secondary-foreground"
                         >
                             Update Offered Course Status
                         </h2>
@@ -141,15 +141,14 @@ export function MultipleOfferedCourseStatusModal({
                         </p>
                     </div>
 
-                    <button
+                    <Button variant="ghost" size="icon-sm"
                         type="button"
                         onClick={handleClose}
-                        disabled={isUpdating}
+                        isDisabled={isUpdating}
                         aria-label="Close"
-                        className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-slate-100 hover:text-foreground disabled:opacity-50"
                     >
-                        <X className="h-5 w-5" />
-                    </button>
+                        <X />
+                    </Button>
                 </div>
 
                 {/* Body */}
@@ -163,7 +162,7 @@ export function MultipleOfferedCourseStatusModal({
                                 placeholder="Search by course title or code..."
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
-                                className="h-10 w-full rounded-md border border-input bg-background pl-10 pr-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-[#00AEEF]/40"
+                                className="h-10 w-full rounded-lg border border-input bg-background pl-10 pr-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
                             />
                         </div>
 
@@ -173,7 +172,7 @@ export function MultipleOfferedCourseStatusModal({
                                 setStatus(e.target.value as OfferedCourseStatus)
                             }
                             aria-label="New status"
-                            className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-[#00AEEF]/40 sm:w-[170px]"
+                            className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-brand/40 sm:w-[170px]"
                         >
                             {STATUS_OPTIONS.map((o) => (
                                 <option key={o.value} value={o.value}>
@@ -202,12 +201,12 @@ export function MultipleOfferedCourseStatusModal({
                             <ul className="divide-y">
                                 {visible.map((c) => (
                                     <li key={c.id}>
-                                        <label className="flex cursor-pointer items-center gap-3 px-4 py-3 hover:bg-slate-50">
+                                        <label className="flex cursor-pointer items-center gap-3 px-4 py-3 hover:bg-muted/50">
                                             <input
                                                 type="checkbox"
                                                 checked={selected.has(c.id)}
                                                 onChange={() => toggleOne(c.id)}
-                                                className="h-4 w-4 shrink-0 cursor-pointer accent-[#00AEEF]"
+                                                className="h-4 w-4 shrink-0 cursor-pointer accent-brand"
                                             />
                                             <div className="min-w-0 flex-1">
                                                 <p className="truncate text-sm font-medium">
@@ -221,7 +220,7 @@ export function MultipleOfferedCourseStatusModal({
                                                         : ""}
                                                 </p>
                                             </div>
-                                            <span className="shrink-0 rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600">
+                                            <span className="shrink-0 rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
                                                 {STATUS_LABEL[c.status] ?? c.status}
                                             </span>
                                         </label>
@@ -249,13 +248,9 @@ export function MultipleOfferedCourseStatusModal({
                         <Button
                             onClick={handleSubmit}
                             isDisabled={selected.size === 0 || isUpdating}
-                            className={
-                                status === "CANCELLED"
-                                    ? "bg-red-600 hover:bg-red-700"
-                                    : "bg-[#00AEEF] hover:bg-[#0098D1]"
-                            }
+                            variant={status === "CANCELLED" ? "destructive" : "default"}
                         >
-                            {isUpdating && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                            {isUpdating && <Loader2 className="animate-spin" />}
                             Set to {STATUS_LABEL[status]} ({selected.size})
                         </Button>
                     </div>

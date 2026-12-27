@@ -120,7 +120,7 @@ export default function CreateCourseForm() {
                             return (
                                 <Field data-invalid={invalid} className="gap-2">
                                     <FieldLabel htmlFor={field.name}>
-                                        Course Code <span className="text-[#F58220]">*</span>
+                                        Course Code <span className="text-highlight">*</span>
                                     </FieldLabel>
 
                                     <Input
@@ -153,7 +153,7 @@ export default function CreateCourseForm() {
                             return (
                                 <Field data-invalid={invalid} className="gap-2">
                                     <FieldLabel htmlFor={field.name}>
-                                        Course Title <span className="text-[#F58220]">*</span>
+                                        Course Title <span className="text-highlight">*</span>
                                     </FieldLabel>
 
                                     <Input
@@ -207,7 +207,7 @@ export default function CreateCourseForm() {
                             return (
                                 <Field data-invalid={invalid} className="gap-2">
                                     <FieldLabel htmlFor={field.name}>
-                                        Credit <span className="text-[#F58220]">*</span>
+                                        Credit <span className="text-highlight">*</span>
                                     </FieldLabel>
 
                                     <Input
@@ -276,7 +276,7 @@ export default function CreateCourseForm() {
                                             | "INACTIVE",
                                         )
                                     }
-                                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+                                    className="flex h-10 w-full rounded-lg border border-input bg-background px-3 text-sm"
                                 >
                                     <option value="ACTIVE">Active</option>
                                     <option value="INACTIVE">Inactive</option>
@@ -292,14 +292,14 @@ export default function CreateCourseForm() {
                             <Field className="gap-2">
                                 <FieldLabel>Offering Availability</FieldLabel>
 
-                                <label className="flex min-h-10 items-center gap-3 rounded-md border px-3">
+                                <label className="flex min-h-10 items-center gap-3 rounded-lg border px-3">
                                     <input
                                         type="checkbox"
                                         checked={field.state.value}
                                         onChange={(event) =>
                                             field.handleChange(event.target.checked)
                                         }
-                                        className="size-4 accent-[#00aeef]"
+                                        className="size-4 accent-brand"
                                     />
 
                                     <span className="text-sm">
@@ -340,9 +340,8 @@ export default function CreateCourseForm() {
                     <Button
                         type="submit"
                         isDisabled={creating || disciplinesLoading || disciplinesError}
-                        className="bg-[#00aeef] text-white hover:bg-[#0098d1]"
                     >
-                        Review Course
+                        Review course
                     </Button>
                 </div>
             </form>

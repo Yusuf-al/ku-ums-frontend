@@ -36,7 +36,7 @@ export default function AttendanceBadge({
     if (!attendance || attendance.attendancePercentage === null) {
         return (
             <div className="w-full max-w-[220px] space-y-1.5">
-                <Badge variant="outline" className="w-fit rounded-lg border-slate-200 bg-slate-50 px-2 text-[11px] text-slate-500">
+                <Badge variant="outline" className="w-fit rounded-lg border-border bg-muted/50 px-2 text-[11px] text-muted-foreground">
                     No classes yet
                 </Badge>
                 {showBar && <AttendanceProgressBar value={0} />}

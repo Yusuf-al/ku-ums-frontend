@@ -84,12 +84,12 @@ export default function CreateTermPage() {
     return (
         <div className="mx-auto w-full max-w-5xl space-y-6 p-4 md:p-6">
             <div>
-                <h1 className="text-2xl font-semibold tracking-tight text-[#123B59]">
+                <h1 className="text-2xl font-bold tracking-tight text-foreground">
                     Create Academic Term
                 </h1>
                 <p className="mt-1 text-sm text-muted-foreground">
                     Configure the academic session, term dates, and registration period.
-                    Fields marked with <span className="text-[#F58220]">*</span> are required.
+                    Fields marked with <span className="text-highlight">*</span> are required.
                 </p>
             </div>
 
@@ -111,13 +111,13 @@ export default function CreateTermPage() {
                         isDisabled={isPending}
                         onPress={() => form.reset()}
                     >
-                        <RotateCcw size={16} />
+                        <RotateCcw />
                         Reset
                     </Button>
 
                     <Button type="submit" isDisabled={isPending}>
-                        <Send size={16} />
-                        Review &amp; Submit
+                        <Send />
+                        Review &amp; submit
                     </Button>
                 </div>
             </form>

@@ -25,7 +25,7 @@ export default function SummaryCard({
     return (
         // `py-0 gap-0` removes the vertical padding/gap some Card versions add by default,
         // so the spacing is controlled only by CardContent below.
-        <Card className="group relative gap-0 overflow-hidden border border-slate-200/70 bg-white py-0 shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition-all duration-300 hover:-translate-y-0.5 hover:border-slate-300/80 hover:shadow-[0_12px_28px_-12px_rgba(23,54,77,0.18)]">
+        <Card className="group relative gap-0 border py-0 transition-all duration-300 hover:border-border hover:shadow-[0_12px_28px_-12px_rgba(23,54,77,0.18)]">
             {/* Accent line */}
             <span
                 aria-hidden="true"
@@ -45,21 +45,21 @@ export default function SummaryCard({
             <CardContent className="relative px-4 py-3.5 sm:px-5 sm:py-4">
                 <div className="flex items-start justify-between gap-4">
                     <div className="min-w-0">
-                        <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500">
+                        <p className="text-[11px] font-semibold text-muted-foreground">
                             {title}
                         </p>
 
                         {loading ? (
-                            <div className="mt-2 h-8 w-20 animate-pulse rounded-lg bg-slate-100" />
+                            <div className="mt-2 h-8 w-20 animate-pulse rounded-lg bg-muted" />
                         ) : (
-                            <p className="mt-1.5 text-[30px] font-semibold leading-none tracking-tight text-[#17364D] tabular-nums">
+                            <p className="mt-1.5 text-[30px] font-semibold leading-none tracking-tight text-foreground tabular-nums">
                                 {value.toLocaleString()}
                             </p>
                         )}
                     </div>
 
                     <div
-                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ring-1 ring-inset transition-transform duration-300 group-hover:scale-105"
+                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ring-1 ring-inset transition-transform duration-300 group-hover:scale-105"
                         style={{
                             backgroundColor: tint,
                             color,
@@ -71,19 +71,19 @@ export default function SummaryCard({
                     </div>
                 </div>
 
-                <p className="mt-2.5 text-[13px] leading-5 text-slate-500">
+                <p className="mt-2.5 text-[13px] leading-5 text-muted-foreground">
                     {detail}
                 </p>
 
                 {footer && (
-                    <div className="mt-2.5 flex items-center gap-2 border-t border-slate-100 pt-2.5">
+                    <div className="mt-2.5 flex items-center gap-2 border-t border-border pt-2.5">
                         <span
                             aria-hidden="true"
                             className="h-1.5 w-1.5 shrink-0 rounded-full"
                             style={{ backgroundColor: color }}
                         />
                         {loading ? (
-                            <div className="h-3 w-32 animate-pulse rounded bg-slate-100" />
+                            <div className="h-3 w-32 animate-pulse rounded bg-muted" />
                         ) : (
                             <p
                                 className="text-xs font-medium"

@@ -33,17 +33,17 @@ export default function AssessmentsCard({ assessments, isLoading }: AssessmentsC
     const visible = filtered.slice(0, MAX_ITEMS);
 
     return (
-        <Card className="rounded-2xl border-slate-200/80 shadow-sm">
+        <Card>
             <CardHeader>
-                <CardTitle className="text-lg text-[#17364D]">Assessments</CardTitle>
-                <p className="text-xs text-slate-500">Planned and in-progress assessments</p>
+                <CardTitle className="text-lg text-foreground">Assessments</CardTitle>
+                <p className="text-xs text-muted-foreground">Planned and in-progress assessments</p>
             </CardHeader>
 
             <CardContent className="space-y-3">
-                {isLoading && <div className="h-16 animate-pulse rounded-xl bg-slate-100" />}
+                {isLoading && <div className="h-16 animate-pulse rounded-xl bg-muted" />}
 
                 {!isLoading && visible.length === 0 && (
-                    <p className="rounded-xl border border-dashed border-slate-200 p-6 text-center text-sm text-slate-500">
+                    <p className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
                         No planned or in-progress assessments.
                     </p>
                 )}
@@ -51,38 +51,38 @@ export default function AssessmentsCard({ assessments, isLoading }: AssessmentsC
                 {visible.map((item) => (
                     <div
                         key={item.id}
-                        className="flex flex-col justify-between gap-3 rounded-xl border border-slate-100 p-4 sm:flex-row sm:items-center"
+                        className="flex flex-col justify-between gap-3 rounded-xl border border-border p-4 sm:flex-row sm:items-center"
                     >
                         <div className="flex items-start gap-3">
-                            <div className="rounded-lg bg-[#FFF0E2] p-2.5 text-[#F58220]">
+                            <div className="rounded-lg bg-accent p-2.5 text-highlight">
                                 <ClipboardList size={19} />
                             </div>
                             <div>
                                 <div className="flex flex-wrap items-center gap-2">
-                                    <p className="text-sm font-semibold text-[#17364D]">{item.name}</p>
+                                    <p className="text-sm font-semibold text-foreground">{item.name}</p>
                                     {item.type && (
-                                        <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-slate-500">
+                                        <span className="rounded-lg bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
                                             {formatType(item.type)}
                                         </span>
                                     )}
                                 </div>
-                                <p className="mt-1 text-xs text-slate-500">
+                                <p className="mt-1 text-xs text-muted-foreground">
                                     {item.offeredCourse.course.courseCode} · {item.offeredCourse.course.title}
                                 </p>
-                                <p className="mt-2 text-xs text-slate-500">
+                                <p className="mt-2 text-xs text-muted-foreground">
                                     {item.maxMarks} marks · {getSectionLabel(item.type, item.section)}
                                 </p>
                             </div>
                         </div>
 
-                        <Badge className="w-fit border-0 bg-[#E5F7FD] text-[#007FAE] hover:bg-[#E5F7FD]">
+                        <Badge className="w-fit border-0 bg-secondary text-primary hover:bg-secondary">
                             {formatStatus(item.status)}
                         </Badge>
                     </div>
                 ))}
 
                 {filtered.length > MAX_ITEMS && (
-                    <p className="text-center text-xs text-slate-400">
+                    <p className="text-center text-xs text-muted-foreground/70">
                         +{filtered.length - MAX_ITEMS} more
                     </p>
                 )}

@@ -10,21 +10,21 @@ const announcements = [
 
 export default function AnnouncementsCard() {
     return (
-        <Card className="rounded-2xl border-slate-200/80 shadow-sm">
+        <Card>
             <CardHeader className="flex flex-row items-center justify-between">
-                <CardTitle className="text-base text-[#17364D]">Announcements</CardTitle>
-                <Megaphone size={19} className="text-[#00AEEF]" />
+                <CardTitle className="text-base text-foreground">Announcements</CardTitle>
+                <Megaphone size={19} className="text-primary" />
             </CardHeader>
             <CardContent className="space-y-4">
                 {announcements.map((announcement) => (
                     <div key={announcement.title} className="flex gap-3">
                         <div className="mt-1 h-9 w-1 shrink-0 rounded-full" style={{ backgroundColor: announcement.color }} />
                         <div className="min-w-0 flex-1">
-                            <p className="text-sm font-semibold leading-5 text-[#17364D]">{announcement.title}</p>
-                            <p className="mt-2 text-xs leading-5 text-slate-500">{announcement.detail}</p>
-                            <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
-                                <span className="text-[11px] text-slate-400">{announcement.date}</span>
-                                <button aria-label={`View ${announcement.title}`} className="text-slate-400 transition hover:text-[#00AEEF]">
+                            <p className="text-sm font-semibold leading-5 text-foreground">{announcement.title}</p>
+                            <p className="mt-2 text-xs leading-5 text-muted-foreground">{announcement.detail}</p>
+                            <div className="mt-4 flex items-center justify-between border-t border-border pt-3">
+                                <span className="text-[11px] text-muted-foreground/70">{announcement.date}</span>
+                                <button aria-label={`View ${announcement.title}`} className="text-muted-foreground/70 transition hover:text-primary">
                                     <ArrowUpRight size={17} />
                                 </button>
                             </div>

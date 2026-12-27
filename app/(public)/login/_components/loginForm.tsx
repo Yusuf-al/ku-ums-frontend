@@ -89,8 +89,8 @@ export default function LoginForm() {
     return (
         <section className="relative flex min-h-screen flex-1 items-center justify-center overflow-hidden bg-gradient-to-br from-white via-white to-[#eef9fe] px-5 py-8 sm:px-10 lg:px-8 xl:px-12">
             {/* Soft decorative background accents */}
-            <div className="pointer-events-none absolute -right-28 -top-28 h-72 w-72 rounded-full bg-[#00AEEF]/[0.07] blur-2xl" />
-            <div className="pointer-events-none absolute -bottom-28 -right-20 h-72 w-72 rounded-full bg-[#F58220]/[0.08] blur-2xl" />
+            <div className="pointer-events-none absolute -right-28 -top-28 h-72 w-72 rounded-full bg-primary/[0.07] blur-2xl" />
+            <div className="pointer-events-none absolute -bottom-28 -right-20 h-72 w-72 rounded-full bg-highlight/[0.08] blur-2xl" />
 
             <div className="relative z-10 w-full max-w-md">
                 {/* Mobile brand */}
@@ -101,18 +101,18 @@ export default function LoginForm() {
                         className="h-14 w-12 object-contain"
                     />
                     <div>
-                        <h1 className="text-lg font-bold text-[#075477]">
+                        <h1 className="text-lg font-bold text-foreground">
                             Khulna University
                         </h1>
-                        <p className="text-xs text-slate-500">
+                        <p className="text-xs text-muted-foreground">
                             Knowledge | Excellence | Progress
                         </p>
                     </div>
                 </div>
 
-                <div className="rounded-3xl border border-white bg-white/90 p-6 shadow-[0_20px_70px_-25px_rgba(0,75,115,0.22)] sm:p-9">
+                <div className="rounded-xl border border-white bg-card p-6 shadow-sm sm:p-9">
                     <div className="mb-8 text-center">
-                        <div className="mx-auto mb-5 flex h-[76px] w-[76px] items-center justify-center rounded-2xl bg-[#eaf8fe]">
+                        <div className="mx-auto mb-5 flex h-[76px] w-[76px] items-center justify-center rounded-xl bg-secondary">
                             <img
                                 src={KU_LOGO}
                                 alt="Khulna University crest"
@@ -120,11 +120,11 @@ export default function LoginForm() {
                             />
                         </div>
 
-                        <h2 className="text-2xl font-bold tracking-tight text-[#123b59] sm:text-3xl">
+                        <h2 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
                             Welcome Back!
                         </h2>
 
-                        <p className="mt-2 text-sm leading-6 text-slate-500">
+                        <p className="mt-2 text-sm leading-6 text-muted-foreground">
                             Login to your Khulna University account
                         </p>
                     </div>
@@ -133,13 +133,13 @@ export default function LoginForm() {
                         <div className="space-y-2">
                             <Label
                                 htmlFor="userId"
-                                className="text-sm font-semibold text-[#24455f]"
+                                className="text-sm font-semibold text-foreground"
                             >
                                 User ID
                             </Label>
 
                             <div className="relative">
-                                <UserRound className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
+                                <UserRound className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground/70" />
 
                                 <Input
                                     id="userId"
@@ -150,7 +150,7 @@ export default function LoginForm() {
                                     value={userId}
                                     onChange={(event) => setUserId(event.target.value)}
                                     required
-                                    className="h-13 rounded-xl border-slate-200 bg-white pl-12 text-sm focus-visible:border-[#00AEEF] focus-visible:ring-[#00AEEF]/25"
+                                    className="h-13 pl-12"
                                 />
                             </div>
                         </div>
@@ -158,13 +158,13 @@ export default function LoginForm() {
                         <div className="space-y-2">
                             <Label
                                 htmlFor="password"
-                                className="text-sm font-semibold text-[#24455f]"
+                                className="text-sm font-semibold text-foreground"
                             >
                                 Password
                             </Label>
 
                             <div className="relative">
-                                <LockKeyhole className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
+                                <LockKeyhole className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground/70" />
 
                                 <Input
                                     id="password"
@@ -175,7 +175,7 @@ export default function LoginForm() {
                                     value={password}
                                     onChange={(event) => setPassword(event.target.value)}
                                     required
-                                    className="h-13 rounded-xl border-slate-200 bg-white pl-12 pr-12 text-sm focus-visible:border-[#00AEEF] focus-visible:ring-[#00AEEF]/25"
+                                    className="h-13 pl-12 pr-12"
                                 />
 
                                 <button
@@ -183,7 +183,7 @@ export default function LoginForm() {
                                     onClick={() => setShowPassword((value) => !value)}
                                     aria-label={showPassword ? "Hide password" : "Show password"}
                                     aria-pressed={showPassword}
-                                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-2 text-slate-400 transition hover:text-[#00AEEF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00AEEF]"
+                                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-2 text-muted-foreground/70 transition hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                                 >
                                     {showPassword ? (
                                         <EyeOff className="h-5 w-5" />
@@ -197,7 +197,7 @@ export default function LoginForm() {
                         <div className="flex justify-end">
                             <Link
                                 href="/forgot-password"
-                                className="text-sm font-semibold text-[#009bd5] transition hover:text-[#F58220]"
+                                className="text-sm font-semibold text-primary transition hover:text-highlight"
                             >
                                 Forgot password?
                             </Link>
@@ -206,22 +206,22 @@ export default function LoginForm() {
                         <Button
                             type="submit"
                             isDisabled={isPending}
-                            className="h-13 w-full rounded-xl bg-[#00AEEF] text-base font-semibold text-white shadow-lg shadow-sky-100 transition hover:bg-[#0098d1] active:scale-[0.99] disabled:opacity-70"
+                            className="w-full"
                         >
                             {isPending ? "Logging in..." : "Login"}
-                            {!isPending && <ArrowRight className="ml-2 h-5 w-5" />}
+                            {!isPending && <ArrowRight />}
                         </Button>
                     </form>
 
                     <div className="mt-8 flex items-center gap-3">
                         <div className="h-px flex-1 bg-slate-200" />
-                        <span className="text-[11px] font-semibold tracking-[0.15em] text-[#24455f]">
+                        <span className="text-[11px] font-semibold text-foreground">
                             KHULNA UNIVERSITY
                         </span>
                         <div className="h-px flex-1 bg-slate-200" />
                     </div>
 
-                    <p className="mt-3 text-center text-xs text-slate-500">
+                    <p className="mt-3 text-center text-xs text-muted-foreground">
                         Knowledge <span className="mx-1">|</span> Excellence
                         <span className="mx-1">|</span> Progress
                     </p>
@@ -231,7 +231,7 @@ export default function LoginForm() {
                     </div>
                 </div>
 
-                <p className="mt-6 text-center text-xs text-slate-400">
+                <p className="mt-6 text-center text-xs text-muted-foreground/70">
                     © {new Date().getFullYear()} Khulna University. All rights reserved.
                 </p>
 
@@ -240,7 +240,7 @@ export default function LoginForm() {
                         href="https://ku.ac.bd/"
                         target="_blank"
                         rel="noreferrer"
-                        className="text-xs font-semibold text-[#009bd5] hover:text-[#F58220]"
+                        className="text-xs font-semibold text-primary hover:text-highlight"
                     >
                         Visit Official Website ↗
                     </a>

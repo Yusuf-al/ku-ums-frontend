@@ -142,9 +142,9 @@ export function DatePicker({
         setView((v) => new Date(v.getFullYear(), v.getMonth() + delta, 1));
 
     const navBtn =
-        "rounded-lg p-1.5 text-slate-500 transition hover:bg-slate-100 hover:text-[#007FAE] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00AEEF]/40";
+        "rounded-lg p-1.5 text-muted-foreground transition hover:bg-muted hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40";
     const headSelect =
-        "rounded-md border border-transparent bg-transparent px-1.5 py-1 text-sm font-semibold text-[#123B59] hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00AEEF]/40";
+        "rounded-lg border border-transparent bg-transparent px-1.5 py-1 text-sm font-semibold text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40";
 
     return (
         <div ref={rootRef} className={`relative ${className}`}>
@@ -157,13 +157,13 @@ export function DatePicker({
                 aria-haspopup="dialog"
                 aria-expanded={open}
                 aria-invalid={invalid || undefined}
-                className={`flex h-10 w-full items-center gap-2 rounded-lg border bg-white px-3 text-left text-sm transition focus-visible:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-50 ${invalid
+                className={`flex h-10 w-full items-center gap-2 rounded-lg border bg-card px-3 text-left text-sm transition focus-visible:outline-none focus-visible:ring-2 disabled:cursor-not-allowed disabled:opacity-50 ${invalid
                     ? "border-red-400 focus-visible:ring-red-200"
-                    : "border-slate-200 hover:border-slate-300 focus-visible:border-[#00AEEF] focus-visible:ring-[#00AEEF]/20"
-                    } ${open ? "border-[#00AEEF] ring-2 ring-[#00AEEF]/20" : ""}`}
+                    : "border-border hover:border-border focus-visible:border-primary focus-visible:ring-brand/20"
+                    } ${open ? "border-primary ring-2 ring-brand/20" : ""}`}
             >
-                <CalendarDays size={16} className="shrink-0 text-slate-400" />
-                <span className={`flex-1 truncate ${selected ? "text-slate-800" : "text-slate-400"}`}>
+                <CalendarDays size={16} className="shrink-0 text-muted-foreground/70" />
+                <span className={`flex-1 truncate ${selected ? "text-foreground" : "text-muted-foreground/70"}`}>
                     {selected ? formatDisplay(selected) : placeholder}
                 </span>
             </button>
@@ -176,7 +176,7 @@ export function DatePicker({
                         onChange("");
                         onBlur?.();
                     }}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-1 text-muted-foreground/70 transition hover:bg-muted hover:text-foreground"
                 >
                     <X size={14} />
                 </button>
@@ -186,7 +186,7 @@ export function DatePicker({
                 <div
                     role="dialog"
                     aria-label="Choose date"
-                    className={`absolute top-full z-50 mt-2 w-[19rem] rounded-2xl border border-slate-200 bg-white p-3 shadow-xl shadow-slate-900/10 ${align === "right" ? "right-0" : "left-0"
+                    className={`absolute top-full z-50 mt-2 w-[19rem] rounded-xl border border-border bg-card p-3 shadow-xl shadow-slate-900/10 ${align === "right" ? "right-0" : "left-0"
                         }`}
                 >
                     {/* Header */}
@@ -224,7 +224,7 @@ export function DatePicker({
                     {/* Weekday labels */}
                     <div className="grid grid-cols-7 pb-1">
                         {weekdays.map((d) => (
-                            <span key={d} className="py-1 text-center text-[11px] font-semibold uppercase text-slate-400">
+                            <span key={d} className="py-1 text-center text-[11px] font-semibold text-muted-foreground/70">
                                 {d}
                             </span>
                         ))}
@@ -247,14 +247,14 @@ export function DatePicker({
                                     aria-selected={isSelected}
                                     aria-current={isToday ? "date" : undefined}
                                     onClick={() => pick(date)}
-                                    className={`mx-auto flex h-9 w-9 items-center justify-center rounded-full text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00AEEF]/50 ${isSelected
-                                        ? "bg-[#007FAE] font-semibold text-white shadow-sm"
+                                    className={`mx-auto flex h-9 w-9 items-center justify-center rounded-full text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50 ${isSelected
+                                        ? "bg-primary font-semibold text-white shadow-sm"
                                         : off
                                             ? "cursor-not-allowed text-slate-300 line-through decoration-slate-200"
                                             : inMonth
-                                                ? "text-slate-700 hover:bg-[#E8F7FD] hover:text-[#007FAE]"
-                                                : "text-slate-300 hover:bg-slate-50"
-                                        } ${isToday && !isSelected ? "ring-1 ring-[#00AEEF] font-semibold text-[#007FAE]" : ""}`}
+                                                ? "text-foreground hover:bg-secondary hover:text-primary"
+                                                : "text-slate-300 hover:bg-muted/50"
+                                        } ${isToday && !isSelected ? "ring-1 ring-brand font-semibold text-primary" : ""}`}
                                 >
                                     {date.getDate()}
                                 </button>
@@ -263,12 +263,12 @@ export function DatePicker({
                     </div>
 
                     {/* Footer */}
-                    <div className="mt-2 flex items-center justify-between border-t border-slate-100 pt-2">
+                    <div className="mt-2 flex items-center justify-between border-t border-border pt-2">
                         <button
                             type="button"
                             disabled={isDisabledDay(todayISO)}
                             onClick={() => pick(today)}
-                            className="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-[#007FAE] transition hover:bg-[#E8F7FD] disabled:cursor-not-allowed disabled:text-slate-300 disabled:hover:bg-transparent"
+                            className="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-primary transition hover:bg-secondary disabled:cursor-not-allowed disabled:text-slate-300 disabled:hover:bg-transparent"
                         >
                             Today
                         </button>
@@ -280,7 +280,7 @@ export function DatePicker({
                                     onChange("");
                                     close(true);
                                 }}
-                                className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-500 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:text-slate-300 disabled:hover:bg-transparent"
+                                className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-muted-foreground transition hover:bg-muted disabled:cursor-not-allowed disabled:text-slate-300 disabled:hover:bg-transparent"
                             >
                                 Clear
                             </button>

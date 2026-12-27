@@ -82,7 +82,7 @@ export default function ReturnResultDialog({ termId, student, onClose }: ReturnR
                         maxLength={500}
                         rows={3}
                         onChange={(event) => setRemarks(event.target.value)}
-                        className="mt-2 w-full rounded-md border bg-background px-3 py-2 text-sm font-normal outline-none focus:ring-2 focus:ring-primary"
+                        className="mt-2 w-full rounded-lg border bg-background px-3 py-2 text-sm font-normal outline-none focus:ring-2 focus:ring-primary"
                     />
                 </label>
             </div>

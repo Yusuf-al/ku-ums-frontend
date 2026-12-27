@@ -2,15 +2,15 @@
 "use client";
 
 import { useMemo } from "react";
-import Link from "next/link";
 import { BookOpen, Eye } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 
 
 import { IOfferedCourse } from "@/types/offered-course.types";
 import { Column, DataTable } from "@/components/shared/DataTable";
+import ButtonLink from "@/components/shared/ButtonLink";
+import { formatStatus } from "@/lib/formatStatus";
 
 interface OfferedCourseListProps {
     offeredCourses: IOfferedCourse[];
@@ -22,12 +22,12 @@ const defaultDetailsHref = (offeredCourse: IOfferedCourse) =>
     `/staff/dashboard/offered-courses/${offeredCourse.id}`;
 
 const statusStyles: Record<string, string> = {
-    PLANNED: "border-blue-200 bg-blue-50 text-blue-700",
+    PLANNED: "border-primary/30 bg-secondary text-primary",
     IN_PROGRESS: "border-amber-200 bg-amber-50 text-amber-700",
     COMPLETED: "border-emerald-200 bg-emerald-50 text-emerald-700",
     CANCELLED: "border-red-200 bg-red-50 text-red-700",
     ACTIVE: "border-emerald-200 bg-emerald-50 text-emerald-700",
-    INACTIVE: "border-slate-200 bg-slate-50 text-slate-600",
+    INACTIVE: "border-border bg-muted/50 text-muted-foreground",
 };
 
 function EmptyState() {
@@ -61,7 +61,7 @@ export default function OfferedCourseList({
                 sortable: true,
                 render: (row) => (
                     <div className="min-w-[180px]">
-                        <p className="font-semibold text-[#17364D]">
+                        <p className="font-semibold text-foreground">
                             {row.course.title}
                         </p>
                         <p className="text-xs text-muted-foreground">
@@ -77,7 +77,7 @@ export default function OfferedCourseList({
                 sortable: true,
                 render: (row) => (
                     <div>
-                        <p className="font-medium text-slate-700">
+                        <p className="font-medium text-foreground">
                             {row.discipline.name}
                         </p>
                         <p className="text-xs text-muted-foreground">
@@ -93,7 +93,7 @@ export default function OfferedCourseList({
                 sortable: true,
                 render: (row) => (
                     <div>
-                        <p className="font-medium text-slate-700">
+                        <p className="font-medium text-foreground">
                             {row.term.name}
                         </p>
                         <p className="text-xs text-muted-foreground">
@@ -151,10 +151,10 @@ export default function OfferedCourseList({
                             variant="outline"
                             className={
                                 statusStyles[status] ??
-                                "border-slate-200 bg-slate-50 text-slate-600"
+                                "border-border bg-muted/50 text-muted-foreground"
                             }
                         >
-                            {status.replaceAll("_", " ")}
+                            {formatStatus(status)}
                         </Badge>
                     );
                 },
@@ -164,18 +164,7 @@ export default function OfferedCourseList({
                 label: "Actions",
                 align: "center",
                 render: (row) => (
-                    <Button
-                        variant="ghost"
-                        size="icon"
-                        className="size-8 rounded-lg text-slate-500 hover:bg-sky-50 hover:text-sky-700"
-                    >
-                        <Link
-                            href={getDetailsHref(row)}
-                            aria-label={`View ${row.course.title} details`}
-                        >
-                            <Eye className="size-4" />
-                        </Link>
-                    </Button>
+                    <ButtonLink href={getDetailsHref(row)} aria-label={`View ${row.course.title} details`} variant="ghost" size="icon"><Eye /></ButtonLink>
                 ),
             },
         ],

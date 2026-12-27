@@ -22,10 +22,10 @@ function Stat({
                 <Icon size={18} />
             </div>
             <div className="min-w-0">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-white/70">
+                <p className="text-[11px] font-semibold text-white/70">
                     {label}
                 </p>
-                <p className="break-words text-lg font-extrabold leading-tight">{value}</p>
+                <p className="break-words text-lg font-bold leading-tight">{value}</p>
             </div>
         </div>
     );
@@ -38,12 +38,12 @@ export default function RegisteredCoursesSummary({
     yearAndTerm,
 }: RegisteredCoursesSummaryProps) {
     return (
-        <section className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#075477] via-[#0088C2] to-[#00AEEF] p-6 text-white shadow-sm sm:p-8">
+        <section className="relative overflow-hidden rounded-xl bg-hero p-6 text-white shadow-sm sm:p-8">
             <div className="pointer-events-none absolute -right-10 -top-24 h-72 w-72 rounded-full border-[38px] border-white/[0.08]" />
 
             <div className="relative space-y-6">
                 <div>
-                    <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
+                    <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
                         My Registered Courses
                     </h1>
                     <p className="mt-1 text-sm text-white/85">

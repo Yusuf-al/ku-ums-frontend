@@ -31,10 +31,10 @@ function Switch({ checked, disabled, busy, label, onChange }: {
       aria-label={label}
       disabled={disabled || busy}
       onClick={() => onChange(!checked)}
-      className={`relative h-6 w-11 shrink-0 rounded-full transition disabled:cursor-not-allowed disabled:opacity-50 ${checked ? "bg-[#007FAE]" : "bg-slate-300"}`}
+      className={`relative h-6 w-11 shrink-0 rounded-full transition disabled:cursor-not-allowed disabled:opacity-50 ${checked ? "bg-primary" : "bg-slate-300"}`}
     >
-      <span className={`absolute left-0.5 top-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-white shadow transition-transform ${checked ? "translate-x-5" : ""}`}>
-        {busy && <Loader2 size={12} className="animate-spin text-[#007FAE]" />}
+      <span className={`absolute left-0.5 top-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-card shadow transition-transform ${checked ? "translate-x-5" : ""}`}>
+        {busy && <Loader2 size={12} className="animate-spin text-primary" />}
       </span>
     </button>
   );
@@ -81,7 +81,7 @@ export function ChatSettingsPanel({ open, onClose, group, members }: ChatSetting
     >
       {/* ------------------------------ policy ------------------------------ */}
       <section className="px-5 py-4">
-        <h3 className="text-xs font-semibold uppercase tracking-wider text-[#007FAE]">Who can send messages</h3>
+        <h3 className="text-xs font-semibold text-primary">Who can send messages</h3>
         <div className="mt-3 space-y-2" role="radiogroup" aria-label="Message policy">
           {POLICY_OPTIONS.map((option) => {
             const selected = option.value === policy;
@@ -93,15 +93,15 @@ export function ChatSettingsPanel({ open, onClose, group, members }: ChatSetting
                 aria-checked={selected}
                 disabled={updatePolicy.isPending}
                 onClick={() => !selected && updatePolicy.mutate(option.value)}
-                className={`flex w-full items-start gap-3 rounded-xl border px-3.5 py-3 text-left transition disabled:opacity-60 ${selected ? "border-[#00AEEF] bg-[#E8F7FD]" : "border-slate-200 hover:bg-slate-50"
+                className={`flex w-full items-start gap-3 rounded-xl border px-3.5 py-3 text-left transition disabled:opacity-60 ${selected ? "border-primary bg-secondary" : "border-border hover:bg-muted/50"
                   }`}
               >
-                <span className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2 ${selected ? "border-[#007FAE]" : "border-slate-300"}`}>
-                  {selected && <span className="h-2 w-2 rounded-full bg-[#007FAE]" />}
+                <span className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2 ${selected ? "border-primary" : "border-border"}`}>
+                  {selected && <span className="h-2 w-2 rounded-full bg-primary" />}
                 </span>
                 <span>
-                  <span className={`block text-sm font-semibold ${selected ? "text-[#007FAE]" : "text-slate-800"}`}>{option.label}</span>
-                  <span className="block text-xs text-slate-500">{option.description}</span>
+                  <span className={`block text-sm font-semibold ${selected ? "text-primary" : "text-foreground"}`}>{option.label}</span>
+                  <span className="block text-xs text-muted-foreground">{option.description}</span>
                 </span>
               </button>
             );
@@ -110,27 +110,27 @@ export function ChatSettingsPanel({ open, onClose, group, members }: ChatSetting
       </section>
 
       {/* ------------------------------ members ------------------------------ */}
-      <section className="border-t border-slate-100 px-5 py-4">
-        <h3 className="text-xs font-semibold uppercase tracking-wider text-[#007FAE]">Members · {people.length}</h3>
+      <section className="border-t border-border px-5 py-4">
+        <h3 className="text-xs font-semibold text-primary">Members · {people.length}</h3>
         {!perMemberActive && (
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-muted-foreground">
             Individual switches apply only when the policy is “Specific students”.
           </p>
         )}
 
         <div className="relative mt-3">
-          <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+          <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground/70" />
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search members"
             aria-label="Search members"
-            className="w-full rounded-xl border border-slate-200 bg-[#F7FBFD] py-2 pl-9 pr-3 text-sm outline-none focus:border-[#00AEEF] focus:ring-2 focus:ring-[#00AEEF]/20"
+            className="w-full rounded-xl border border-border bg-secondary py-2 pl-9 pr-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-brand/20"
           />
         </div>
 
-        <ul className="mt-2 divide-y divide-slate-100">
-          {people.length === 0 && <li className="py-4 text-center text-sm text-slate-400">No members found.</li>}
+        <ul className="mt-2 divide-y divide-border">
+          {people.length === 0 && <li className="py-4 text-center text-sm text-muted-foreground/70">No members found.</li>}
           {people.map((member) => {
             const isStudent = member.role === "MEMBER";
             const busy = pendingMember === member.id && (updatePermission.isPending || assignModerator.isPending);
@@ -138,8 +138,8 @@ export function ChatSettingsPanel({ open, onClose, group, members }: ChatSetting
               <li key={member.id} className="flex items-center gap-3 py-2.5">
                 <MemberAvatar user={member.user} className="h-9 w-9" />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-semibold text-slate-800">
-                    {member.user.name}{member.id === me.id && <span className="font-normal text-slate-400"> (you)</span>}
+                  <p className="truncate text-sm font-semibold text-foreground">
+                    {member.user.name}{member.id === me.id && <span className="font-normal text-muted-foreground/70"> (you)</span>}
                   </p>
                   <RoleBadge role={member.role} />
                 </div>
@@ -153,7 +153,7 @@ export function ChatSettingsPanel({ open, onClose, group, members }: ChatSetting
                       assignModerator.mutate(member.id);
                     }}
                     title="Make moderator (replaces the current moderator)"
-                    className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2 py-1 text-[11px] font-medium text-slate-600 hover:border-[#00AEEF] hover:text-[#007FAE] disabled:opacity-50"
+                    className="inline-flex items-center gap-1 rounded-lg border border-border px-2 py-1 text-[11px] font-medium text-muted-foreground hover:border-primary hover:text-primary disabled:opacity-50"
                   >
                     <ShieldCheck size={13} /> Moderator
                   </button>

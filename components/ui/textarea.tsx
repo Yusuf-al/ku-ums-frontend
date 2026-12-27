@@ -16,7 +16,7 @@ function Textarea({
       data-slot="textarea"
       className={composeRenderProps(className, (className) =>
         cn(
-          "flex field-sizing-content min-h-16 w-full resize-none rounded-none border border-transparent border-b-input bg-transparent px-0 py-3 text-base transition-[color,border-color] outline-none placeholder:text-muted-foreground focus-visible:border-b-ring disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-b-destructive md:text-sm dark:aria-invalid:border-b-destructive/50",
+          "flex field-sizing-content min-h-16 w-full resize-none rounded-lg border border-input bg-card px-3 py-2.5 text-base transition-[border-color,box-shadow] outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/25 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive md:text-sm",
           className
         )
       )}

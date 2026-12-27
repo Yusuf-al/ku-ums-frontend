@@ -2,6 +2,7 @@
 import { BookOpen, GraduationCap, Users, CalendarDays } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { ITeacherAssignedCourse } from "@/types/teacher.types";
+import { formatStatus } from "@/lib/formatStatus";
 
 interface TeacherCourseCardProps {
     course: ITeacherAssignedCourse;
@@ -11,7 +12,7 @@ export default function TeacherCourseCard({
     course,
 }: TeacherCourseCardProps) {
     return (
-        <div className="group rounded-xl border bg-card p-5 shadow-sm transition-all hover:shadow-md">
+        <div className="group rounded-xl border bg-card p-5 shadow-sm transition-shadow hover:shadow-md">
             {/* Course Header */}
             <div className="flex items-start justify-between gap-3">
                 <div className="flex min-w-0 items-center gap-3">
@@ -98,11 +99,11 @@ export default function TeacherCourseCard({
                         className={`rounded-full px-2.5 py-1 text-xs font-medium ${course.status === "IN_PROGRESS"
                             ? "bg-green-100 text-green-700"
                             : course.status === "COMPLETED"
-                                ? "bg-blue-100 text-blue-700"
+                                ? "bg-secondary text-primary"
                                 : "bg-yellow-100 text-yellow-700"
                             }`}
                     >
-                        {course.status.replaceAll("_", " ")}
+                        {formatStatus(course.status)}
                     </span>
 
                     {course.isCompulsory && (

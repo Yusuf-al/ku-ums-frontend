@@ -2,7 +2,6 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { AlertTriangle, ClipboardList, Eye, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -25,6 +24,7 @@ import SectionBadge from "../course-assessment/section-badge";
 import SectionFilter from "../course-assessment/section-filter";
 import { useDeleteCourseAssessment } from "@/hooks/ca.hook";
 import ConfirmSubmitDialog from "@/components/shared/ConfirmSubmitDialog";
+import ButtonLink from "@/components/shared/ButtonLink";
 
 
 interface Props {
@@ -70,20 +70,20 @@ export default function AssessmentSection({
 
     return (
         <>
-            <Card className="rounded-2xl border-slate-200 shadow-sm">
+            <Card className="gap-0 py-0">
                 <CardContent className="p-5 sm:p-6">
                     {/* Heading */}
                     <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
                         <div className="flex items-center gap-3">
-                            <div className="rounded-xl bg-cyan-50 p-2.5 text-cyan-700">
+                            <div className="rounded-xl bg-secondary p-2.5 text-primary">
                                 <ClipboardList className="h-5 w-5" />
                             </div>
 
                             <div>
-                                <h2 className="font-bold text-slate-900">
+                                <h2 className="font-bold text-foreground">
                                     Assessments
                                 </h2>
-                                <p className="mt-0.5 text-xs text-slate-500">
+                                <p className="mt-0.5 text-xs text-muted-foreground">
                                     {assessments.length} assessment
                                     {assessments.length === 1 ? "" : "s"} created
                                 </p>
@@ -92,10 +92,9 @@ export default function AssessmentSection({
 
                         <Button
                             type="button"
-                            className="rounded-lg"
                             onClick={() => setCreateOpen(true)}
                         >
-                            <Plus className="mr-2 h-4 w-4" />
+                            <Plus />
                             New assessment
                         </Button>
                     </div>
@@ -131,15 +130,15 @@ export default function AssessmentSection({
                                 return (
                                     <li
                                         key={assessment.id}
-                                        className="flex flex-col gap-3 rounded-xl border border-slate-200 p-4 transition-colors hover:border-cyan-200 hover:bg-cyan-50/30 sm:flex-row sm:items-center"
+                                        className="flex flex-col gap-3 rounded-xl border border-border p-4 transition-colors hover:border-primary/30 hover:bg-secondary sm:flex-row sm:items-center"
                                     >
                                         <div className="min-w-0 flex-1">
-                                            <p className="truncate font-semibold text-slate-900">
+                                            <p className="truncate font-semibold text-foreground">
                                                 {assessment.name}
                                             </p>
 
                                             <div className="mt-1 flex flex-wrap items-center gap-2">
-                                                <p className="text-xs font-semibold text-cyan-700">
+                                                <p className="text-xs font-semibold text-primary">
                                                     {getAssessmentTypeLabel(
                                                         assessment.type
                                                     )}
@@ -153,10 +152,10 @@ export default function AssessmentSection({
 
                                         <div className="flex items-center gap-6 text-sm">
                                             <div>
-                                                <p className="text-xs text-slate-500">
+                                                <p className="text-xs text-muted-foreground">
                                                     Max marks
                                                 </p>
-                                                <p className="font-semibold text-slate-800">
+                                                <p className="font-semibold text-foreground">
                                                     {toNumber(
                                                         assessment.maxMarks
                                                     )}
@@ -165,7 +164,7 @@ export default function AssessmentSection({
                                         </div>
 
                                         <span
-                                            className={`inline-flex w-fit items-center whitespace-nowrap rounded-full border px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide ${status.badge}`}
+                                            className={`inline-flex w-fit items-center whitespace-nowrap rounded-full border px-2.5 py-1 text-[11px] font-bold ${status.badge}`}
                                         >
                                             <span
                                                 className={`mr-1.5 size-1.5 rounded-full ${status.dot}`}
@@ -174,27 +173,26 @@ export default function AssessmentSection({
                                         </span>
 
                                         <div className="flex items-center gap-2">
-                                            <Link
+                                            <ButtonLink variant="outline" size="sm"
                                                 href={`/teacher/dashboard/courses/assessment/${assessment.id}`}
-                                                className="inline-flex w-fit items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-cyan-700 transition-colors hover:border-cyan-300 hover:bg-cyan-50"
+                                                className="w-fit"
                                             >
-                                                <Eye className="size-3.5" />
+                                                <Eye />
                                                 View
-                                            </Link>
+                                            </ButtonLink>
 
                                             <Button
                                                 type="button"
-                                                variant="outline"
-                                                size="icon"
+                                                variant="danger"
+                                                size="icon-sm"
                                                 aria-label={`Delete ${assessment.name}`}
                                                 onClick={() =>
                                                     setDeleteAssessmentId(
                                                         assessment.id
                                                     )
                                                 }
-                                                className="size-8 rounded-lg border-red-200 text-red-600 hover:border-red-300 hover:bg-red-50 hover:text-red-700"
                                             >
-                                                <Trash2 className="size-4" />
+                                                <Trash2 />
                                             </Button>
                                         </div>
                                     </li>
@@ -203,17 +201,17 @@ export default function AssessmentSection({
                         </ul>
                     ) : (
                         <div className="rounded-xl border border-dashed p-8 text-center">
-                            <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-slate-100 text-slate-400">
+                            <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground/70">
                                 <ClipboardList className="h-5 w-5" />
                             </div>
 
-                            <p className="mt-3 text-sm font-semibold text-slate-700">
+                            <p className="mt-3 text-sm font-semibold text-foreground">
                                 {assessments.length === 0
                                     ? "No assessments yet"
                                     : "No assessments in this section"}
                             </p>
 
-                            <p className="mt-1 text-sm text-slate-500">
+                            <p className="mt-1 text-sm text-muted-foreground">
                                 {assessments.length === 0
                                     ? "Create the first assessment for this course."
                                     : "Choose another section to see the rest."}

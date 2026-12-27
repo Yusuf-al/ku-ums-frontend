@@ -99,8 +99,8 @@ export function MessageComposer({
   /* Restricted state: input replaced by an explanation. */
   if (!canSend) {
     return (
-      <div className="flex items-center gap-3 border-t border-slate-200 bg-slate-50 px-4 py-4 text-sm text-slate-500">
-        <span className="rounded-full bg-slate-200 p-2 text-slate-500">
+      <div className="flex items-center gap-3 border-t border-border bg-muted/50 px-4 py-4 text-sm text-muted-foreground">
+        <span className="rounded-full bg-slate-200 p-2 text-muted-foreground">
           <Lock size={15} />
         </span>
         <p>{blockedReason}</p>
@@ -224,21 +224,21 @@ export function MessageComposer({
       }}
       onDragLeave={() => setDragging(false)}
       onDrop={onDrop}
-      className={`relative border-t border-slate-200 bg-white px-3 py-3 sm:px-4 ${dragging ? "ring-2 ring-inset ring-[#00AEEF]" : ""
+      className={`relative border-t border-border bg-card px-3 py-3 sm:px-4 ${dragging ? "ring-2 ring-inset ring-brand" : ""
         }`}
     >
       {dragging && (
-        <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center bg-[#E8F7FD]/90 text-sm font-semibold text-[#007FAE]">
+        <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center bg-secondary/90 text-sm font-semibold text-primary">
           Drop file to attach
         </div>
       )}
 
       {contextLabel && (
-        <div className="mb-2 flex items-start gap-2 rounded-xl border-l-4 border-[#00AEEF] bg-[#F2F9FC] px-3 py-2">
-          {editing && <Pencil size={14} className="mt-0.5 text-[#007FAE]" />}
+        <div className="mb-2 flex items-start gap-2 rounded-xl border-l-4 border-primary bg-secondary px-3 py-2">
+          {editing && <Pencil size={14} className="mt-0.5 text-primary" />}
           <div className="min-w-0 flex-1 text-xs">
-            <p className="font-semibold text-[#007FAE]">{contextLabel}</p>
-            <p className="truncate text-slate-500">{contextText}</p>
+            <p className="font-semibold text-primary">{contextLabel}</p>
+            <p className="truncate text-muted-foreground">{contextText}</p>
           </div>
           <button
             type="button"
@@ -247,7 +247,7 @@ export function MessageComposer({
               if (editing) setText("");
               onCancelContext();
             }}
-            className="rounded-md p-0.5 text-slate-400 hover:bg-white hover:text-slate-600"
+            className="rounded-md p-0.5 text-muted-foreground/70 hover:bg-card hover:text-muted-foreground"
           >
             <X size={16} />
           </button>
@@ -255,20 +255,20 @@ export function MessageComposer({
       )}
 
       {file && (
-        <div className="mb-2 flex items-center gap-3 rounded-xl border border-slate-200 bg-[#F2F9FC] p-2">
+        <div className="mb-2 flex items-center gap-3 rounded-xl border border-border bg-secondary p-2">
           {previewUrl && getResourceType(file) === "image" ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={previewUrl} alt="" className="h-14 w-14 shrink-0 rounded-lg object-cover" />
           ) : previewUrl ? (
             <video src={previewUrl} muted className="h-14 w-14 shrink-0 rounded-lg bg-black object-cover" />
           ) : (
-            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-white text-[#007FAE]">
+            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-card text-primary">
               <FileIcon size={22} />
             </span>
           )}
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-medium text-slate-700">{file.name}</p>
-            <p className="text-xs text-slate-500">
+            <p className="truncate text-sm font-medium text-foreground">{file.name}</p>
+            <p className="text-xs text-muted-foreground">
               {sending ? `Uploading… ${progress}%` : formatFileSize(file.size)}
             </p>
             {sending && (
@@ -280,7 +280,7 @@ export function MessageComposer({
                 className="mt-1 h-1.5 overflow-hidden rounded-full bg-slate-200"
               >
                 <div
-                  className="h-full rounded-full bg-[#00AEEF] transition-[width]"
+                  className="h-full rounded-full bg-brand transition-[width]"
                   style={{ width: `${progress}%` }}
                 />
               </div>
@@ -294,7 +294,7 @@ export function MessageComposer({
               setSending(false);
               setError(null);
             }}
-            className="rounded-md p-1 text-slate-400 hover:bg-white hover:text-slate-600"
+            className="rounded-md p-1 text-muted-foreground/70 hover:bg-card hover:text-muted-foreground"
           >
             <X size={16} />
           </button>
@@ -315,7 +315,7 @@ export function MessageComposer({
           title={CHAT_FILE_HINT}
           disabled={sending || Boolean(editing)}
           onClick={() => fileInputRef.current?.click()}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-slate-500 transition hover:bg-[#E8F7FD] hover:text-[#007FAE] disabled:cursor-not-allowed disabled:opacity-40"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition hover:bg-secondary hover:text-primary disabled:cursor-not-allowed disabled:opacity-40"
         >
           <Paperclip size={19} />
         </button>
@@ -329,13 +329,13 @@ export function MessageComposer({
           onPaste={onPaste}
           placeholder={file ? "Add a caption (optional)…" : "Write a message…"}
           aria-label="Message"
-          className="max-h-36 min-h-[44px] flex-1 resize-none rounded-2xl border border-slate-200 bg-[#F7FBFD] px-4 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-[#00AEEF] focus:bg-white focus:ring-2 focus:ring-[#00AEEF]/20"
+          className="max-h-36 min-h-[44px] flex-1 resize-none rounded-2xl border border-border bg-secondary px-4 py-2.5 text-sm text-foreground outline-none transition placeholder:text-muted-foreground/70 focus:border-primary focus:bg-card focus:ring-2 focus:ring-brand/20"
         />
         <button
           type="submit"
           disabled={(!text.trim() && !file) || sending}
           aria-label={editing ? "Save edit" : "Send message"}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#007FAE] text-white transition hover:bg-[#006a93] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary text-white transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-muted-foreground/70"
         >
           {sending ? <Loader2 size={18} className="animate-spin" /> : <Send size={18} />}
         </button>

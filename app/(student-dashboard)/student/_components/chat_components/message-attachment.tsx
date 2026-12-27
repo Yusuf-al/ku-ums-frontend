@@ -60,7 +60,7 @@ export function MessageAttachment({ message, mine }: { message: AttachmentFields
 
   if (fileResourceType === "image") {
     return broken ? (
-      <div className="flex h-24 w-48 items-center justify-center gap-2 rounded-xl bg-slate-100 text-xs text-slate-400">
+      <div className="flex h-24 w-48 items-center justify-center gap-2 rounded-xl bg-muted text-xs text-muted-foreground/70">
         <ImageOff size={16} /> Image unavailable
       </div>
     ) : (
@@ -103,22 +103,22 @@ export function MessageAttachment({ message, mine }: { message: AttachmentFields
         }}
         className={`flex w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition disabled:opacity-70 ${mine
           ? "border-white/30 bg-white/15 hover:bg-white/25"
-          : "border-slate-200 bg-[#F2F9FC] hover:bg-[#E8F7FD]"
+          : "border-border bg-secondary hover:bg-secondary"
           }`}
       >
         <span
-          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${mine ? "bg-white/20 text-white" : "bg-white text-[#007FAE]"
+          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${mine ? "bg-white/20 text-white" : "bg-card text-primary"
             }`}
         >
           <Icon size={20} />
         </span>
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-semibold">{name}</span>
-          <span className={`block text-xs ${mine ? "text-white/75" : "text-slate-500"}`}>
+          <span className={`block text-xs ${mine ? "text-white/75" : "text-muted-foreground"}`}>
             {downloading ? "Downloading…" : fileSize ? formatFileSize(fileSize) : "Document"}
           </span>
         </span>
-        <Download size={16} className={mine ? "text-white/80" : "text-[#007FAE]"} />
+        <Download size={16} className={mine ? "text-white/80" : "text-primary"} />
       </button>
       {dlError && (
         <p role="alert" className={`mt-1 px-1 text-xs ${mine ? "text-white" : "text-red-600"}`}>

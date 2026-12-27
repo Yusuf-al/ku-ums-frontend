@@ -91,8 +91,8 @@ export default function OfferedCoursesPage() {
     if (isError) {
         return (
             <div className="space-y-4 p-4 md:p-6">
-                <h1 className="text-2xl font-semibold">Offered Courses</h1>
-                <Card>
+                <h1 className="text-2xl font-bold tracking-tight">Offered Courses</h1>
+                <Card className="gap-0 py-0">
                     <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
                         <p className="text-sm text-destructive">
                             Failed to load offered courses.
@@ -103,9 +103,9 @@ export default function OfferedCoursesPage() {
                             isDisabled={isRefetching}
                         >
                             <RefreshCw
-                                className={`mr-2 size-4 ${isRefetching ? "animate-spin" : ""}`}
+                                className={`${isRefetching ? "animate-spin" : ""}`}
                             />
-                            Try Again
+                            Try again
                         </Button>
                     </CardContent>
                 </Card>
@@ -117,7 +117,7 @@ export default function OfferedCoursesPage() {
         <div className="mx-auto w-full max-w-7xl space-y-6 p-4 md:p-6">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                    <h1 className="text-2xl font-semibold tracking-tight">
+                    <h1 className="text-2xl font-bold tracking-tight">
                         Offered Courses
                     </h1>
                     <p className="mt-1 text-sm text-muted-foreground">
@@ -128,10 +128,9 @@ export default function OfferedCoursesPage() {
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
                     <Button
                         onClick={() => setBulkOpen(true)}
-                        className="bg-[#00AEEF] hover:bg-[#0098D1]"
                     >
-                        <ListChecks className="mr-2 size-4" />
-                        Update Status
+                        <ListChecks />
+                        Update status
                     </Button>
 
                     <div className="flex items-center gap-3 rounded-lg border px-4 py-3">
@@ -170,7 +169,7 @@ export default function OfferedCoursesPage() {
             />
 
             {offeredCourses.length === 0 ? (
-                <Card>
+                <Card className="gap-0 py-0">
                     <CardContent className="flex flex-col items-center justify-center py-16 text-center">
                         <BookOpen className="mb-4 size-12 text-muted-foreground" />
                         <h2 className="font-semibold">
@@ -188,7 +187,7 @@ export default function OfferedCoursesPage() {
                             isDisabled={isRefetching}
                         >
                             <RefreshCw
-                                className={`mr-2 size-4 ${isRefetching ? "animate-spin" : ""}`}
+                                className={`${isRefetching ? "animate-spin" : ""}`}
                             />
                             Refresh
                         </Button>

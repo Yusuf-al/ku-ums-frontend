@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 
 import { IOfferedCourse } from "@/types/offered-course.types";
+import { Button } from "@/components/ui/button";
 
 interface Props {
     courses: IOfferedCourse[];
@@ -29,13 +30,13 @@ function CourseSkeleton() {
     return (
         <div className="animate-pulse space-y-3">
             {[0, 1, 2].map((i) => (
-                <div key={i} className="flex items-center gap-4 rounded-xl border border-slate-100 p-4">
-                    <div className="size-6 rounded-md bg-slate-200" />
+                <div key={i} className="flex items-center gap-4 rounded-xl border border-border p-4">
+                    <div className="size-6 rounded-lg bg-slate-200" />
                     <div className="flex-1 space-y-2">
                         <div className="h-4 w-32 rounded bg-slate-200" />
-                        <div className="h-3 w-56 rounded bg-slate-100" />
+                        <div className="h-3 w-56 rounded bg-muted" />
                     </div>
-                    <div className="h-8 w-20 rounded-lg bg-slate-100" />
+                    <div className="h-8 w-20 rounded-lg bg-muted" />
                 </div>
             ))}
         </div>
@@ -56,12 +57,12 @@ export default function OfferedCourseList({
 
     if (!courses.length) {
         return (
-            <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-slate-50/60 px-6 py-12 text-center">
+            <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-muted/50 px-6 py-12 text-center">
                 <BookOpen className="mb-3 size-9 text-slate-300" />
-                <p className="text-sm font-semibold text-slate-700">
+                <p className="text-sm font-semibold text-foreground">
                     No offered courses found
                 </p>
-                <p className="mt-1 text-xs text-slate-500">
+                <p className="mt-1 text-xs text-muted-foreground">
                     There are no courses offered for this discipline, year and term yet.
                     Try a different combination.
                 </p>
@@ -93,21 +94,21 @@ export default function OfferedCourseList({
             {/* Toolbar */}
             <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                 <div className="relative w-full lg:max-w-sm">
-                    <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
+                    <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground/70" />
                     <input
                         type="text"
                         value={search}
                         onChange={(event) => setSearch(event.target.value)}
                         placeholder="Search by course code or title"
                         aria-label="Search courses"
-                        className="h-10 w-full rounded-lg border border-slate-200 bg-white pl-9 pr-9 text-sm outline-none transition placeholder:text-slate-400 focus:border-[#00AEEF] focus:ring-2 focus:ring-[#00AEEF]/20"
+                        className="h-10 w-full rounded-lg border border-border bg-card pl-9 pr-9 text-sm outline-none transition placeholder:text-muted-foreground/70 focus:border-primary focus:ring-2 focus:ring-brand/20"
                     />
                     {search && (
                         <button
                             type="button"
                             aria-label="Clear search"
                             onClick={() => setSearch("")}
-                            className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                            className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-1 text-muted-foreground/70 hover:bg-muted hover:text-foreground"
                         >
                             <X className="size-3.5" />
                         </button>
@@ -115,40 +116,38 @@ export default function OfferedCourseList({
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
-                    <span className="rounded-full bg-[#00AEEF]/10 px-3 py-1.5 text-[#0089bb]">
+                    <span className="rounded-full bg-primary/10 px-3 py-1.5 text-primary">
                         {compulsoryCount} compulsory
                     </span>
-                    <span className="rounded-full bg-orange-50 px-3 py-1.5 text-[#d66b13]">
+                    <span className="rounded-full bg-orange-50 px-3 py-1.5 text-accent-foreground">
                         {selectedOptionalCount} / {optionalCourses.length} optional
                     </span>
 
                     {optionalCourses.length > 0 && onSelectAllOptional && (
-                        <button
+                        <Button variant="outline" size="sm"
                             type="button"
                             onClick={onSelectAllOptional}
-                            disabled={selectedOptionalCount === optionalCourses.length}
-                            className="rounded-lg border border-slate-200 px-3 py-1.5 text-slate-700 transition hover:border-[#00AEEF] hover:text-[#0089bb] disabled:cursor-not-allowed disabled:opacity-40"
+                            isDisabled={selectedOptionalCount === optionalCourses.length}
                         >
                             Select all optional
-                        </button>
+                        </Button>
                     )}
                     {selectedOptionalCount > 0 && onClearOptional && (
-                        <button
+                        <Button variant="outline" size="sm"
                             type="button"
                             onClick={onClearOptional}
-                            className="rounded-lg border border-slate-200 px-3 py-1.5 text-slate-700 transition hover:border-red-300 hover:text-red-600"
                         >
                             Clear optional
-                        </button>
+                        </Button>
                     )}
                 </div>
             </div>
 
             {/* Rows */}
             {visibleCourses.length === 0 ? (
-                <div className="flex flex-col items-center rounded-xl border border-dashed border-slate-300 bg-slate-50/60 px-6 py-10 text-center">
+                <div className="flex flex-col items-center rounded-xl border border-dashed border-border bg-muted/50 px-6 py-10 text-center">
                     <SearchX className="mb-2 size-8 text-slate-300" />
-                    <p className="text-sm font-semibold text-slate-700">
+                    <p className="text-sm font-semibold text-foreground">
                         No courses match &ldquo;{search}&rdquo;
                     </p>
                 </div>
@@ -163,14 +162,14 @@ export default function OfferedCourseList({
                             <li key={offeredId}>
                                 <label
                                     className={`group relative flex items-center gap-4 overflow-hidden rounded-xl border p-4 pl-5 transition ${compulsory
-                                        ? "cursor-not-allowed border-[#00AEEF]/30 bg-sky-50/70"
+                                        ? "cursor-not-allowed border-primary/30 bg-secondary"
                                         : checked
-                                            ? "cursor-pointer border-[#00AEEF] bg-[#00AEEF]/[0.04] shadow-sm"
-                                            : "cursor-pointer border-slate-200 bg-white hover:border-slate-300 hover:shadow-sm"
+                                            ? "cursor-pointer border-primary bg-primary/[0.04] shadow-sm"
+                                            : "cursor-pointer border-border bg-card hover:border-border hover:shadow-sm"
                                         }`}
                                 >
                                     <span
-                                        className={`absolute inset-y-0 left-0 w-1 ${compulsory ? "bg-[#00AEEF]" : "bg-orange-400"
+                                        className={`absolute inset-y-0 left-0 w-1 ${compulsory ? "bg-brand" : "bg-orange-400"
                                             }`}
                                     />
 
@@ -185,9 +184,9 @@ export default function OfferedCourseList({
                                     {/* Custom checkbox */}
                                     <span
                                         aria-hidden
-                                        className={`flex size-6 shrink-0 items-center justify-center rounded-md border-2 transition peer-focus-visible:ring-2 peer-focus-visible:ring-[#00AEEF] peer-focus-visible:ring-offset-2 ${checked
-                                            ? "border-[#00AEEF] bg-[#00AEEF] text-white"
-                                            : "border-slate-300 bg-white text-transparent group-hover:border-[#00AEEF]"
+                                        className={`flex size-6 shrink-0 items-center justify-center rounded-lg border-2 transition peer-focus-visible:ring-2 peer-focus-visible:ring-brand peer-focus-visible:ring-offset-2 ${checked
+                                            ? "border-primary bg-primary text-white"
+                                            : "border-border bg-card text-transparent group-hover:border-primary"
                                             }`}
                                     >
                                         {compulsory ? (
@@ -199,29 +198,29 @@ export default function OfferedCourseList({
 
                                     <div className="min-w-0 flex-1">
                                         <div className="flex flex-wrap items-center gap-2">
-                                            <span className="rounded-md bg-[#075477] px-2.5 py-1 font-mono text-xs font-bold uppercase tracking-wider text-white">
+                                            <span className="rounded-lg bg-primary px-2.5 py-1 font-mono text-xs font-bold text-white">
                                                 {item.course.courseCode}
                                             </span>
                                             <span
-                                                className={`rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide ${compulsory
-                                                    ? "bg-[#00AEEF]/10 text-[#0089bb]"
-                                                    : "bg-orange-50 text-[#d66b13]"
+                                                className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${compulsory
+                                                    ? "bg-primary/10 text-primary"
+                                                    : "bg-orange-50 text-accent-foreground"
                                                     }`}
                                             >
                                                 {compulsory ? "Compulsory" : "Optional"}
                                             </span>
                                         </div>
 
-                                        <p className="mt-1.5 break-words text-base font-bold leading-snug text-slate-800">
+                                        <p className="mt-1.5 break-words text-base font-bold leading-snug text-foreground">
                                             {item.course.title}
                                         </p>
                                     </div>
 
                                     <div className="flex shrink-0 flex-col items-center rounded-lg bg-amber-50 px-3 py-1.5 ring-1 ring-amber-500/30">
-                                        <span className="text-xl font-black leading-none text-amber-600">
+                                        <span className="text-xl font-bold leading-none text-amber-600">
                                             {item.course.credit}
                                         </span>
-                                        <span className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-700">
+                                        <span className="mt-0.5 text-[10px] font-bold text-amber-700">
                                             {Number(item.course.credit) === 1 ? "Credit" : "Credits"}
                                         </span>
                                     </div>
@@ -233,11 +232,11 @@ export default function OfferedCourseList({
             )}
 
             {/* Summary */}
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-slate-50 px-4 py-3 text-sm text-slate-600">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-muted/50 px-4 py-3 text-sm text-muted-foreground">
                 <span>
                     Selected courses:{" "}
                     <span className="font-bold text-[#008fbe]">{selectedCourseIds.length}</span>
-                    <span className="text-slate-400"> of {courses.length}</span>
+                    <span className="text-muted-foreground/70"> of {courses.length}</span>
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                     <Layers className="size-4 text-amber-600" />

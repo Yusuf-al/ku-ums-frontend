@@ -188,7 +188,7 @@ export default function LoginPage() {
         return null; // or a spinner
     }
     return (
-        <main className="min-h-screen bg-white">
+        <main className="min-h-screen bg-card">
             <div className="flex min-h-screen flex-col lg:flex-row">
                 <CampusPanel />
                 <LoginForm />

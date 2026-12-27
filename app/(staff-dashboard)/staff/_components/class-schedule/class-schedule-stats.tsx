@@ -24,8 +24,8 @@ export function ClassScheduleStats({
             value: total,
             icon: CalendarDays,
             description: "All scheduled classes",
-            color: "text-[#00aeef]",
-            bg: "bg-[#00aeef]/10",
+            color: "text-primary",
+            bg: "bg-primary/10",
         },
         {
             title: "Active Schedules",
@@ -61,7 +61,7 @@ export function ClassScheduleStats({
                 return (
                     <div
                         key={stat.title}
-                        className="rounded-xl border bg-white p-5 shadow-sm"
+                        className="rounded-xl border bg-card p-5 shadow-sm"
                     >
                         <div className="flex items-start justify-between">
                             <div>
@@ -69,7 +69,7 @@ export function ClassScheduleStats({
                                     {stat.title}
                                 </p>
 
-                                <h3 className="mt-2 text-3xl font-bold text-slate-900">
+                                <h3 className="mt-2 text-3xl font-bold text-foreground">
                                     {stat.value}
                                 </h3>
 

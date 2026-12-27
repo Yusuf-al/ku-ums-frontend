@@ -37,7 +37,7 @@ const GRID_COLS =
 
 function MobileLabel({ children }: { children: React.ReactNode }) {
     return (
-        <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground lg:hidden">
+        <span className="text-[11px] font-semibold text-muted-foreground lg:hidden">
             {children}
         </span>
     );

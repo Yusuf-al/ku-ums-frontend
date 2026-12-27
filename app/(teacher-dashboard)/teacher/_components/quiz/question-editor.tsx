@@ -99,7 +99,7 @@ export function toPayload(q: DraftQuestion, displayOrder: number): QuestionInput
 /* ---------- Editor UI ---------- */
 
 export const inputClass =
-    "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-cyan-600 focus:ring-2 focus:ring-cyan-600/20";
+    "w-full rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/20";
 
 interface Props {
     value: DraftQuestion;
@@ -153,28 +153,27 @@ export default function QuestionEditor({
         patch({ options: value.options.filter((o) => o.key !== key) });
 
     return (
-        <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4">
+        <div className="space-y-4 rounded-xl border border-border bg-card p-4">
             <div className="flex items-center justify-between gap-3">
-                <h3 className="font-semibold text-slate-900">
+                <h3 className="font-semibold text-foreground">
                     {index !== undefined ? `Question ${index + 1}` : "Edit question"}
                 </h3>
                 {onRemove && (
                     <Button
                         type="button"
-                        variant="outline"
+                        variant="danger"
                         size="sm"
-                        className="rounded-lg text-red-600"
                         onClick={onRemove}
                         isDisabled={disabled}
                     >
-                        <Trash2 className="mr-1.5 h-4 w-4" />
+                        <Trash2 />
                         Remove
                     </Button>
                 )}
             </div>
 
             <div className="space-y-1.5">
-                <label className="text-sm font-medium text-slate-700">
+                <label className="text-sm font-medium text-foreground">
                     Question text
                 </label>
                 <textarea
@@ -188,7 +187,7 @@ export default function QuestionEditor({
 
             <div className="grid gap-4 sm:grid-cols-3">
                 <div className="space-y-1.5">
-                    <label className="text-sm font-medium text-slate-700">Type</label>
+                    <label className="text-sm font-medium text-foreground">Type</label>
                     <select
                         className={inputClass}
                         value={value.type}
@@ -201,7 +200,7 @@ export default function QuestionEditor({
                 </div>
 
                 <div className="space-y-1.5">
-                    <label className="text-sm font-medium text-slate-700">Marks</label>
+                    <label className="text-sm font-medium text-foreground">Marks</label>
                     <input
                         type="number"
                         min={0}
@@ -213,10 +212,10 @@ export default function QuestionEditor({
                     />
                 </div>
 
-                <label className="flex items-end gap-2 pb-2 text-sm font-medium text-slate-700">
+                <label className="flex items-end gap-2 pb-2 text-sm font-medium text-foreground">
                     <input
                         type="checkbox"
-                        className="h-4 w-4 accent-cyan-700"
+                        className="h-4 w-4 accent-primary"
                         checked={value.isRequired}
                         onChange={(e) => patch({ isRequired: e.target.checked })}
                         disabled={disabled}
@@ -227,9 +226,9 @@ export default function QuestionEditor({
 
             <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                    <label className="text-sm font-medium text-slate-700">
+                    <label className="text-sm font-medium text-foreground">
                         Options{" "}
-                        <span className="font-normal text-slate-500">
+                        <span className="font-normal text-muted-foreground">
                             (mark the correct{" "}
                             {value.type === "SINGLE_CHOICE" ? "answer" : "answers"})
                         </span>
@@ -256,7 +255,7 @@ export default function QuestionEditor({
                         />
                         <button
                             type="button"
-                            className="rounded-md p-2 text-slate-400 hover:bg-slate-100 hover:text-red-600 disabled:opacity-40"
+                            className="rounded-lg p-2 text-muted-foreground/70 hover:bg-muted hover:text-red-600 disabled:opacity-40"
                             onClick={() => removeOption(o.key)}
                             disabled={disabled || value.options.length <= 2}
                             aria-label="Remove option"
@@ -270,11 +269,10 @@ export default function QuestionEditor({
                     type="button"
                     variant="outline"
                     size="sm"
-                    className="rounded-lg"
                     onClick={() => patch({ options: [...value.options, newOption()] })}
                     isDisabled={disabled}
                 >
-                    <Plus className="mr-1.5 h-4 w-4" />
+                    <Plus />
                     Add option
                 </Button>
             </div>

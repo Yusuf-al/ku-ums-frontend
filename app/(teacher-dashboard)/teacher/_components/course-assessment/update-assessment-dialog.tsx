@@ -35,7 +35,7 @@ interface Props {
 }
 
 const selectClass =
-    "flex h-10 w-full appearance-none rounded-md border border-input bg-background px-3 py-2 pr-9 text-sm shadow-xs transition-colors " +
+    "flex h-10 w-full appearance-none rounded-lg border border-input bg-background px-3 py-2 pr-9 text-sm shadow-xs transition-colors " +
     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:border-primary";
 
 // The form is only mounted while open, so it always starts with fresh values
@@ -134,9 +134,9 @@ function DialogBody({
                     }}
                 >
                     {/* Header */}
-                    <div className="flex items-center justify-between border-b bg-gradient-to-r from-cyan-50 to-transparent px-6 py-4">
+                    <div className="flex items-center justify-between border-b bg-secondary/60 px-6 py-4">
                         <div className="flex items-center gap-3">
-                            <div className="flex size-11 items-center justify-center rounded-xl bg-cyan-700 text-white shadow-sm">
+                            <div className="flex size-11 items-center justify-center rounded-lg bg-primary text-white shadow-sm">
                                 <Pencil className="size-5" />
                             </div>
 
@@ -153,15 +153,14 @@ function DialogBody({
                             </div>
                         </div>
 
-                        <button
+                        <Button variant="ghost" size="icon-sm"
                             type="button"
                             onClick={() => onOpenChange(false)}
-                            disabled={isPending}
-                            className="rounded-md p-2 text-muted-foreground transition hover:bg-muted hover:text-foreground disabled:opacity-50"
+                            isDisabled={isPending}
                             aria-label="Close dialog"
                         >
-                            <X className="size-5" />
-                        </button>
+                            <X />
+                        </Button>
                     </div>
 
                     {/* Fields */}
@@ -309,7 +308,7 @@ function DialogBody({
                                 <label className="flex cursor-pointer items-center gap-2.5 sm:col-span-2">
                                     <input
                                         type="checkbox"
-                                        className="size-4 rounded border-slate-300 accent-cyan-700"
+                                        className="size-4 rounded border-border accent-primary"
                                         checked={field.state.value}
                                         onChange={(event) => field.handleChange(event.target.checked)}
                                     />
@@ -334,9 +333,9 @@ function DialogBody({
 
                         <Button type="submit" isDisabled={isPending}>
                             {isPending ? (
-                                <Loader2 className="mr-2 size-4 animate-spin" />
+                                <Loader2 className="animate-spin" />
                             ) : (
-                                <Save className="mr-2 size-4" />
+                                <Save />
                             )}
                             Save changes
                         </Button>

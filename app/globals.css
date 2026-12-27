@@ -7,10 +7,16 @@
 
 /* ============================================
    UNIVERSITY MANAGEMENT SYSTEM — COLOR PALETTE
-   Primary:   #00AEEF (Sky Blue)
-   Secondary: #F58220 (Orange)
-   Background:#FFFFFF (White)
-   Neutral:   Slate / KU-inspired deep blue
+   Brand:     #00AEEF  KU sky blue: focus rings, progress bars, active marks
+   Action:    #075477  deep blue: every main button (hover #007FAE)
+   Primary:   #007FAE  links, active items, small text on white
+   Highlight: #F58220  KU orange: attention only, never a main button
+   Canvas:    #F6F9FC  page background, cards are white on top of it
+
+   Shapes:    buttons are square. Fields (rounded-lg), cards (rounded-xl) and
+              dialogs (rounded-2xl) are round, all from --radius.
+   Use these names in the pages (bg-primary, text-muted-foreground, ...),
+   not hex values, so a color changes in one place.
 ============================================ */
 
 :root {
@@ -18,27 +24,37 @@
 
   /* Base */
   --background: #ffffff;
-  --foreground: #172b3a;
+  --foreground: #17364d;
+  --canvas: #f6f9fc;
 
   /* Cards */
   --card: #ffffff;
-  --card-foreground: #172b3a;
+  --card-foreground: #17364d;
 
   /* Popovers */
   --popover: #ffffff;
-  --popover-foreground: #172b3a;
+  --popover-foreground: #17364d;
 
-  /* Primary — Sky Blue */
-  --primary: #00aeef;
+  /* Primary — Deep Sky Blue */
+  --primary: #007fae;
+  --primary-hover: #006a93;
   --primary-foreground: #ffffff;
 
+  /* Brand — KU Sky Blue and Orange */
+  --brand: #00aeef;
+  --action: #075477;
+  --action-hover: #007fae;
+  --highlight: #f58220;
+  --hero-from: #075477;
+  --hero-to: #0088c2;
+
   /* Secondary — Light Blue */
-  --secondary: #e8f7fd;
+  --secondary: #e6f5fb;
   --secondary-foreground: #075477;
 
   /* Muted */
   --muted: #f1f6f9;
-  --muted-foreground: #617585;
+  --muted-foreground: #5a6e7e;
 
   /* Accent — Orange */
   --accent: #fff1e5;
@@ -65,7 +81,7 @@
   /* Sidebar */
   --sidebar: #f5fbfe;
   --sidebar-foreground: #172b3a;
-  --sidebar-primary: #00aeef;
+  --sidebar-primary: #007fae;
   --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: #e4f6fd;
   --sidebar-accent-foreground: #075477;
@@ -78,6 +94,7 @@
 
   /* Base */
   --background: #101b26;
+  --canvas: #101b26;
   --foreground: #edf5fa;
 
   /* Cards */
@@ -90,7 +107,16 @@
 
   /* Primary — Lightened Sky Blue for Dark Mode */
   --primary: #38bdf8;
+  --primary-hover: #7dd3fc;
   --primary-foreground: #082f49;
+
+  /* Brand */
+  --brand: #38bdf8;
+  --action: #0f6f9a;
+  --action-hover: #1488ba;
+  --highlight: #fb923c;
+  --hero-from: #0b2a3d;
+  --hero-to: #0f4c6b;
 
   /* Secondary */
   --secondary: #203646;
@@ -164,6 +190,12 @@
   --color-secondary: var(--secondary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-brand: var(--brand);
+  --color-action: var(--action);
+  --color-action-hover: var(--action-hover);
+  --color-highlight: var(--highlight);
+  --color-canvas: var(--canvas);
   --color-popover-foreground: var(--popover-foreground);
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
@@ -175,10 +207,19 @@
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-xl: calc(var(--radius) * 1.6);
+  --radius-2xl: calc(var(--radius) * 2);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* The one banner background, used behind white text */
+@utility bg-hero {
+  background-image: linear-gradient(
+    to right,
+    var(--hero-from),
+    var(--hero-to)
+  );
 }
 
 /* Custom UMS Sonner Toast Theme */

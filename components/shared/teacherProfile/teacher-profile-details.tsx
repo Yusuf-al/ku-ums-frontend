@@ -21,9 +21,9 @@ function DetailItem({
     value: string | number | null | undefined;
 }) {
     return (
-        <div className="min-w-0 rounded-lg bg-slate-50 p-3.5">
-            <p className="text-xs font-medium text-slate-500">{label}</p>
-            <p className="mt-1.5 break-words text-sm font-semibold text-slate-800">
+        <div className="min-w-0 rounded-lg bg-muted/50 p-3.5">
+            <p className="text-xs font-medium text-muted-foreground">{label}</p>
+            <p className="mt-1.5 break-words text-sm font-semibold text-foreground">
                 {value === null || value === undefined || value === ""
                     ? "Not provided"
                     : value}
@@ -43,12 +43,12 @@ function SectionHeading({
 }) {
     return (
         <div className="mb-5 flex items-center gap-3">
-            <div className="rounded-xl bg-cyan-50 p-2.5 text-cyan-700">
+            <div className="rounded-xl bg-secondary p-2.5 text-primary">
                 {icon}
             </div>
             <div>
-                <h2 className="font-bold text-slate-900">{title}</h2>
-                <p className="mt-0.5 text-xs text-slate-500">{description}</p>
+                <h2 className="font-bold text-foreground">{title}</h2>
+                <p className="mt-0.5 text-xs text-muted-foreground">{description}</p>
             </div>
         </div>
     );
@@ -62,7 +62,7 @@ export default function TeacherProfileDetails({ teacher }: Props) {
     return (
         <div className="grid items-start gap-6 xl:grid-cols-2">
             {/* Personal information */}
-            <Card className="rounded-2xl border-slate-200 shadow-sm">
+            <Card className="gap-0 py-0">
                 <CardContent className="p-5 sm:p-6">
                     <SectionHeading
                         icon={<UserRound className="h-5 w-5" />}
@@ -85,9 +85,9 @@ export default function TeacherProfileDetails({ teacher }: Props) {
                         <DetailItem label="Upazila" value={teacher.upazilla} />
                     </div>
 
-                    <div className="mt-4 flex items-start gap-2 rounded-lg border border-slate-100 p-3">
-                        <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-cyan-700" />
-                        <p className="text-sm leading-6 text-slate-600">
+                    <div className="mt-4 flex items-start gap-2 rounded-lg border border-border p-3">
+                        <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                        <p className="text-sm leading-6 text-muted-foreground">
                             {fullAddress || "Address not provided"}
                         </p>
                     </div>
@@ -95,7 +95,7 @@ export default function TeacherProfileDetails({ teacher }: Props) {
             </Card>
 
             {/* Professional information */}
-            <Card className="rounded-2xl border-slate-200 shadow-sm">
+            <Card className="gap-0 py-0">
                 <CardContent className="p-5 sm:p-6">
                     <SectionHeading
                         icon={<Briefcase className="h-5 w-5" />}

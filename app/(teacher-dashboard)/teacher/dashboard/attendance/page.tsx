@@ -28,7 +28,7 @@ export default function AttendancePage() {
                     <div className="flex items-center gap-2">
                         <BookCheck className="h-6 w-6 text-primary" />
 
-                        <h1 className="text-2xl font-bold">
+                        <h1 className="text-2xl font-bold tracking-tight">
                             Student Attendance
                         </h1>
                     </div>
@@ -79,7 +79,7 @@ export default function AttendancePage() {
                         variant="outline"
                         onClick={() => refetch()}
                     >
-                        Try Again
+                        Try again
                     </Button>
                 </div>
             )}

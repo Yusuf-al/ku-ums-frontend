@@ -34,9 +34,9 @@ function DetailItem({
     value: string | number | null | undefined;
 }) {
     return (
-        <div className="min-w-0 rounded-lg bg-slate-50 p-3.5">
-            <p className="text-xs font-medium text-slate-500">{label}</p>
-            <p className="mt-1.5 break-words text-sm font-semibold text-slate-800">
+        <div className="min-w-0 rounded-lg bg-muted/50 p-3.5">
+            <p className="text-xs font-medium text-muted-foreground">{label}</p>
+            <p className="mt-1.5 break-words text-sm font-semibold text-foreground">
                 {value === null || value === undefined || value === ""
                     ? "Not provided"
                     : value}
@@ -56,12 +56,12 @@ function SectionHeading({
 }) {
     return (
         <div className="mb-5 flex items-center gap-3">
-            <div className="rounded-xl bg-cyan-50 p-2.5 text-cyan-700">
+            <div className="rounded-xl bg-secondary p-2.5 text-primary">
                 {icon}
             </div>
             <div>
-                <h2 className="font-bold text-slate-900">{title}</h2>
-                <p className="mt-0.5 text-xs text-slate-500">{description}</p>
+                <h2 className="font-bold text-foreground">{title}</h2>
+                <p className="mt-0.5 text-xs text-muted-foreground">{description}</p>
             </div>
         </div>
     );
@@ -71,7 +71,7 @@ export default function StudentProfileDetails({ student }: Props) {
     return (
         <div className="grid items-start gap-6 xl:grid-cols-2">
             {/* Personal information */}
-            <Card className="rounded-2xl border-slate-200 shadow-sm">
+            <Card className="gap-0 py-0">
                 <CardContent className="p-5 sm:p-6">
                     <SectionHeading
                         icon={<UserRound className="h-5 w-5" />}
@@ -106,9 +106,9 @@ export default function StudentProfileDetails({ student }: Props) {
                         />
                     </div>
 
-                    <div className="mt-4 flex items-start gap-2 rounded-lg border border-slate-100 p-3">
-                        <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-cyan-700" />
-                        <p className="text-sm leading-6 text-slate-600">
+                    <div className="mt-4 flex items-start gap-2 rounded-lg border border-border p-3">
+                        <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                        <p className="text-sm leading-6 text-muted-foreground">
                             {[student.address, student.upazilla, student.district]
                                 .filter(Boolean)
                                 .join(", ") || "Address not provided"}
@@ -118,7 +118,7 @@ export default function StudentProfileDetails({ student }: Props) {
             </Card>
 
             {/* Academic information */}
-            <Card className="rounded-2xl border-slate-200 shadow-sm">
+            <Card className="gap-0 py-0">
                 <CardContent className="p-5 sm:p-6">
                     <SectionHeading
                         icon={<BookOpen className="h-5 w-5" />}
@@ -146,10 +146,10 @@ export default function StudentProfileDetails({ student }: Props) {
                     </div>
 
                     <div className="mb-3 flex items-center justify-between gap-3">
-                        <h3 className="text-sm font-semibold text-slate-800">
+                        <h3 className="text-sm font-semibold text-foreground">
                             Previous examination results
                         </h3>
-                        <span className="text-xs text-slate-500">
+                        <span className="text-xs text-muted-foreground">
                             {student.pastAcademicProfile.length} records
                         </span>
                     </div>
@@ -159,18 +159,18 @@ export default function StudentProfileDetails({ student }: Props) {
                             {student.pastAcademicProfile.map((record, index) => (
                                 <div
                                     key={`${record.examName}-${record.passingYear}-${index}`}
-                                    className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 p-4 transition-colors hover:border-cyan-200 hover:bg-cyan-50/30"
+                                    className="flex items-center justify-between gap-3 rounded-xl border border-border p-4 transition-colors hover:border-primary/30 hover:bg-secondary"
                                 >
                                     <div className="flex min-w-0 items-center gap-3">
-                                        <div className="rounded-lg bg-cyan-50 p-2.5 text-cyan-700">
+                                        <div className="rounded-lg bg-secondary p-2.5 text-primary">
                                             <BookOpen className="h-4 w-4" />
                                         </div>
 
                                         <div className="min-w-0">
-                                            <p className="font-semibold text-slate-800">
+                                            <p className="font-semibold text-foreground">
                                                 {record.examName}
                                             </p>
-                                            <p className="mt-1 flex items-center gap-1.5 text-xs text-slate-500">
+                                            <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
                                                 <CalendarDays className="h-3.5 w-3.5" />
                                                 Passing year: {record.passingYear}
                                             </p>
@@ -178,8 +178,8 @@ export default function StudentProfileDetails({ student }: Props) {
                                     </div>
 
                                     <div className="shrink-0 text-right">
-                                        <p className="text-xs text-slate-500">GPA</p>
-                                        <p className="mt-1 text-lg font-bold text-cyan-800">
+                                        <p className="text-xs text-muted-foreground">GPA</p>
+                                        <p className="mt-1 text-lg font-bold text-primary">
                                             {Number(record.gpa).toFixed(2)}
                                         </p>
                                     </div>
@@ -187,7 +187,7 @@ export default function StudentProfileDetails({ student }: Props) {
                             ))}
                         </div>
                     ) : (
-                        <div className="rounded-xl border border-dashed p-6 text-center text-sm text-slate-500">
+                        <div className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">
                             No previous academic records available.
                         </div>
                     )}

@@ -17,6 +17,7 @@ import {
 import { formatDate } from "@/lib/formateDate";
 import type { IDisciplineReview, IReviewStudent } from "@/types/resultReview.types";
 import ReturnResultDialog from "./return-result-dialog";
+import { Button } from "@/components/ui/button";
 
 export default function ResultReviewPage() {
     const { terms, term, setTermId, isPending: isLoadingTerms, error: termsError } = useResultTerm();
@@ -27,8 +28,8 @@ export default function ResultReviewPage() {
         <main className="container mx-auto space-y-6 p-4 md:p-6">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div>
-                    <h1 className="text-2xl font-bold tracking-tight text-[#123B59]">Result Review</h1>
-                    <p className="mt-1 text-sm text-slate-500">
+                    <h1 className="text-2xl font-bold tracking-tight text-foreground">Result Review</h1>
+                    <p className="mt-1 text-sm text-muted-foreground">
                         Check each student of your discipline, then submit everything to the super admin.
                     </p>
                 </div>
@@ -83,14 +84,14 @@ function DisciplineReview({ review }: { review: IDisciplineReview }) {
 
     return (
         <>
-            <section className="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+            <section className="flex flex-col gap-4 rounded-xl border border-border bg-card p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between">
                 <div>
                     <div className="flex flex-wrap items-center gap-3">
-                        <h2 className="font-semibold text-[#123B59]">{review.discipline.name}</h2>
+                        <h2 className="font-semibold text-foreground">{review.discipline.name}</h2>
                         <ReviewStatusBadge status={review.status} />
                     </div>
-                    <p className="mt-1 text-sm text-slate-500">
-                        <span className="font-semibold tabular-nums text-slate-800">
+                    <p className="mt-1 text-sm text-muted-foreground">
+                        <span className="font-semibold tabular-nums text-foreground">
                             {approved} of {total}
                         </span>{" "}
                         students approved
@@ -98,15 +99,14 @@ function DisciplineReview({ review }: { review: IDisciplineReview }) {
                 </div>
 
                 {!isLocked && (
-                    <button
+                    <Button
                         type="button"
-                        disabled={!review.canSubmit}
+                        isDisabled={!review.canSubmit}
                         onClick={() => setIsSubmitOpen(true)}
-                        className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#007FAE] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#006b93] disabled:cursor-not-allowed disabled:opacity-50"
                     >
-                        <Send className="size-4" />
+                        <Send />
                         Submit to super admin
-                    </button>
+                    </Button>
                 )}
             </section>
 
@@ -140,29 +140,27 @@ function DisciplineReview({ review }: { review: IDisciplineReview }) {
                                         {student.reviewStatus !== "APPROVED" && student.blockers.join(" · ")}
                                     </p>
                                     <div className="flex shrink-0 gap-3">
-                                        <button
+                                        <Button variant="outline"
                                             type="button"
-                                            disabled={!student.courses.some((c) => c.isFinalized)}
+                                            isDisabled={!student.courses.some((c) => c.isFinalized)}
                                             onClick={() => setReturning(student)}
-                                            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50"
                                         >
-                                            <Undo2 className="size-4" />
+                                            <Undo2 />
                                             Return to teacher
-                                        </button>
+                                        </Button>
                                         {student.reviewStatus !== "APPROVED" && (
-                                            <button
+                                            <Button
                                                 type="button"
-                                                disabled={isApproving || student.blockers.length > 0}
+                                                isDisabled={isApproving || student.blockers.length > 0}
                                                 onClick={() => void handleApprove(student)}
-                                                className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
                                             >
                                                 {isBusy ? (
-                                                    <Loader2 className="size-4 animate-spin" />
+                                                    <Loader2 className="animate-spin" />
                                                 ) : (
-                                                    <CheckCircle2 className="size-4" />
+                                                    <CheckCircle2 />
                                                 )}
                                                 Approve
-                                            </button>
+                                            </Button>
                                         )}
                                     </div>
                                 </div>

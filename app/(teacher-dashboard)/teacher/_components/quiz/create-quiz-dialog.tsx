@@ -23,7 +23,7 @@ const initial = {
 };
 
 const inputClass =
-    "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-cyan-600 focus:ring-2 focus:ring-cyan-600/20";
+    "w-full rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/20";
 
 export default function CreateQuizDialog({
     offeredCourseId,
@@ -91,8 +91,8 @@ export default function CreateQuizDialog({
 
     return (
         <>
-            <Button className="rounded-lg" onClick={() => setOpen(true)}>
-                <Plus className="mr-2 h-4 w-4" />
+            <Button  onClick={() => setOpen(true)}>
+                <Plus />
                 Create quiz
             </Button>
 
@@ -107,30 +107,29 @@ export default function CreateQuizDialog({
                         role="dialog"
                         aria-modal="true"
                         aria-labelledby="create-quiz-title"
-                        className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-xl"
+                        className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-border bg-card p-6 shadow-xl"
                     >
                         <div className="mb-4 flex items-start justify-between gap-3">
                             <div>
                                 <h2
                                     id="create-quiz-title"
-                                    className="text-lg font-bold text-slate-900"
+                                    className="text-lg font-bold text-foreground"
                                 >
                                     Create quiz
                                 </h2>
-                                <p className="text-sm text-slate-500">
+                                <p className="text-sm text-muted-foreground">
                                     Set up the quiz details. You can add questions after creating
                                     it.
                                 </p>
                             </div>
-                            <button
+                            <Button variant="ghost" size="icon-sm"
                                 type="button"
                                 onClick={() => setOpen(false)}
-                                disabled={isPending}
-                                className="rounded-md p-1 text-slate-500 hover:bg-slate-100"
+                                isDisabled={isPending}
                                 aria-label="Close"
                             >
-                                <X className="h-5 w-5" />
-                            </button>
+                                <X />
+                            </Button>
                         </div>
 
                         <form onSubmit={handleSubmit} className="space-y-4">
@@ -216,12 +215,12 @@ export default function CreateQuizDialog({
                                 />
                             </div>
 
-                            <div className="space-y-3 rounded-lg border border-slate-200 p-3">
+                            <div className="space-y-3 rounded-lg border border-border p-3">
                                 <label className="flex cursor-pointer items-center justify-between text-sm font-medium">
                                     Shuffle questions
                                     <input
                                         type="checkbox"
-                                        className="h-4 w-4 accent-cyan-700"
+                                        className="h-4 w-4 accent-primary"
                                         checked={form.shuffleQuestions}
                                         onChange={(e) => set("shuffleQuestions", e.target.checked)}
                                     />
@@ -230,7 +229,7 @@ export default function CreateQuizDialog({
                                     Shuffle options
                                     <input
                                         type="checkbox"
-                                        className="h-4 w-4 accent-cyan-700"
+                                        className="h-4 w-4 accent-primary"
                                         checked={form.shuffleOptions}
                                         onChange={(e) => set("shuffleOptions", e.target.checked)}
                                     />

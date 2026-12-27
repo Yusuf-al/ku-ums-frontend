@@ -83,8 +83,8 @@ function ChangePasswordPage() {
         return (
             <AuthGuard>
                 <div className="flex min-h-[70vh] items-center justify-center">
-                    <div className="flex items-center gap-3 text-sm font-medium text-slate-500">
-                        <div className="size-5 animate-spin rounded-full border-2 border-[#00AEEF] border-t-transparent" />
+                    <div className="flex items-center gap-3 text-sm font-medium text-muted-foreground">
+                        <div className="size-5 animate-spin rounded-full border-2 border-primary border-t-transparent" />
                         Loading account information...
                     </div>
                 </div>
@@ -96,12 +96,12 @@ function ChangePasswordPage() {
         return (
             <AuthGuard>
                 <div className="flex min-h-[70vh] items-center justify-center px-4">
-                    <div className="rounded-2xl border border-rose-100 bg-white p-8 text-center shadow-sm">
+                    <div className="rounded-xl border border-rose-100 bg-card p-8 text-center shadow-sm">
                         <ShieldCheck className="mx-auto size-10 text-rose-500" />
-                        <h2 className="mt-4 font-bold text-[#17364D]">
+                        <h2 className="mt-4 font-bold text-foreground">
                             Unable to load account
                         </h2>
-                        <p className="mt-2 text-sm text-slate-500">
+                        <p className="mt-2 text-sm text-muted-foreground">
                             Please refresh the page and try again.
                         </p>
                     </div>
@@ -112,22 +112,22 @@ function ChangePasswordPage() {
 
     return (
         <AuthGuard>
-            <div className="min-h-screen bg-slate-50/80 px-4 py-8 sm:px-6 lg:px-8">
+            <div className="min-h-screen bg-muted/50 px-4 py-8 sm:px-6 lg:px-8">
                 <div className="mx-auto max-w-5xl">
 
                     {/* Page Heading */}
                     <div className="mb-7">
-                        <div className="mb-3 flex items-center gap-2 text-sm font-medium text-slate-400">
+                        <div className="mb-3 flex items-center gap-2 text-sm font-medium text-muted-foreground/70">
                             <span>Account Settings</span>
                             <span>/</span>
-                            <span className="text-[#007FAE]">Change Password</span>
+                            <span className="text-primary">Change Password</span>
                         </div>
 
-                        <h1 className="text-2xl font-bold tracking-tight text-[#17364D] sm:text-3xl">
+                        <h1 className="text-2xl font-bold tracking-tight text-foreground">
                             Change Password
                         </h1>
 
-                        <p className="mt-2 max-w-xl text-sm leading-6 text-slate-500">
+                        <p className="mt-2 max-w-xl text-sm leading-6 text-muted-foreground">
                             Update your account password regularly to keep your university
                             account secure.
                         </p>
@@ -136,20 +136,20 @@ function ChangePasswordPage() {
                     <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
 
                         {/* Change Password Form */}
-                        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+                        <div className="overflow-hidden rounded-xl border border-border bg-card shadow-sm">
 
                             {/* Card Header */}
-                            <div className="border-b border-slate-100 bg-gradient-to-r from-[#E5F7FD] to-white px-5 py-5 sm:px-7">
+                            <div className="border-b border-border bg-secondary/60 px-5 py-5 sm:px-7">
                                 <div className="flex items-center gap-3">
-                                    <div className="flex size-11 items-center justify-center rounded-xl bg-[#00AEEF]/10 text-[#007FAE]">
+                                    <div className="flex size-11 items-center justify-center rounded-lg bg-primary/10 text-primary">
                                         <KeyRound className="size-5" />
                                     </div>
 
                                     <div>
-                                        <h2 className="font-bold text-[#17364D]">
+                                        <h2 className="font-bold text-foreground">
                                             Password Information
                                         </h2>
-                                        <p className="mt-0.5 text-xs text-slate-500">
+                                        <p className="mt-0.5 text-xs text-muted-foreground">
                                             Enter your current and new password
                                         </p>
                                     </div>
@@ -169,7 +169,7 @@ function ChangePasswordPage() {
                                 <form.Field name="email">
                                     {(field) => (
                                         <div className="space-y-2">
-                                            <Label className="text-sm font-semibold text-[#17364D]">
+                                            <Label className="text-sm font-semibold text-foreground">
                                                 Account Email
                                             </Label>
 
@@ -177,12 +177,12 @@ function ChangePasswordPage() {
                                                 <Input
                                                     value={field.state.value}
                                                     readOnly
-                                                    className="h-11 rounded-lg border-slate-200 bg-slate-50 pl-10 text-slate-500 focus-visible:ring-[#00AEEF]"
+                                                    className="pl-10"
                                                 />
-                                                <ShieldCheckIcon className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
+                                                <ShieldCheckIcon className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground/70" />
                                             </div>
 
-                                            <p className="text-xs text-slate-400">
+                                            <p className="text-xs text-muted-foreground/70">
                                                 Your authenticated account email.
                                             </p>
                                         </div>
@@ -201,13 +201,13 @@ function ChangePasswordPage() {
                                         <div className="space-y-2">
                                             <Label
                                                 htmlFor="oldPassword"
-                                                className="text-sm font-semibold text-[#17364D]"
+                                                className="text-sm font-semibold text-foreground"
                                             >
                                                 Current Password
                                             </Label>
 
                                             <div className="relative">
-                                                <LockKeyhole className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
+                                                <LockKeyhole className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground/70" />
 
                                                 <Input
                                                     id="oldPassword"
@@ -218,13 +218,13 @@ function ChangePasswordPage() {
                                                     onChange={(event) =>
                                                         field.handleChange(event.target.value)
                                                     }
-                                                    className="h-11 rounded-lg border-slate-200 pl-10 pr-11 focus-visible:ring-[#00AEEF]"
+                                                    className="pl-10 pr-11"
                                                 />
 
                                                 <button
                                                     type="button"
                                                     onClick={() => setShowOldPassword(!showOldPassword)}
-                                                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 transition-colors hover:text-[#007FAE]"
+                                                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground/70 transition-colors hover:text-primary"
                                                     aria-label={
                                                         showOldPassword
                                                             ? "Hide current password"
@@ -248,7 +248,7 @@ function ChangePasswordPage() {
                                     )}
                                 </form.Field>
 
-                                <div className="border-t border-dashed border-slate-200" />
+                                <div className="border-t border-dashed border-border" />
 
                                 {/* New Password */}
                                 <form.Field
@@ -270,13 +270,13 @@ function ChangePasswordPage() {
                                         <div className="space-y-2">
                                             <Label
                                                 htmlFor="newPassword"
-                                                className="text-sm font-semibold text-[#17364D]"
+                                                className="text-sm font-semibold text-foreground"
                                             >
                                                 New Password
                                             </Label>
 
                                             <div className="relative">
-                                                <LockKeyhole className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
+                                                <LockKeyhole className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground/70" />
 
                                                 <Input
                                                     id="newPassword"
@@ -287,13 +287,13 @@ function ChangePasswordPage() {
                                                     onChange={(event) =>
                                                         field.handleChange(event.target.value)
                                                     }
-                                                    className="h-11 rounded-lg border-slate-200 pl-10 pr-11 focus-visible:ring-[#00AEEF]"
+                                                    className="pl-10 pr-11"
                                                 />
 
                                                 <button
                                                     type="button"
                                                     onClick={() => setShowNewPassword(!showNewPassword)}
-                                                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#007FAE]"
+                                                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground/70 hover:text-primary"
                                                     aria-label={
                                                         showNewPassword
                                                             ? "Hide new password"
@@ -314,7 +314,7 @@ function ChangePasswordPage() {
                                                 </p>
                                             )}
 
-                                            <p className="text-xs text-slate-400">
+                                            <p className="text-xs text-muted-foreground/70">
                                                 Use at least 8 characters.
                                             </p>
                                         </div>
@@ -335,13 +335,13 @@ function ChangePasswordPage() {
                                         <div className="space-y-2">
                                             <Label
                                                 htmlFor="confirmPassword"
-                                                className="text-sm font-semibold text-[#17364D]"
+                                                className="text-sm font-semibold text-foreground"
                                             >
                                                 Confirm New Password
                                             </Label>
 
                                             <div className="relative">
-                                                <LockKeyhole className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
+                                                <LockKeyhole className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground/70" />
 
                                                 <Input
                                                     id="confirmPassword"
@@ -352,7 +352,7 @@ function ChangePasswordPage() {
                                                     onChange={(event) =>
                                                         field.handleChange(event.target.value)
                                                     }
-                                                    className="h-11 rounded-lg border-slate-200 pl-10 pr-11 focus-visible:ring-[#00AEEF]"
+                                                    className="pl-10 pr-11"
                                                 />
 
                                                 <button
@@ -360,7 +360,7 @@ function ChangePasswordPage() {
                                                     onClick={() =>
                                                         setShowConfirmPassword(!showConfirmPassword)
                                                     }
-                                                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#007FAE]"
+                                                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground/70 hover:text-primary"
                                                     aria-label={
                                                         showConfirmPassword
                                                             ? "Hide confirm password"
@@ -385,13 +385,12 @@ function ChangePasswordPage() {
                                 </form.Field>
 
                                 {/* Actions */}
-                                <div className="flex flex-col-reverse gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:justify-end">
+                                <div className="flex flex-col-reverse gap-3 border-t border-border pt-5 sm:flex-row sm:justify-end">
                                     <Button
                                         type="button"
                                         variant="outline"
                                         isDisabled={isChanging}
                                         onClick={() => form.reset()}
-                                        className="h-11 rounded-lg border-slate-200 px-5 font-semibold text-slate-600 hover:bg-slate-50"
                                     >
                                         Reset
                                     </Button>
@@ -399,17 +398,16 @@ function ChangePasswordPage() {
                                     <Button
                                         type="submit"
                                         isDisabled={isChanging || !user.email}
-                                        className="h-11 rounded-lg bg-[#00AEEF] px-6 font-semibold text-white shadow-sm transition-all hover:bg-[#0095CC] disabled:opacity-60"
                                     >
                                         {isChanging ? (
                                             <>
-                                                <div className="mr-2 size-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
-                                                Updating Password...
+                                                <div className="animate-spin rounded-full border-2 border-white border-t-transparent" />
+                                                Updating password...
                                             </>
                                         ) : (
                                             <>
-                                                <ShieldCheck className="mr-2 size-4" />
-                                                Update Password
+                                                <ShieldCheck />
+                                                Update password
                                             </>
                                         )}
                                     </Button>
@@ -419,16 +417,16 @@ function ChangePasswordPage() {
 
                         {/* Security Information */}
                         <aside className="space-y-5">
-                            <div className="rounded-2xl border border-cyan-100 bg-gradient-to-br from-[#E5F7FD] to-white p-5">
-                                <div className="flex size-11 items-center justify-center rounded-xl bg-white text-[#007FAE] shadow-sm">
+                            <div className="rounded-xl border border-primary/30 bg-secondary/60 p-5">
+                                <div className="flex size-11 items-center justify-center rounded-lg bg-card text-primary shadow-sm">
                                     <ShieldCheck className="size-6" />
                                 </div>
 
-                                <h3 className="mt-4 font-bold text-[#17364D]">
+                                <h3 className="mt-4 font-bold text-foreground">
                                     Account Security
                                 </h3>
 
-                                <p className="mt-2 text-sm leading-6 text-slate-600">
+                                <p className="mt-2 text-sm leading-6 text-muted-foreground">
                                     Protect your KU account by choosing a strong, unique
                                     password.
                                 </p>
@@ -442,7 +440,7 @@ function ChangePasswordPage() {
                                     ].map((tip, index) => (
                                         <div key={index} className="flex items-start gap-2.5">
                                             <ShieldCheck className="mt-0.5 size-4 shrink-0 text-emerald-600" />
-                                            <p className="text-xs leading-5 text-slate-600">
+                                            <p className="text-xs leading-5 text-muted-foreground">
                                                 {tip}
                                             </p>
                                         </div>
@@ -450,15 +448,15 @@ function ChangePasswordPage() {
                                 </div>
                             </div>
 
-                            <div className="rounded-2xl border border-orange-100 bg-orange-50/70 p-5">
+                            <div className="rounded-xl border border-orange-100 bg-orange-50/70 p-5">
                                 <div className="flex items-center gap-2">
-                                    <div className="size-2 rounded-full bg-[#F58220]" />
-                                    <h3 className="text-sm font-bold text-[#17364D]">
+                                    <div className="size-2 rounded-full bg-highlight" />
+                                    <h3 className="text-sm font-bold text-foreground">
                                         Security Reminder
                                     </h3>
                                 </div>
 
-                                <p className="mt-3 text-xs leading-6 text-slate-600">
+                                <p className="mt-3 text-xs leading-6 text-muted-foreground">
                                     If you did not request a password change, contact your
                                     university system administrator.
                                 </p>

@@ -7,7 +7,8 @@ import { getApiErrorMessage } from "@/lib/exam-routine-utils"
 import { ExamType, IExamScheduleOptions } from "@/types/exam-schedule.types"
 import { IClassroom } from "@/types/classroom.types"
 import { toast } from "sonner"
-import { Field, inputClass, Panel, primaryButtonClass } from "./field"
+import { Field, inputClass, Panel } from "./field"
+import { Button } from "@/components/ui/button"
 
 const EXAM_ROOM_TYPES = ["CLASSROOM", "SEMINAR_ROOM", "AUDITORIUM"]
 const UNUSABLE_STATUSES = ["UNDER_MAINTENANCE", "UNAVAILABLE"]
@@ -144,13 +145,12 @@ export function CreateExamForm({
           </Field>
         </div>
 
-        <button
+        <Button
           type="submit"
-          disabled={create.isPending}
-          className={primaryButtonClass}
+          isDisabled={create.isPending}
         >
           {create.isPending ? "Saving..." : "Save as draft"}
-        </button>
+        </Button>
       </form>
     </Panel>
   )

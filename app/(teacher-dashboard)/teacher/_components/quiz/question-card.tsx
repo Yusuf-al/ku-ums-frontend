@@ -67,13 +67,12 @@ export default function QuestionCard({ quizId, question, index, canEdit }: Props
                 <div className="flex justify-end gap-2">
                     <Button
                         variant="outline"
-                        className="rounded-lg"
                         onClick={() => setEditing(false)}
                         isDisabled={isPending}
                     >
                         Cancel
                     </Button>
-                    <Button className="rounded-lg" onClick={save} isDisabled={isPending}>
+                    <Button  onClick={save} isDisabled={isPending}>
                         {isPending ? "Saving..." : "Save changes"}
                     </Button>
                 </div>
@@ -86,26 +85,26 @@ export default function QuestionCard({ quizId, question, index, canEdit }: Props
     );
 
     return (
-        <div className="rounded-2xl border border-slate-200 bg-white p-4">
+        <div className="rounded-xl border border-border bg-card p-4">
             <div className="flex items-start justify-between gap-3">
                 <div className="space-y-1">
-                    <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
+                    <p className="text-xs font-medium text-muted-foreground">
                         Question {index + 1}
                     </p>
-                    <h3 className="font-semibold text-slate-900">
+                    <h3 className="font-semibold text-foreground">
                         {question.questionText}
                     </h3>
                     <div className="flex flex-wrap gap-2 pt-1 text-xs">
-                        <span className="rounded-full bg-cyan-100 px-2.5 py-0.5 font-medium text-cyan-800">
+                        <span className="rounded-full bg-secondary px-2.5 py-0.5 font-medium text-primary">
                             {question.type === "SINGLE_CHOICE"
                                 ? "Single choice"
                                 : "Multiple choice"}
                         </span>
-                        <span className="rounded-full bg-slate-100 px-2.5 py-0.5 font-medium text-slate-700">
+                        <span className="rounded-full bg-muted px-2.5 py-0.5 font-medium text-foreground">
                             {Number(question.marks)} marks
                         </span>
                         {question.isRequired && (
-                            <span className="rounded-full bg-slate-100 px-2.5 py-0.5 font-medium text-slate-700">
+                            <span className="rounded-full bg-muted px-2.5 py-0.5 font-medium text-foreground">
                                 Required
                             </span>
                         )}
@@ -116,10 +115,9 @@ export default function QuestionCard({ quizId, question, index, canEdit }: Props
                     <Button
                         variant="outline"
                         size="sm"
-                        className="rounded-lg"
                         onClick={startEdit}
                     >
-                        <Pencil className="mr-1.5 h-4 w-4" />
+                        <Pencil />
                         Update
                     </Button>
                 )}
@@ -131,7 +129,7 @@ export default function QuestionCard({ quizId, question, index, canEdit }: Props
                         key={o.id}
                         className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-sm ${o.isCorrect
                             ? "border-emerald-200 bg-emerald-50 text-emerald-900"
-                            : "border-slate-200 text-slate-700"
+                            : "border-border text-foreground"
                             }`}
                     >
                         {o.isCorrect ? (

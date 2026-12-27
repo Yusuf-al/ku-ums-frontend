@@ -66,8 +66,8 @@ export default function QuestionBuilder({ quizId }: { quizId: string }) {
         <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <h2 className="font-semibold text-slate-900">Add questions</h2>
-                    <p className="text-sm text-slate-500">
+                    <h2 className="font-semibold text-foreground">Add questions</h2>
+                    <p className="text-sm text-muted-foreground">
                         {drafts.length} question{drafts.length > 1 ? "s" : ""} · {total}{" "}
                         total marks
                     </p>
@@ -86,7 +86,7 @@ export default function QuestionBuilder({ quizId }: { quizId: string }) {
             </div>
 
             {imported.json > 0 && (
-                <p className="rounded-lg border border-cyan-200 bg-cyan-50 px-3 py-2 text-sm text-cyan-800">
+                <p className="rounded-lg border border-primary/30 bg-secondary px-3 py-2 text-sm text-primary">
                     {imported.json} question{imported.json > 1 ? "s were" : " was"} loaded
                     from JSON. Review and edit them below, then save when you&apos;re
                     ready. Nothing has been sent to the server yet.
@@ -119,11 +119,10 @@ export default function QuestionBuilder({ quizId }: { quizId: string }) {
             <Button
                 type="button"
                 variant="outline"
-                className="rounded-lg"
                 onClick={() => setDrafts((d) => [...d, newQuestion()])}
                 isDisabled={isPending}
             >
-                <Plus className="mr-2 h-4 w-4" />
+                <Plus />
                 Add another question
             </Button>
 
@@ -136,11 +135,10 @@ export default function QuestionBuilder({ quizId }: { quizId: string }) {
             <div className="flex justify-end">
                 <Button
                     type="button"
-                    className="rounded-lg"
                     onClick={handleSubmit}
                     isDisabled={isPending}
                 >
-                    <Save className="mr-2 h-4 w-4" />
+                    <Save />
                     {`Review & save ${drafts.length} question${drafts.length > 1 ? "s" : ""}`}
                 </Button>
             </div>

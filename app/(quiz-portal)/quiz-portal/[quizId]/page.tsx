@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import {
-    ArrowLeft,
     ArrowRight,
     BookOpen,
     CalendarClock,
@@ -23,6 +22,7 @@ import {
     useStudentQuiz,
 } from "@/hooks/quiz-attempt.hooks";
 import { formatDate } from "@/lib/formateDate";
+import BackButton from "@/components/shared/BackButton";
 
 
 
@@ -117,12 +117,12 @@ export default function StudentQuizSummaryPage() {
         return (
             <div className="space-y-6">
                 <div className="h-12 w-40 animate-pulse rounded-lg bg-slate-200" />
-                <div className="h-64 animate-pulse rounded-2xl bg-slate-200" />
+                <div className="h-64 animate-pulse rounded-xl bg-slate-200" />
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                     {Array.from({ length: 3 }).map((_, index) => (
                         <div
                             key={index}
-                            className="h-28 animate-pulse rounded-2xl bg-slate-200"
+                            className="h-28 animate-pulse rounded-xl bg-slate-200"
                         />
                     ))}
                 </div>
@@ -132,7 +132,7 @@ export default function StudentQuizSummaryPage() {
 
     if (isError || !quiz) {
         return (
-            <div className="flex min-h-72 flex-col items-center justify-center rounded-2xl border border-red-200 bg-red-50 p-6 text-center">
+            <div className="flex min-h-72 flex-col items-center justify-center rounded-xl border border-red-200 bg-red-50 p-6 text-center">
                 <h1 className="text-xl font-semibold text-red-700">
                     Unable to load quiz
                 </h1>
@@ -143,10 +143,10 @@ export default function StudentQuizSummaryPage() {
 
                 <Button
                     onClick={() => refetch()}
-                    className="mt-5 bg-[#007FAE] hover:bg-[#17364D]"
+                    className="mt-5"
                 >
-                    <RefreshCw className="mr-2 size-4" />
-                    Try Again
+                    <RefreshCw />
+                    Try again
                 </Button>
             </div>
         );
@@ -155,18 +155,10 @@ export default function StudentQuizSummaryPage() {
     return (
         <div className="mx-auto w-full max-w-5xl space-y-6">
             {/* Back navigation */}
-            <Button
-                type="button"
-                variant="ghost"
-                onClick={() => router.push("/quiz-portal")}
-                className="text-slate-600 hover:text-[#007FAE]"
-            >
-                <ArrowLeft className="mr-2 size-4" />
-                Back to Quiz Portal
-            </Button>
+            <BackButton href="/quiz-portal">Back to quiz portal</BackButton>
 
             {/* Quiz header */}
-            <section className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#17364D] to-[#00AEEF] p-6 text-white shadow-sm sm:p-8">
+            <section className="relative overflow-hidden rounded-xl bg-hero p-6 text-white shadow-sm sm:p-8">
                 <div className="pointer-events-none absolute -right-12 -top-12 size-48 rounded-full bg-white/10" />
                 <div className="pointer-events-none absolute -bottom-20 right-32 size-56 rounded-full bg-white/10" />
 
@@ -175,7 +167,7 @@ export default function StudentQuizSummaryPage() {
                         <BookOpen className="size-6" />
                     </div>
 
-                    <p className="text-sm font-semibold uppercase tracking-wide text-white/75">
+                    <p className="text-sm font-semibold text-white/75">
                         Quiz Summary
                     </p>
 
@@ -191,45 +183,45 @@ export default function StudentQuizSummaryPage() {
 
             {/* Summary statistics */}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                <Card className="border-slate-200 shadow-sm">
+                <Card className="gap-0 py-0">
                     <CardContent className="flex items-center gap-4 p-5">
-                        <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-[#00AEEF]/10 text-[#00AEEF]">
+                        <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
                             <ListChecks className="size-6" />
                         </div>
 
                         <div>
-                            <p className="text-sm text-slate-500">Total Questions</p>
-                            <p className="text-2xl font-bold text-[#17364D]">
+                            <p className="text-sm text-muted-foreground">Total Questions</p>
+                            <p className="text-2xl font-bold text-foreground">
                                 {totalQuestions}
                             </p>
                         </div>
                     </CardContent>
                 </Card>
 
-                <Card className="border-slate-200 shadow-sm">
+                <Card className="gap-0 py-0">
                     <CardContent className="flex items-center gap-4 p-5">
-                        <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-orange-50 text-[#F58220]">
+                        <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-orange-50 text-highlight">
                             <FileText className="size-6" />
                         </div>
 
                         <div>
-                            <p className="text-sm text-slate-500">Total Marks</p>
-                            <p className="text-2xl font-bold text-[#17364D]">
+                            <p className="text-sm text-muted-foreground">Total Marks</p>
+                            <p className="text-2xl font-bold text-foreground">
                                 {totalMarks}
                             </p>
                         </div>
                     </CardContent>
                 </Card>
 
-                <Card className="border-slate-200 shadow-sm">
+                <Card className="gap-0 py-0">
                     <CardContent className="flex items-center gap-4 p-5">
                         <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
                             <Clock3 className="size-6" />
                         </div>
 
                         <div>
-                            <p className="text-sm text-slate-500">Duration</p>
-                            <p className="text-2xl font-bold text-[#17364D]">
+                            <p className="text-sm text-muted-foreground">Duration</p>
+                            <p className="text-2xl font-bold text-foreground">
                                 {quiz.durationMinutes
                                     ? formatDuration(quiz.durationMinutes)
                                     : "Until quiz ends"}
@@ -240,38 +232,38 @@ export default function StudentQuizSummaryPage() {
             </div>
 
             {/* Schedule */}
-            <Card className="border-slate-200 shadow-sm">
+            <Card className="gap-0 py-0">
                 <CardContent className="space-y-5 p-5 sm:p-6">
                     <div className="flex items-center gap-3">
-                        <div className="flex size-10 items-center justify-center rounded-lg bg-[#00AEEF]/10 text-[#00AEEF]">
+                        <div className="flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
                             <CalendarClock className="size-5" />
                         </div>
 
                         <div>
-                            <h2 className="font-semibold text-[#17364D]">
+                            <h2 className="font-semibold text-foreground">
                                 Quiz Schedule
                             </h2>
-                            <p className="text-sm text-slate-500">
+                            <p className="text-sm text-muted-foreground">
                                 Check the availability window before starting.
                             </p>
                         </div>
                     </div>
 
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                        <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
-                            <p className="text-xs font-medium text-slate-500">
+                        <div className="rounded-xl border border-border bg-muted/50 p-4">
+                            <p className="text-xs font-medium text-muted-foreground">
                                 Starts At
                             </p>
-                            <p className="mt-2 text-sm font-semibold text-slate-800">
+                            <p className="mt-2 text-sm font-semibold text-foreground">
                                 {formatDate(quiz.startAt)}
                             </p>
                         </div>
 
-                        <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
-                            <p className="text-xs font-medium text-slate-500">
+                        <div className="rounded-xl border border-border bg-muted/50 p-4">
+                            <p className="text-xs font-medium text-muted-foreground">
                                 Ends At
                             </p>
-                            <p className="mt-2 text-sm font-semibold text-slate-800">
+                            <p className="mt-2 text-sm font-semibold text-foreground">
                                 {formatDate(quiz.endAt)}
                             </p>
                         </div>
@@ -295,20 +287,20 @@ export default function StudentQuizSummaryPage() {
             </Card>
 
             {/* Instructions */}
-            <Card className="border-slate-200 shadow-sm">
+            <Card className="gap-0 py-0">
                 <CardContent className="space-y-3 p-5 sm:p-6">
-                    <h2 className="font-semibold text-[#17364D]">
+                    <h2 className="font-semibold text-foreground">
                         Instructions
                     </h2>
 
-                    <p className="whitespace-pre-wrap text-sm leading-6 text-slate-600">
+                    <p className="whitespace-pre-wrap text-sm leading-6 text-muted-foreground">
                         {quiz.instructions?.trim() ||
                             "No additional instructions have been provided for this quiz."}
                     </p>
 
-                    <div className="border-t border-slate-100 pt-3 text-sm text-slate-600">
+                    <div className="border-t border-border pt-3 text-sm text-muted-foreground">
                         Maximum attempts:{" "}
-                        <span className="font-semibold text-[#17364D]">
+                        <span className="font-semibold text-foreground">
                             {quiz.maxAttempts}
                         </span>
                     </div>
@@ -316,13 +308,13 @@ export default function StudentQuizSummaryPage() {
             </Card>
 
             {/* Start quiz action */}
-            <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-6">
+            <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-6">
                 <div>
-                    <h2 className="font-semibold text-[#17364D]">
+                    <h2 className="font-semibold text-foreground">
                         Ready to begin?
                     </h2>
 
-                    <p className="mt-1 text-sm text-slate-500">
+                    <p className="mt-1 text-sm text-muted-foreground">
                         {isQuizAvailable
                             ? "Make sure you're ready before starting the quiz."
                             : availabilityMessage}
@@ -334,10 +326,10 @@ export default function StudentQuizSummaryPage() {
                         type="button"
                         onClick={handleStartQuiz}
                         isDisabled={!isQuizAvailable || startAttempt.isPending}
-                        className="w-full bg-[#F58220] text-white hover:bg-[#df7015] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+                        className="w-full sm:w-auto"
                     >
-                        {startAttempt.isPending ? "Starting..." : "Start Quiz"}
-                        <ArrowRight className="ml-2 size-4" />
+                        {startAttempt.isPending ? "Starting..." : "Start quiz"}
+                        <ArrowRight />
                     </Button>
 
                     {startError && (

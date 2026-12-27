@@ -24,12 +24,12 @@ const STATE_STYLES: Record<
     },
     upcoming: {
         label: "Upcoming",
-        pill: "bg-sky-50 text-sky-700 ring-sky-600/25",
-        dot: "bg-sky-500",
+        pill: "bg-secondary text-primary ring-primary/25",
+        dot: "bg-secondary0",
     },
     ended: {
         label: "Ended",
-        pill: "bg-slate-100 text-slate-500 ring-slate-500/25",
+        pill: "bg-muted text-muted-foreground ring-slate-500/25",
         dot: "bg-slate-400",
     },
 };
@@ -58,24 +58,24 @@ export default function ScheduleCard({ item, state }: Props) {
 
     return (
         <article
-            className={`flex flex-col gap-4 rounded-xl border bg-white p-4 shadow-sm transition-shadow hover:shadow-md sm:flex-row sm:items-center ${state === "ended"
-                ? "border-slate-200 opacity-70"
+            className={`flex flex-col gap-4 rounded-xl border bg-card p-4 shadow-sm transition-shadow hover:shadow-md sm:flex-row sm:items-center ${state === "ended"
+                ? "border-border opacity-70"
                 : state === "ongoing"
                     ? "border-emerald-300 ring-1 ring-emerald-200"
-                    : "border-slate-200"
+                    : "border-border"
                 }`}
         >
             {/* Time */}
             <div className="flex shrink-0 items-center gap-3 sm:w-44">
-                <div className="rounded-lg bg-cyan-50 p-2.5 text-cyan-700">
+                <div className="rounded-lg bg-secondary p-2.5 text-primary">
                     <Clock className="size-5" />
                 </div>
 
                 <div>
-                    <p className="text-sm font-bold text-slate-900">
+                    <p className="text-sm font-bold text-foreground">
                         {item.startTime}
                     </p>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-muted-foreground">
                         to {item.endTime}
                     </p>
                 </div>
@@ -84,31 +84,31 @@ export default function ScheduleCard({ item, state }: Props) {
             {/* Course */}
             <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-md bg-[#075477] px-2 py-0.5 font-mono text-xs font-bold uppercase tracking-wider text-white">
+                    <span className="rounded-lg bg-primary px-2 py-0.5 font-mono text-xs font-bold text-white">
                         {course.courseCode}
                     </span>
 
-                    <span className="text-xs font-medium text-slate-500">
+                    <span className="text-xs font-medium text-muted-foreground">
                         {course.credit} credits ·{" "}
                         {item.offeredCourse.academicYear},{" "}
                         {item.offeredCourse.academicTerm}
                     </span>
                 </div>
 
-                <h3 className="mt-1 break-words font-bold text-slate-900">
+                <h3 className="mt-1 break-words font-bold text-foreground">
                     {course.title}
                 </h3>
             </div>
 
             {/* Room */}
-            <div className="space-y-1 text-sm text-slate-600 sm:w-56">
-                <p className="flex items-center gap-2 font-semibold text-slate-800">
-                    <DoorOpen className="size-4 shrink-0 text-slate-400" />
+            <div className="space-y-1 text-sm text-muted-foreground sm:w-56">
+                <p className="flex items-center gap-2 font-semibold text-foreground">
+                    <DoorOpen className="size-4 shrink-0 text-muted-foreground/70" />
                     Room {classroom.roomNo} · Floor {classroom.floorNo}
                 </p>
 
                 <p className="flex items-start gap-2 text-xs">
-                    <Building2 className="mt-0.5 size-4 shrink-0 text-slate-400" />
+                    <Building2 className="mt-0.5 size-4 shrink-0 text-muted-foreground/70" />
                     <span>
                         {classroom.academicBuilding.name},{" "}
                         {classroom.academicBuilding.location}
@@ -119,7 +119,7 @@ export default function ScheduleCard({ item, state }: Props) {
             {/* State */}
             {stateStyle && (
                 <span
-                    className={`inline-flex w-fit shrink-0 items-center whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide ring-1 ring-inset ${stateStyle.pill}`}
+                    className={`inline-flex w-fit shrink-0 items-center whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-bold ring-1 ring-inset ${stateStyle.pill}`}
                 >
                     <span
                         className={`mr-1.5 size-1.5 rounded-full ${stateStyle.dot}`}
@@ -138,14 +138,13 @@ export default function ScheduleCard({ item, state }: Props) {
                 className="shrink-0"
             >
                 {
-                    user.role === 'TEACHER' && <Button
+                    user?.role === 'TEACHER' && <Button
                         onClick={handleTakeAttendance}
                         isDisabled={!isToday}
                         size="sm"
-                        className="bg-[#00aeef] text-white hover:bg-[#009bd5] disabled:opacity-50"
                     >
-                        <ClipboardCheck className="mr-2 size-4" />
-                        Take Attendance
+                        <ClipboardCheck />
+                        Take attendance
                     </Button>
                 }
 

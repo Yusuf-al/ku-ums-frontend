@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import {
     Users,
     Eye,
@@ -14,7 +13,6 @@ import {
 
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import {
     Table,
     TableBody,
@@ -26,6 +24,7 @@ import {
 
 import type { Student } from "../types";
 import { Column, DataTable } from "@/components/shared/DataTable";
+import ButtonLink from "@/components/shared/ButtonLink";
 
 interface StudentTableProps {
     students: Student[];
@@ -34,8 +33,8 @@ interface StudentTableProps {
 const statusStyles: Record<string, string> = {
     ACTIVE: "border-emerald-200 bg-emerald-50 text-emerald-700",
     Active: "border-emerald-200 bg-emerald-50 text-emerald-700",
-    INACTIVE: "border-slate-200 bg-slate-100 text-slate-600",
-    Inactive: "border-slate-200 bg-slate-100 text-slate-600",
+    INACTIVE: "border-border bg-muted text-muted-foreground",
+    Inactive: "border-border bg-muted text-muted-foreground",
     AT_RISK: "border-amber-200 bg-amber-50 text-amber-700",
     "At risk": "border-amber-200 bg-amber-50 text-amber-700",
     SUSPENDED: "border-rose-200 bg-rose-50 text-rose-700",
@@ -43,11 +42,11 @@ const statusStyles: Record<string, string> = {
 };
 
 const avatarPalette = [
-    "bg-cyan-100 text-cyan-800",
+    "bg-secondary text-primary",
     "bg-emerald-100 text-emerald-800",
     "bg-violet-100 text-violet-800",
     "bg-orange-100 text-orange-800",
-    "bg-sky-100 text-sky-800",
+    "bg-secondary text-primary",
     "bg-rose-100 text-rose-800",
 ];
 
@@ -74,7 +73,7 @@ function getInitials(name: string) {
 function getStatusStyle(status: string) {
     return (
         statusStyles[status] ??
-        "border-slate-200 bg-slate-50 text-slate-600"
+        "border-border bg-muted/50 text-muted-foreground"
     );
 }
 
@@ -107,7 +106,7 @@ function StatusBadge({ status }: { status: string }) {
 function StudentAvatar({ name }: { name: string }) {
     return (
         <div
-            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-sm font-bold ${getAvatarColor(name)}`}
+            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-sm font-bold ${getAvatarColor(name)}`}
         >
             {getInitials(name)}
         </div>
@@ -117,15 +116,15 @@ function StudentAvatar({ name }: { name: string }) {
 function EmptyState() {
     return (
         <div className="flex min-h-64 flex-col items-center justify-center gap-3 px-4 text-center">
-            <div className="rounded-2xl bg-cyan-50 p-4">
-                <Users className="h-7 w-7 text-cyan-700" />
+            <div className="rounded-xl bg-secondary p-4">
+                <Users className="h-7 w-7 text-primary" />
             </div>
 
             <div>
-                <h3 className="font-semibold text-slate-800">
+                <h3 className="font-semibold text-foreground">
                     No students found
                 </h3>
-                <p className="mt-1 text-sm text-slate-500">
+                <p className="mt-1 text-sm text-muted-foreground">
                     Students will appear here when records are available.
                 </p>
             </div>
@@ -143,9 +142,9 @@ function StudentContact({
     return (
         <div className="min-w-0 space-y-1.5">
             <div className="flex min-w-0 items-center gap-2">
-                <Mail className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+                <Mail className="h-3.5 w-3.5 shrink-0 text-muted-foreground/70" />
                 <span
-                    className="truncate text-sm text-slate-700"
+                    className="truncate text-sm text-foreground"
                     title={email || ""}
                 >
                     {email || "No email"}
@@ -153,9 +152,9 @@ function StudentContact({
             </div>
 
             <div className="flex min-w-0 items-center gap-2">
-                <Phone className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+                <Phone className="h-3.5 w-3.5 shrink-0 text-muted-foreground/70" />
                 <span
-                    className="truncate text-xs text-slate-500"
+                    className="truncate text-xs text-muted-foreground"
                     title={phone || ""}
                 >
                     {phone || "No phone"}
@@ -182,12 +181,12 @@ export function StudentTable({ students }: StudentTableProps) {
 
                     <div className="min-w-0">
                         <p
-                            className="truncate text-sm font-semibold text-[#17364D]"
+                            className="truncate text-sm font-semibold text-foreground"
                             title={student.user.name}
                         >
                             {student.user.name}
                         </p>
-                        <p className="mt-1 text-xs text-slate-400">Student</p>
+                        <p className="mt-1 text-xs text-muted-foreground/70">Student</p>
                     </div>
                 </div>
             ),
@@ -213,7 +212,7 @@ export function StudentTable({ students }: StudentTableProps) {
             sortable: true,
             render: (student) => (
                 <span
-                    className="block truncate font-mono text-xs font-medium text-slate-700"
+                    className="block truncate font-mono text-xs font-medium text-foreground"
                     title={student.studentId}
                 >
                     {student.studentId}
@@ -228,9 +227,9 @@ export function StudentTable({ students }: StudentTableProps) {
             sortable: true,
             render: (student) => (
                 <div className="flex min-w-0 items-center gap-2">
-                    <GraduationCap className="h-4 w-4 shrink-0 text-cyan-700" />
+                    <GraduationCap className="h-4 w-4 shrink-0 text-primary" />
                     <span
-                        className="truncate text-sm text-slate-700"
+                        className="truncate text-sm text-foreground"
                         title={student.discipline?.name}
                     >
                         {student.discipline?.name || "—"}
@@ -251,9 +250,9 @@ export function StudentTable({ students }: StudentTableProps) {
 
                 return (
                     <div className="flex min-w-0 items-center gap-1.5">
-                        <CalendarDays className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+                        <CalendarDays className="h-3.5 w-3.5 shrink-0 text-muted-foreground/70" />
                         <span
-                            className="truncate text-xs font-medium text-slate-600"
+                            className="truncate text-xs font-medium text-muted-foreground"
                             title={academicSession || ""}
                         >
                             {academicSession || "—"}
@@ -270,8 +269,8 @@ export function StudentTable({ students }: StudentTableProps) {
             sortable: true,
             render: (student) => (
                 <div className="flex min-w-0 items-center gap-1.5">
-                    <CalendarDays className="h-3.5 w-3.5 shrink-0 text-slate-400" />
-                    <span className="truncate text-xs font-medium text-slate-600">
+                    <CalendarDays className="h-3.5 w-3.5 shrink-0 text-muted-foreground/70" />
+                    <span className="truncate text-xs font-medium text-muted-foreground">
                         {student.admissionSession || "—"}
                     </span>
                 </div>
@@ -291,16 +290,7 @@ export function StudentTable({ students }: StudentTableProps) {
             width: "13%",
             align: "right",
             render: (student) => (
-                <Button
-                    variant="outline"
-                    size="sm"
-                    className="h-9 gap-1.5 rounded-lg border-cyan-200 px-2.5 text-xs font-semibold text-cyan-800 transition-colors hover:border-cyan-300 hover:bg-cyan-50 hover:text-cyan-900"
-                >
-                    <Link href={`/staff/dashboard/students/${student.id}`}>
-                        <span>View</span>
-                        <ArrowUpRight className="h-3 w-3 opacity-60" />
-                    </Link>
-                </Button>
+                <ButtonLink href={`/staff/dashboard/students/${student.id}`} variant="outline" size="sm">View<ArrowUpRight className="opacity-60" /></ButtonLink>
             ),
             headClassName: "pr-5",
             className: "pr-5",
@@ -310,17 +300,17 @@ export function StudentTable({ students }: StudentTableProps) {
     return (
         <div className="space-y-0">
             {/* Table Header */}
-            <div className="flex flex-wrap items-center justify-between gap-4 rounded-t-2xl border border-b-0 border-slate-200 bg-white px-5 py-5 sm:px-6">
+            <div className="flex flex-wrap items-center justify-between gap-4 rounded-t-2xl border border-b-0 border-border bg-card px-5 py-5 sm:px-6">
                 <div className="flex min-w-0 items-center gap-3">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
                         <Users className="h-5 w-5" />
                     </div>
 
                     <div className="min-w-0">
-                        <h2 className="text-lg font-bold tracking-tight text-[#17364D]">
+                        <h2 className="text-lg font-bold tracking-tight text-foreground">
                             Students
                         </h2>
-                        <p className="mt-0.5 text-sm text-slate-500">
+                        <p className="mt-0.5 text-sm text-muted-foreground">
                             Manage and view student records
                         </p>
                     </div>
@@ -328,7 +318,7 @@ export function StudentTable({ students }: StudentTableProps) {
 
                 <Badge
                     variant="outline"
-                    className="rounded-full border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-600"
+                    className="rounded-full border-border bg-muted/50 px-3 py-1.5 text-xs font-medium text-muted-foreground"
                 >
                     <Users className="mr-1.5 h-3.5 w-3.5" />
                     {students.length}{" "}

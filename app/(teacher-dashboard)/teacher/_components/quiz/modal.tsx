@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { X } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 interface Props {
     open: boolean;
@@ -51,30 +52,29 @@ export default function Modal({
                 role="dialog"
                 aria-modal="true"
                 aria-label={title}
-                className={`flex max-h-[90vh] w-full ${maxWidth} flex-col rounded-2xl border border-slate-200 bg-white shadow-xl`}
+                className={`flex max-h-[90vh] w-full ${maxWidth} flex-col rounded-xl border border-border bg-card shadow-sm`}
             >
-                <div className="flex items-start justify-between gap-3 border-b border-slate-200 p-5">
+                <div className="flex items-start justify-between gap-3 border-b border-border p-5">
                     <div>
-                        <h2 className="text-lg font-bold text-slate-900">{title}</h2>
+                        <h2 className="text-lg font-bold text-foreground">{title}</h2>
                         {description && (
-                            <p className="text-sm text-slate-500">{description}</p>
+                            <p className="text-sm text-muted-foreground">{description}</p>
                         )}
                     </div>
-                    <button
+                    <Button variant="ghost" size="icon-sm"
                         type="button"
                         onClick={onClose}
-                        disabled={busy}
-                        className="rounded-md p-1 text-slate-500 hover:bg-slate-100 disabled:opacity-40"
+                        isDisabled={busy}
                         aria-label="Close"
                     >
-                        <X className="h-5 w-5" />
-                    </button>
+                        <X />
+                    </Button>
                 </div>
 
                 <div className="flex-1 overflow-y-auto p-5">{children}</div>
 
                 {footer && (
-                    <div className="flex justify-end gap-2 border-t border-slate-200 p-4">
+                    <div className="flex justify-end gap-2 border-t border-border p-4">
                         {footer}
                     </div>
                 )}

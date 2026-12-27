@@ -102,7 +102,7 @@ export default function AttendanceCourseCard({
                         <Link
                             key={schedule.id}
                             href={`/teacher/dashboard/attendance/${schedule.id}`}
-                            className="flex items-center justify-between gap-3 rounded-md border bg-background px-3 py-2.5 text-sm font-medium transition-colors hover:bg-muted"
+                            className="flex items-center justify-between gap-3 rounded-lg border bg-background px-3 py-2.5 text-sm font-medium transition-colors hover:bg-muted"
                         >
                             <span className="min-w-0">
                                 {shortDay(schedule.day)} · {schedule.startTime} -{" "}
@@ -116,7 +116,7 @@ export default function AttendanceCourseCard({
                         </Link>
                     ))
                 ) : (
-                    <p className="flex items-center gap-2 rounded-md border border-dashed px-3 py-2.5 text-xs text-muted-foreground">
+                    <p className="flex items-center gap-2 rounded-lg border border-dashed px-3 py-2.5 text-xs text-muted-foreground">
                         <CalendarClock className="h-4 w-4" />
                         No class schedule yet
                     </p>

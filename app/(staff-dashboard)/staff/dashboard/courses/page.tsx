@@ -203,7 +203,7 @@ export default function CoursesPage() {
     if (isError) {
         return (
             <div className="space-y-4 p-6">
-                <h1 className="text-2xl font-semibold">Courses</h1>
+                <h1 className="text-2xl font-bold tracking-tight">Courses</h1>
                 <p className="text-sm text-destructive">
                     Failed to load courses. Please try again.
                 </p>
@@ -218,16 +218,16 @@ export default function CoursesPage() {
         <div className="mx-auto w-full max-w-7xl space-y-6 p-4 md:p-6">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                    <h1 className="text-2xl font-semibold tracking-tight">Courses</h1>
+                    <h1 className="text-2xl font-bold tracking-tight">Courses</h1>
                     <p className="mt-1 text-sm text-muted-foreground">
                         Manage courses, update their status, and offer them in academic terms.
                     </p>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3">
-                    <Button onClick={() => setIsMultiOfferOpen(true)} className="gap-2">
-                        <ListPlus className="size-4" />
-                        Offer Multiple Courses
+                    <Button onClick={() => setIsMultiOfferOpen(true)} >
+                        <ListPlus />
+                        Offer multiple courses
                     </Button>
 
                     <div className="flex items-center gap-2 rounded-lg border px-4 py-3">
@@ -296,7 +296,7 @@ export default function CoursesPage() {
             />
 
             {courses.length === 0 ? (
-                <Card>
+                <Card className="gap-0 py-0">
                     <CardContent className="flex flex-col items-center justify-center py-16 text-center">
                         <BookOpen className="mb-4 size-10 text-muted-foreground" />
                         <h2 className="font-semibold">No courses found</h2>

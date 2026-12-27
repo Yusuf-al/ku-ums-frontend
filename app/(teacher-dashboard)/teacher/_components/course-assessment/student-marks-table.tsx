@@ -16,6 +16,7 @@ import { WEIGHTS } from "@/types/result.types";
 import { getInitials, isSectionExempt } from "@/lib/assesment.utils";
 import ConfirmSubmitDialog from "@/components/shared/ConfirmSubmitDialog";
 import SectionBadge from "./section-badge";
+import { Button } from "@/components/ui/button";
 
 
 interface Props {
@@ -136,21 +137,21 @@ export default function StudentMarksTable({
 
     return (
         <>
-            <Card className="rounded-2xl border-slate-200 shadow-sm">
+            <Card className="gap-0 py-0">
                 <CardContent className="p-0">
                     {/* Heading */}
-                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4 sm:px-6">
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4 sm:px-6">
                         <div className="flex items-center gap-3">
-                            <div className="rounded-xl bg-cyan-50 p-2.5 text-cyan-700">
+                            <div className="rounded-xl bg-secondary p-2.5 text-primary">
                                 <UsersRound className="h-5 w-5" />
                             </div>
 
                             <div>
                                 <div className="flex flex-wrap items-center gap-2">
-                                    <h2 className="font-bold text-slate-900">Student marks</h2>
+                                    <h2 className="font-bold text-foreground">Student marks</h2>
                                     <SectionBadge type={type} section={section} />
                                 </div>
-                                <p className="mt-0.5 text-xs text-slate-500">
+                                <p className="mt-0.5 text-xs text-muted-foreground">
                                     {students.length} student{students.length === 1 ? "" : "s"} ·
                                     out of {maxMarks}
                                     {isSectional &&
@@ -159,25 +160,24 @@ export default function StudentMarksTable({
                             </div>
                         </div>
 
-                        <button
+                        <Button
                             type="button"
                             onClick={() => setConfirmOpen(true)}
-                            disabled={
+                            isDisabled={
                                 !isEditable ||
                                 changedStudents.length === 0 ||
                                 hasErrors ||
                                 isPending
                             }
-                            className="inline-flex items-center gap-2 rounded-lg bg-[#075477] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#0088C2] disabled:cursor-not-allowed disabled:opacity-50"
                         >
                             {isPending ? (
-                                <Loader2 className="size-4 animate-spin" />
+                                <Loader2 className="animate-spin" />
                             ) : (
-                                <Save className="size-4" />
+                                <Save />
                             )}
                             Save marks
                             {changedStudents.length > 0 && ` (${changedStudents.length})`}
-                        </button>
+                        </Button>
                     </div>
 
                     {/* Locked notice */}
@@ -191,20 +191,20 @@ export default function StudentMarksTable({
 
                     {students.length === 0 ? (
                         <div className="p-8 text-center">
-                            <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-slate-100 text-slate-400">
+                            <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground/70">
                                 <UsersRound className="h-5 w-5" />
                             </div>
-                            <p className="mt-3 text-sm font-semibold text-slate-700">
+                            <p className="mt-3 text-sm font-semibold text-foreground">
                                 No students enrolled
                             </p>
-                            <p className="mt-1 text-sm text-slate-500">
+                            <p className="mt-1 text-sm text-muted-foreground">
                                 Students will appear here once they register for this course.
                             </p>
                         </div>
                     ) : (
                         <div className="overflow-x-auto">
                             <table className="w-full min-w-[760px] border-collapse text-sm">
-                                <thead className="border-b border-slate-100 bg-slate-50/80">
+                                <thead className="border-b border-border bg-muted/50">
                                     <tr>
                                         <th className={headCell}>#</th>
                                         <th className={headCell}>Student</th>
@@ -218,7 +218,7 @@ export default function StudentMarksTable({
                                     </tr>
                                 </thead>
 
-                                <tbody className="divide-y divide-slate-100">
+                                <tbody className="divide-y divide-border">
                                     {students.map((student, index) => {
                                         const row = rows[student.studentId] ?? toRow(student);
                                         const error = getError(row.marks);
@@ -229,24 +229,24 @@ export default function StudentMarksTable({
                                         return (
                                             <tr
                                                 key={student.studentId}
-                                                className="transition-colors hover:bg-slate-50/70"
+                                                className="transition-colors hover:bg-muted/50"
                                             >
-                                                <td className="px-5 py-3 text-xs font-semibold text-slate-400">
+                                                <td className="px-5 py-3 text-xs font-semibold text-muted-foreground/70">
                                                     {index + 1}
                                                 </td>
 
                                                 <td className="px-5 py-3">
                                                     <div className="flex items-center gap-3">
-                                                        <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#E5F7FD] text-xs font-bold text-[#007FAE]">
+                                                        <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-secondary text-xs font-bold text-primary">
                                                             {getInitials(student.name)}
                                                         </span>
-                                                        <span className="font-semibold text-slate-800">
+                                                        <span className="font-semibold text-foreground">
                                                             {student.name}
                                                         </span>
                                                     </div>
                                                 </td>
 
-                                                <td className="px-5 py-3 font-mono text-xs text-slate-500">
+                                                <td className="px-5 py-3 font-mono text-xs text-muted-foreground">
                                                     {student.uid}
                                                 </td>
 
@@ -269,7 +269,7 @@ export default function StudentMarksTable({
                                                             }
                                                             className={`w-24 ${error ? "border-destructive" : ""}`}
                                                         />
-                                                        <span className="text-xs text-slate-400">
+                                                        <span className="text-xs text-muted-foreground/70">
                                                             / {maxMarks}
                                                         </span>
                                                     </div>
@@ -282,7 +282,7 @@ export default function StudentMarksTable({
                                                 </td>
 
                                                 {isSectional && (
-                                                    <td className="px-5 py-3 font-semibold text-slate-700">
+                                                    <td className="px-5 py-3 font-semibold text-foreground">
                                                         {row.marks === "" || error
                                                             ? "—"
                                                             : (
@@ -309,16 +309,16 @@ export default function StudentMarksTable({
 
                                                 <td className="px-5 py-3">
                                                     {student.isFinalized ? (
-                                                        <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-slate-600 ring-1 ring-inset ring-slate-500/25">
+                                                        <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-muted px-2.5 py-1 text-[11px] font-bold text-muted-foreground ring-1 ring-inset ring-slate-500/25">
                                                             <Lock className="size-3" />
                                                             Finalized
                                                         </span>
                                                     ) : hasSavedMarks ? (
-                                                        <span className="inline-flex whitespace-nowrap rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-emerald-700 ring-1 ring-inset ring-emerald-600/25">
+                                                        <span className="inline-flex whitespace-nowrap rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-700 ring-1 ring-inset ring-emerald-600/25">
                                                             Saved
                                                         </span>
                                                     ) : (
-                                                        <span className="inline-flex whitespace-nowrap rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-amber-700 ring-1 ring-inset ring-amber-600/25">
+                                                        <span className="inline-flex whitespace-nowrap rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-bold text-amber-700 ring-1 ring-inset ring-amber-600/25">
                                                             Pending
                                                         </span>
                                                     )}
@@ -348,4 +348,4 @@ export default function StudentMarksTable({
 }
 
 const headCell =
-    "px-5 py-3.5 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500";
+    "px-5 py-3.5 text-left text-[11px] font-bold text-muted-foreground";

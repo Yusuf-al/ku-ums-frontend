@@ -35,7 +35,8 @@ export default async function OfferedCoursePage({ params }: PageProps) {
     return (
         <OfferedCourseView
             offeredCourse={offeredCourse}
-            backHref="/staff/dashboard/courses"
+            backHref="/staff/dashboard/offered-courses"
+            backLabel="Back to offered courses"
         />
     );
 }

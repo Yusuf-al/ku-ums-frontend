@@ -76,7 +76,7 @@
 //                 title="Unable to start the quiz"
 //                 message={getErrorMessage(start.error, "Please try again.")}
 //                 onRetry={() => start.mutate(quizId)}
-//             />
+// />
 //         );
 //     }
 
@@ -86,7 +86,7 @@
 //                 title="Unable to load your attempt"
 //                 message={getErrorMessage(resume.error, "Please try again.")}
 //                 onRetry={() => resume.refetch()}
-//             />
+// />
 //         );
 //     }
 
@@ -108,7 +108,7 @@
 //             quizId={quizId}
 //             title={quiz.data?.data?.title ?? "Quiz"}
 //             attempt={resume.data.data}
-//         />
+// />
 //     );
 // }
 
@@ -143,7 +143,7 @@
 //                     className="bg-[#007FAE] hover:bg-[#17364D]"
 //                 >
 //                     <RefreshCw className="mr-2 size-4" />
-//                     Try Again
+//                     Try again
 //                 </Button>
 //             </div>
 //         </div>
@@ -350,7 +350,7 @@
 //                             style={{
 //                                 width: `${(answeredCount / questions.length) * 100}%`,
 //                             }}
-//                         />
+// />
 //                     </div>
 //                 </div>
 //             </section>
@@ -366,7 +366,7 @@
 //                             error={submitError}
 //                             onEdit={jumpTo}
 //                             onSubmit={() => submit(false)}
-//                         />
+// />
 //                     ) : (
 //                         <Card className="border-slate-200 shadow-sm">
 //                             <CardContent className="space-y-6 p-5 sm:p-6">
@@ -428,7 +428,7 @@
 //                                                     className="mt-0.5 size-4 shrink-0 accent-[#00AEEF]"
 //                                                     checked={checked}
 //                                                     onChange={() => choose(option.id)}
-//                                                 />
+// />
 //                                                 <span>{option.optionText}</span>
 //                                             </label>
 //                                         );
@@ -490,7 +490,7 @@
 //                         current={current}
 //                         showCurrent={view === "question"}
 //                         onJump={jumpTo}
-//                     />
+// />
 
 //                     <Button
 //                         type="button"
@@ -610,10 +610,10 @@ export default function QuizAttemptView({ quizId }: { quizId: string }) {
     if (!resume.data) {
         return (
             <div className="space-y-5">
-                <div className="h-20 animate-pulse rounded-2xl bg-slate-200" />
+                <div className="h-20 animate-pulse rounded-xl bg-slate-200" />
                 <div className="grid gap-5 lg:grid-cols-[1fr_280px]">
-                    <div className="h-96 animate-pulse rounded-2xl bg-slate-200" />
-                    <div className="h-64 animate-pulse rounded-2xl bg-slate-200" />
+                    <div className="h-96 animate-pulse rounded-xl bg-slate-200" />
+                    <div className="h-64 animate-pulse rounded-xl bg-slate-200" />
                 </div>
             </div>
         );
@@ -641,7 +641,7 @@ function ErrorBox({
     const router = useRouter();
 
     return (
-        <div className="flex min-h-72 flex-col items-center justify-center rounded-2xl border border-red-200 bg-red-50 p-6 text-center">
+        <div className="flex min-h-72 flex-col items-center justify-center rounded-xl border border-red-200 bg-red-50 p-6 text-center">
             <AlertCircle className="size-8 text-red-600" />
             <h1 className="mt-3 text-xl font-semibold text-red-700">{title}</h1>
             <p className="mt-2 max-w-md text-sm text-red-600">{message}</p>
@@ -652,15 +652,14 @@ function ErrorBox({
                     variant="outline"
                     onClick={() => router.push("/quiz-portal")}
                 >
-                    Back to Quiz Portal
+                    Back to quiz portal
                 </Button>
                 <Button
                     type="button"
                     onClick={onRetry}
-                    className="bg-[#007FAE] hover:bg-[#17364D]"
                 >
-                    <RefreshCw className="mr-2 size-4" />
-                    Try Again
+                    <RefreshCw />
+                    Try again
                 </Button>
             </div>
         </div>
@@ -811,12 +810,12 @@ function AttemptRunner({
 
     if (done) {
         return (
-            <div className="mx-auto flex min-h-80 max-w-xl flex-col items-center justify-center rounded-2xl border border-emerald-200 bg-emerald-50 p-8 text-center">
+            <div className="mx-auto flex min-h-80 max-w-xl flex-col items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 p-8 text-center">
                 <CheckCircle2 className="size-12 text-emerald-600" />
-                <h1 className="mt-4 text-2xl font-bold text-[#17364D]">
+                <h1 className="mt-4 text-2xl font-bold text-foreground">
                     Quiz submitted
                 </h1>
-                <p className="mt-2 text-sm text-slate-600">
+                <p className="mt-2 text-sm text-muted-foreground">
                     Your answers have been recorded for{" "}
                     <span className="font-semibold">{title}</span>.
                 </p>
@@ -836,9 +835,9 @@ function AttemptRunner({
                 <Button
                     type="button"
                     onClick={() => router.push("/quiz-portal")}
-                    className="mt-6 bg-[#007FAE] hover:bg-[#17364D]"
+                    className="mt-6"
                 >
-                    Back to Quiz Portal
+                    Back to quiz portal
                 </Button>
             </div>
         );
@@ -854,10 +853,10 @@ function AttemptRunner({
             />
 
             {/* Header */}
-            <section className="rounded-2xl bg-gradient-to-r from-[#17364D] to-[#00AEEF] p-5 text-white shadow-sm sm:p-6">
+            <section className="rounded-xl bg-hero p-5 text-white shadow-sm sm:p-6">
                 <div className="flex flex-wrap items-center justify-between gap-4">
                     <div className="min-w-0">
-                        <p className="text-xs font-semibold uppercase tracking-wide text-white/75">
+                        <p className="text-xs font-semibold text-white/75">
                             Attempt {attempt.attemptNumber}
                         </p>
                         <h1 className="mt-1 truncate text-xl font-bold sm:text-2xl">
@@ -893,7 +892,7 @@ function AttemptRunner({
                     </div>
                     <div className="h-1.5 overflow-hidden rounded-full bg-white/20">
                         <div
-                            className="h-full rounded-full bg-white transition-all"
+                            className="h-full rounded-full bg-card transition-all"
                             style={{
                                 width: `${(answeredCount / questions.length) * 100}%`,
                             }}
@@ -905,7 +904,7 @@ function AttemptRunner({
             <p
                 className={`flex items-start gap-2 rounded-lg border px-3 py-2 text-sm ${guard.awayCount > 0
                     ? "border-amber-200 bg-amber-50 text-amber-800"
-                    : "border-slate-200 bg-white text-slate-600"
+                    : "border-border bg-card text-muted-foreground"
                     }`}
             >
                 <ShieldAlert className="mt-0.5 size-4 shrink-0" />
@@ -930,17 +929,17 @@ function AttemptRunner({
                             onSubmit={() => submit("manual")}
                         />
                     ) : (
-                        <Card className="border-slate-200 shadow-sm">
+                        <Card className="gap-0 py-0">
                             <CardContent className="space-y-6 p-5 sm:p-6">
                                 <div className="flex flex-wrap items-center justify-between gap-2">
-                                    <span className="text-sm font-semibold text-[#007FAE]">
+                                    <span className="text-sm font-semibold text-primary">
                                         Question {current + 1}
                                     </span>
 
                                     <div className="flex flex-wrap gap-2">
                                         <Badge
                                             variant="outline"
-                                            className="border-slate-200 bg-slate-50 text-slate-700"
+                                            className="border-border bg-muted/50 text-foreground"
                                         >
                                             {Number(question.marks)}{" "}
                                             {Number(question.marks) === 1 ? "mark" : "marks"}
@@ -957,10 +956,10 @@ function AttemptRunner({
                                 </div>
 
                                 <div>
-                                    <h2 className="whitespace-pre-wrap text-lg font-semibold leading-7 text-[#17364D]">
+                                    <h2 className="whitespace-pre-wrap text-lg font-semibold leading-7 text-foreground">
                                         {question.questionText}
                                     </h2>
-                                    <p className="mt-1 text-sm text-slate-500">
+                                    <p className="mt-1 text-sm text-muted-foreground">
                                         {question.type === "SINGLE_CHOICE"
                                             ? "Select one answer."
                                             : "Select all that apply."}
@@ -976,8 +975,8 @@ function AttemptRunner({
                                             <label
                                                 key={option.id}
                                                 className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 text-sm transition ${checked
-                                                    ? "border-[#00AEEF] bg-[#00AEEF]/5 text-slate-900"
-                                                    : "border-slate-200 text-slate-700 hover:border-[#00AEEF]/50 hover:bg-slate-50"
+                                                    ? "border-primary bg-primary/5 text-foreground"
+                                                    : "border-border text-foreground hover:border-primary/50 hover:bg-muted/50"
                                                     }`}
                                             >
                                                 <input
@@ -987,7 +986,7 @@ function AttemptRunner({
                                                             : "checkbox"
                                                     }
                                                     name={`question-${question.id}`}
-                                                    className="mt-0.5 size-4 shrink-0 accent-[#00AEEF]"
+                                                    className="mt-0.5 size-4 shrink-0 accent-brand"
                                                     checked={checked}
                                                     onChange={() => choose(option.id)}
                                                 />
@@ -1001,21 +1000,21 @@ function AttemptRunner({
                                     <button
                                         type="button"
                                         onClick={() => updateAnswer(question.id, [])}
-                                        className="text-sm text-slate-500 underline-offset-2 hover:text-red-600 hover:underline"
+                                        className="text-sm text-muted-foreground underline-offset-2 hover:text-red-600 hover:underline"
                                     >
                                         Clear answer
                                     </button>
                                 )}
 
                                 {/* Previous / Next */}
-                                <div className="flex items-center justify-between border-t border-slate-100 pt-5">
+                                <div className="flex items-center justify-between border-t border-border pt-5">
                                     <Button
                                         type="button"
                                         variant="outline"
                                         onClick={() => setCurrent(current - 1)}
                                         isDisabled={current === 0}
                                     >
-                                        <ArrowLeft className="mr-2 size-4" />
+                                        <ArrowLeft />
                                         Previous
                                     </Button>
 
@@ -1023,19 +1022,17 @@ function AttemptRunner({
                                         <Button
                                             type="button"
                                             onClick={() => setView("review")}
-                                            className="bg-[#F58220] text-white hover:bg-[#df7015]"
                                         >
-                                            <ClipboardCheck className="mr-2 size-4" />
+                                            <ClipboardCheck />
                                             Review answers
                                         </Button>
                                     ) : (
                                         <Button
                                             type="button"
                                             onClick={() => setCurrent(current + 1)}
-                                            className="bg-[#007FAE] text-white hover:bg-[#17364D]"
                                         >
                                             Next
-                                            <ArrowRight className="ml-2 size-4" />
+                                            <ArrowRight />
                                         </Button>
                                     )}
                                 </div>
@@ -1045,7 +1042,7 @@ function AttemptRunner({
                 </div>
 
                 {/* Navigator */}
-                <aside className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:sticky lg:top-4">
+                <aside className="space-y-4 rounded-xl border border-border bg-card p-5 shadow-sm lg:sticky lg:top-4">
                     <QuestionPalette
                         questions={questions}
                         answers={answers}
@@ -1060,7 +1057,7 @@ function AttemptRunner({
                         onClick={() => setView("review")}
                         className="w-full"
                     >
-                        <ClipboardCheck className="mr-2 size-4" />
+                        <ClipboardCheck />
                         Review &amp; submit
                     </Button>
                 </aside>

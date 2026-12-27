@@ -16,7 +16,7 @@ export default function SectionCheckboxes({ value, onChange, onBlur }: Props) {
                     <input
                         type="checkbox"
                         name={section.value}
-                        className="size-4 rounded border-slate-300 accent-cyan-700"
+                        className="size-4 rounded border-border accent-primary"
                         checked={value === section.value}
                         onBlur={onBlur}
                         onChange={(event) => onChange(event.target.checked ? section.value : "")}

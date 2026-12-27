@@ -12,14 +12,14 @@ function AssessmentBreakdown({ course }: { course: ICourseResult }) {
     const items = course.assessments ?? [];
 
     if (items.length === 0 && course.finalExamMarks === null) {
-        return <p className="px-2 py-2 text-xs text-slate-400">No assessment breakdown available.</p>;
+        return <p className="px-2 py-2 text-xs text-muted-foreground/70">No assessment breakdown available.</p>;
     }
 
     return (
         <div className="overflow-x-auto">
             <table className="w-full text-xs">
                 <thead>
-                    <tr className="text-left text-slate-500">
+                    <tr className="text-left text-muted-foreground">
                         <th className="px-2 py-1.5 font-medium">Assessment</th>
                         <th className="px-2 py-1.5 font-medium">Type</th>
                         <th className="px-2 py-1.5 text-center font-medium">Section</th>
@@ -29,35 +29,35 @@ function AssessmentBreakdown({ course }: { course: ICourseResult }) {
                 </thead>
                 <tbody>
                     {items.map((a) => (
-                        <tr key={a.id} className="border-t border-slate-200/70">
-                            <td className="px-2 py-1.5 text-slate-800">{a.name}</td>
-                            <td className="px-2 py-1.5 text-slate-500">{a.type.replace(/_/g, " ")}</td>
-                            <td className="px-2 py-1.5 text-center text-slate-600">{getSectionLabel(a.type, a.section)}</td>
-                            <td className="px-2 py-1.5 text-center font-medium text-slate-800">
-                                {a.marksObtained ?? "—"} <span className="font-normal text-slate-400">/ {a.maxMarks}</span>
+                        <tr key={a.id} className="border-t border-border">
+                            <td className="px-2 py-1.5 text-foreground">{a.name}</td>
+                            <td className="px-2 py-1.5 text-muted-foreground">{a.type.replace(/_/g, " ")}</td>
+                            <td className="px-2 py-1.5 text-center text-muted-foreground">{getSectionLabel(a.type, a.section)}</td>
+                            <td className="px-2 py-1.5 text-center font-medium text-foreground">
+                                {a.marksObtained ?? "—"} <span className="font-normal text-muted-foreground/70">/ {a.maxMarks}</span>
                             </td>
-                            <td className="px-2 py-1.5 text-slate-500">{a.remarks ?? "—"}</td>
+                            <td className="px-2 py-1.5 text-muted-foreground">{a.remarks ?? "—"}</td>
                         </tr>
                     ))}
                 </tbody>
                 <tfoot>
-                    <tr className="border-t border-slate-200/70">
-                        <td colSpan={3} className="px-2 py-1.5 text-slate-800">Attendance</td>
-                        <td className="px-2 py-1.5 text-center font-medium text-slate-800">
-                            {course.attendanceMarks ?? "—"} <span className="font-normal text-slate-400">/ 10</span>
+                    <tr className="border-t border-border">
+                        <td colSpan={3} className="px-2 py-1.5 text-foreground">Attendance</td>
+                        <td className="px-2 py-1.5 text-center font-medium text-foreground">
+                            {course.attendanceMarks ?? "—"} <span className="font-normal text-muted-foreground/70">/ 10</span>
                         </td>
                         <td />
                     </tr>
-                    <tr className="border-t border-slate-200/70">
-                        <td colSpan={3} className="px-2 py-1.5 text-slate-800">Final exam</td>
-                        <td className="px-2 py-1.5 text-center font-medium text-slate-800">
-                            {course.finalExamMarks ?? "—"} <span className="font-normal text-slate-400">/ 60</span>
+                    <tr className="border-t border-border">
+                        <td colSpan={3} className="px-2 py-1.5 text-foreground">Final exam</td>
+                        <td className="px-2 py-1.5 text-center font-medium text-foreground">
+                            {course.finalExamMarks ?? "—"} <span className="font-normal text-muted-foreground/70">/ 60</span>
                         </td>
                         <td />
                     </tr>
-                    <tr className="border-t border-slate-300">
-                        <td colSpan={3} className="px-2 py-1.5 font-semibold text-[#123B59]">Total marks</td>
-                        <td className="px-2 py-1.5 text-center font-semibold text-[#123B59]">{course.totalMarks ?? "—"}</td>
+                    <tr className="border-t border-border">
+                        <td colSpan={3} className="px-2 py-1.5 font-semibold text-foreground">Total marks</td>
+                        <td className="px-2 py-1.5 text-center font-semibold text-foreground">{course.totalMarks ?? "—"}</td>
                         <td />
                     </tr>
                 </tfoot>
@@ -72,11 +72,11 @@ export function TermResultTable({ result }: { result: ITermResult }) {
     const [openId, setOpenId] = useState<string | null>(null);
 
     return (
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+        <div className="overflow-hidden rounded-xl border border-border bg-card">
             <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                     <thead>
-                        <tr className="bg-[#00AEEF] text-left text-white">
+                        <tr className="bg-primary text-left text-white">
                             <th className="px-4 py-3 font-semibold">SN</th>
                             <th className="px-4 py-3 font-semibold">Course Title</th>
                             <th className="px-4 py-3 text-center font-semibold">Cr.</th>
@@ -92,16 +92,16 @@ export function TermResultTable({ result }: { result: ITermResult }) {
                                 <Fragment key={c.id}>
                                     <tr
                                         onClick={() => setOpenId(isOpen ? null : c.id)}
-                                        className="cursor-pointer border-b border-slate-100 transition hover:bg-slate-50"
+                                        className="cursor-pointer border-b border-border transition hover:bg-muted/50"
                                     >
-                                        <td className="px-4 py-3 text-slate-500">{i + 1}</td>
-                                        <td className="px-4 py-3 text-slate-800">
+                                        <td className="px-4 py-3 text-muted-foreground">{i + 1}</td>
+                                        <td className="px-4 py-3 text-foreground">
                                             <span className="font-medium">{c.courseCode}</span> {c.title}
                                         </td>
-                                        <td className="px-4 py-3 text-center text-slate-700">{c.credits}</td>
-                                        <td className="px-4 py-3 text-center text-slate-700">{c.gradePoint ?? "—"}</td>
-                                        <td className="px-4 py-3 text-center font-semibold text-[#007FAE]">{c.letterGrade ?? "—"}</td>
-                                        <td className="px-2 py-3 text-slate-400">
+                                        <td className="px-4 py-3 text-center text-foreground">{c.credits}</td>
+                                        <td className="px-4 py-3 text-center text-foreground">{c.gradePoint ?? "—"}</td>
+                                        <td className="px-4 py-3 text-center font-semibold text-primary">{c.letterGrade ?? "—"}</td>
+                                        <td className="px-2 py-3 text-muted-foreground/70">
                                             <button
                                                 type="button"
                                                 aria-expanded={isOpen}
@@ -113,7 +113,7 @@ export function TermResultTable({ result }: { result: ITermResult }) {
                                         </td>
                                     </tr>
                                     {isOpen && (
-                                        <tr className="border-b border-slate-100 bg-slate-50/70">
+                                        <tr className="border-b border-border bg-muted/50">
                                             <td />
                                             <td colSpan={5} className="px-4 py-3">
                                                 <AssessmentBreakdown course={c} />
@@ -127,18 +127,18 @@ export function TermResultTable({ result }: { result: ITermResult }) {
                 </table>
             </div>
 
-            <div className="flex flex-wrap items-center gap-x-10 gap-y-2 bg-[#F2F9FC] px-4 py-4 text-sm">
+            <div className="flex flex-wrap items-center gap-x-10 gap-y-2 bg-secondary px-4 py-4 text-sm">
                 <p>
-                    <span className="font-semibold text-[#123B59]">Total Credit Hours:</span>{" "}
-                    <span className="ml-2 text-slate-700">{summary.creditsAttempted ?? totalCredits}</span>
+                    <span className="font-semibold text-foreground">Total Credit Hours:</span>{" "}
+                    <span className="ml-2 text-foreground">{summary.creditsAttempted ?? totalCredits}</span>
                 </p>
                 <p>
-                    <span className="font-semibold text-[#123B59]">Semester GPA:</span>{" "}
-                    <span className="ml-2 text-slate-700">{fmt(summary.termGpa)}</span>
+                    <span className="font-semibold text-foreground">Semester GPA:</span>{" "}
+                    <span className="ml-2 text-foreground">{fmt(summary.termGpa)}</span>
                 </p>
                 <p>
-                    <span className="font-semibold text-[#123B59]">CGPA (as of this term):</span>{" "}
-                    <span className="ml-2 text-slate-700">{fmt(summary.cumulativeGpa)}</span>
+                    <span className="font-semibold text-foreground">CGPA (as of this term):</span>{" "}
+                    <span className="ml-2 text-foreground">{fmt(summary.cumulativeGpa)}</span>
                 </p>
             </div>
         </div>

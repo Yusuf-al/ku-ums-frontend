@@ -4,18 +4,16 @@ import { useState } from "react";
 import { usePathname } from "next/navigation";
 import { TeacherSidebar } from "./teacher-sidebar";
 import { TeacherHeader } from "./teacher-header";
+import { getPageTitle } from "@/lib/pageTitle";
 
 export function TeacherDashboardShell({ children }: { children: React.ReactNode }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const pathname = usePathname();
 
-  const currentPage = pathname.split("/").filter(Boolean).at(-1) ?? "teacher";
-  const pageTitle =
-    currentPage === "teacher" ? "Dashboard" :
-    currentPage.split("-").map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join(" ");
+  const pageTitle = getPageTitle(pathname);
 
   return (
-    <div className="min-h-screen bg-[#F6F9FC] text-slate-800">
+    <div className="min-h-screen bg-canvas text-foreground">
       <div className="flex min-h-screen">
         <TeacherSidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
         <div className="min-w-0 flex-1">

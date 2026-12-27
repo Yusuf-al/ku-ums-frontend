@@ -6,11 +6,12 @@ import { Archive, Pencil, CheckCircle2 } from "lucide-react";
 import TermStatusBadge from "./term-status-badge";
 import { ITerm, TermStatus } from "@/types/term.types";
 import { formatDate } from "@/lib/formateDate";
+import { Button } from "@/components/ui/button";
 
 interface TermCardProps {
     term: ITerm;
-    onUpdate: (term: ITerm) => void;
-    /** Super admin only */
+    /** Both are for the super admin only; without them the card is read only */
+    onUpdate?: (term: ITerm) => void;
     onComplete?: (term: ITerm) => void;
 }
 
@@ -22,6 +23,8 @@ export default function TermCard({ term, onUpdate, onComplete }: TermCardProps) 
         !!onComplete &&
         !term.completedAt &&
         (term.status === "IN_PROGRESS" || term.status === "COMPLETED");
+
+    const canUpdate = !!onUpdate && !isClosed;
 
     return (
         <article className="rounded-xl border bg-card p-5 shadow-sm transition hover:shadow-md">
@@ -70,28 +73,26 @@ export default function TermCard({ term, onUpdate, onComplete }: TermCardProps) 
                 />
             </div>
 
-            {(canComplete || !isClosed) && (
+            {(canComplete || canUpdate) && (
                 <div className="mt-5 flex flex-wrap justify-end gap-3 border-t pt-4">
                     {canComplete && (
-                        <button
+                        <Button variant="outline"
                             type="button"
                             onClick={() => onComplete?.(term)}
-                            className="inline-flex items-center gap-2 rounded-md border px-4 py-2 text-sm font-medium transition hover:bg-muted"
                         >
-                            <Archive className="size-4" />
-                            {isClosed ? "Clean Up Term" : "Complete Term"}
-                        </button>
+                            <Archive />
+                            {isClosed ? "Clean up term" : "Complete term"}
+                        </Button>
                     )}
 
-                    {!isClosed && (
-                        <button
+                    {canUpdate && (
+                        <Button
                             type="button"
-                            onClick={() => onUpdate(term)}
-                            className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition hover:bg-primary/90"
+                            onClick={() => onUpdate?.(term)}
                         >
-                            <Pencil className="size-4" />
-                            Update Term
-                        </button>
+                            <Pencil />
+                            Update term
+                        </Button>
                     )}
                 </div>
             )}

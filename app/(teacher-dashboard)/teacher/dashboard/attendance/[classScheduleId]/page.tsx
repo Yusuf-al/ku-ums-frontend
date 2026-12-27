@@ -2,10 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import Link from "next/link";
 
 import {
-    ArrowLeft,
     AlertCircle,
     CheckCircle2,
     ClipboardCheck,
@@ -39,6 +37,7 @@ import AttendanceConfirmDialog from "../../../_components/attendance/attendance-
 import AttendanceSessionBanner from "../../../_components/attendance/attendance-session-banner";
 import { ClassScheduleItem } from "@/types/schedule.types";
 import StudentAttendanceHistoryDialog from "../../../_components/attendance/student-attendance-history-dialog";
+import BackButton from "@/components/shared/BackButton";
 
 
 
@@ -338,7 +337,7 @@ export default function OfferedCourseAttendancePage() {
                         variant="outline"
                         onClick={() => router.push(ATTENDANCE_HOME)}
                     >
-                        Back to Attendance
+                        Back to attendance
                     </Button>
                 </div>
             </div>
@@ -355,16 +354,7 @@ export default function OfferedCourseAttendancePage() {
 
     return (
         <div className={`${PAGE_CLASS} space-y-6`}>
-            {/* Back button */}
-
-            <div>
-                <Button variant="ghost" className="-ml-3" >
-                    <Link href={ATTENDANCE_HOME} className=" flex justify-between gap-1">
-                        <ArrowLeft className="mr-2 h-4 w-4" />
-                        Back to Courses
-                    </Link>
-                </Button>
-            </div>
+            <BackButton href={ATTENDANCE_HOME}>Back to attendance</BackButton>
 
             {/* Course + class schedule banner */}
 
@@ -413,8 +403,8 @@ export default function OfferedCourseAttendancePage() {
                     {/* New attendance banner */}
 
                     {!isAttendanceMarked && (
-                        <div className="flex items-start gap-3 rounded-xl border border-blue-500/30 bg-blue-500/5 p-4">
-                            <ClipboardCheck className="mt-0.5 h-5 w-5 shrink-0 text-blue-600" />
+                        <div className="flex items-start gap-3 rounded-xl border border-primary/30 bg-secondary0/5 p-4">
+                            <ClipboardCheck className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
 
                             <div>
                                 <h3 className="font-semibold">
@@ -469,7 +459,7 @@ export default function OfferedCourseAttendancePage() {
                                     students.length === 0
                                 }
                             >
-                                Review & Submit Attendance
+                                Review & submit attendance
                             </Button>
                         )}
                     </div>

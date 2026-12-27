@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
 import {
     ArrowRight,
     BookOpen,
@@ -20,19 +19,21 @@ import { IStudentAssessment } from "@/types/assesment.types";
 import { getSectionLabel } from "@/lib/assesment.utils";
 import { formatDate } from "@/lib/formateDate";
 import { useStudentAssessments } from "@/hooks/use-student";
+import ButtonLink from "@/components/shared/ButtonLink";
+import { formatStatus } from "@/lib/formatStatus";
 
 
 
 function getStatusStyle(status: string) {
     switch (status) {
         case "IN_PROGRESS":
-            return "border-blue-200 bg-blue-50 text-blue-700";
+            return "border-primary/30 bg-secondary text-primary";
         case "COMPLETED":
             return "border-emerald-200 bg-emerald-50 text-emerald-700";
         case "PLANNED":
             return "border-amber-200 bg-amber-50 text-amber-700";
         default:
-            return "border-slate-200 bg-slate-50 text-slate-700";
+            return "border-border bg-muted/50 text-foreground";
     }
 }
 
@@ -74,12 +75,12 @@ function QuizCard({
     const isAvailable = availability === "Available now";
 
     return (
-        <Card className="group h-full overflow-hidden border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:border-[#00AEEF]/40 hover:shadow-md">
-            <div className="h-1.5 bg-gradient-to-r from-[#00AEEF] to-[#F58220]" />
+        <Card className="gap-0 py-0 group h-full hover:border-primary/40 hover:shadow-md">
+            <div className="h-1.5 bg-primary" />
 
             <CardContent className="flex h-full flex-col gap-5 p-5 sm:p-6">
                 <div className="flex items-start justify-between gap-3">
-                    <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#00AEEF]/10 text-[#00AEEF]">
+                    <div className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
                         <ClipboardList className="size-5" />
                     </div>
 
@@ -92,54 +93,54 @@ function QuizCard({
                             variant="outline"
                             className={getStatusStyle(assessment.status)}
                         >
-                            {assessment.status.replaceAll("_", " ")}
+                            {formatStatus(assessment.status)}
                         </Badge>
                     </div>
                 </div>
 
                 <div>
-                    <h2 className="line-clamp-2 text-lg font-semibold text-[#17364D] transition-colors group-hover:text-[#007FAE]">
+                    <h2 className="line-clamp-2 text-lg font-semibold text-foreground transition-colors group-hover:text-primary">
                         {assessment.name}
                     </h2>
 
-                    <div className="mt-3 flex items-center gap-2 text-sm font-medium text-[#007FAE]">
+                    <div className="mt-3 flex items-center gap-2 text-sm font-medium text-primary">
                         <BookOpen className="size-4 shrink-0" />
                         {assessment.offeredCourse.course.courseCode}
                     </div>
 
-                    <p className="mt-1 line-clamp-2 text-sm text-slate-600">
+                    <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">
                         {assessment.offeredCourse.course.title}
                     </p>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
-                    <div className="rounded-xl border border-slate-100 bg-slate-50 p-3">
-                        <p className="text-xs font-medium text-slate-500">
+                    <div className="rounded-xl border border-border bg-muted/50 p-3">
+                        <p className="text-xs font-medium text-muted-foreground">
                             Maximum Marks
                         </p>
-                        <p className="mt-1 text-xl font-bold text-[#17364D]">
+                        <p className="mt-1 text-xl font-bold text-foreground">
                             {assessment.maxMarks}
                         </p>
                     </div>
 
-                    <div className="rounded-xl border border-slate-100 bg-slate-50 p-3">
-                        <p className="text-xs font-medium text-slate-500">
+                    <div className="rounded-xl border border-border bg-muted/50 p-3">
+                        <p className="text-xs font-medium text-muted-foreground">
                             Section
                         </p>
-                        <p className="mt-1 text-base font-bold text-[#17364D]">
+                        <p className="mt-1 text-base font-bold text-foreground">
                             {getSectionLabel(assessment.type, assessment.section)}
                         </p>
                     </div>
                 </div>
 
-                <div className="space-y-3 border-t border-slate-100 pt-4">
+                <div className="space-y-3 border-t border-border pt-4">
                     <div className="flex items-center gap-2 text-sm">
-                        <CalendarClock className="size-4 shrink-0 text-[#F58220]" />
+                        <CalendarClock className="size-4 shrink-0 text-highlight" />
                         <span
                             className={
                                 isAvailable
                                     ? "font-semibold text-emerald-700"
-                                    : "font-medium text-slate-600"
+                                    : "font-medium text-muted-foreground"
                             }
                         >
                             {availability}
@@ -147,13 +148,13 @@ function QuizCard({
                     </div>
 
                     {quiz && (
-                        <div className="space-y-1 text-xs text-slate-500">
+                        <div className="space-y-1 text-xs text-muted-foreground">
                             <p>
-                                <span className="font-medium text-slate-700">Starts:</span>{" "}
+                                <span className="font-medium text-foreground">Starts:</span>{" "}
                                 {formatDate(quiz.startAt)}
                             </p>
                             <p>
-                                <span className="font-medium text-slate-700">Ends:</span>{" "}
+                                <span className="font-medium text-foreground">Ends:</span>{" "}
                                 {formatDate(quiz.endAt)}
                             </p>
                         </div>
@@ -162,16 +163,8 @@ function QuizCard({
 
                 <div className="mt-auto">
                     {isAvailable ? (
-                        <Button
-                            className="w-full bg-[#F58220] text-white hover:bg-[#df7015]"
-                        >
-                            <Link href={`/quiz-portal/${assessment.quiz?.id}`} className="flex justify-between">
-                                <span>
-                                    Attempt Quiz
-                                </span>
-                                <ArrowRight className="ml-2 size-4" />
-                            </Link>
-                        </Button>
+                        <ButtonLink href={`/quiz-portal/${assessment.quiz?.id}`} className="w-full">Attempt quiz
+                                <ArrowRight /></ButtonLink>
                     ) : (
                         <Button
                             type="button"
@@ -180,9 +173,9 @@ function QuizCard({
                             variant="outline"
                         >
                             {availability === "Upcoming"
-                                ? "Not Started"
+                                ? "Not started"
                                 : availability === "Closed"
-                                    ? "Quiz Closed"
+                                    ? "Quiz closed"
                                     : "Unavailable"}
                         </Button>
                     )}
@@ -229,13 +222,13 @@ export default function QuizPortalPage() {
     if (isPending) {
         return (
             <div className="space-y-6">
-                <div className="h-40 animate-pulse rounded-2xl bg-slate-200" />
+                <div className="h-40 animate-pulse rounded-xl bg-slate-200" />
 
                 <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
                     {Array.from({ length: 6 }).map((_, index) => (
                         <div
                             key={index}
-                            className="h-80 animate-pulse rounded-2xl bg-slate-200"
+                            className="h-80 animate-pulse rounded-xl bg-slate-200"
                         />
                     ))}
                 </div>
@@ -245,7 +238,7 @@ export default function QuizPortalPage() {
 
     if (isError) {
         return (
-            <div className="flex min-h-72 flex-col items-center justify-center rounded-2xl border border-red-200 bg-red-50 p-6 text-center">
+            <div className="flex min-h-72 flex-col items-center justify-center rounded-xl border border-red-200 bg-red-50 p-6 text-center">
                 <h1 className="text-xl font-semibold text-red-700">
                     Could not load quizzes
                 </h1>
@@ -254,10 +247,10 @@ export default function QuizPortalPage() {
                 </p>
                 <Button
                     onClick={() => refetch()}
-                    className="mt-5 bg-[#007FAE] hover:bg-[#17364D]"
+                    className="mt-5"
                 >
-                    <RefreshCw className="mr-2 size-4" />
-                    Try Again
+                    <RefreshCw />
+                    Try again
                 </Button>
             </div>
         );
@@ -265,7 +258,7 @@ export default function QuizPortalPage() {
 
     return (
         <div className="space-y-6">
-            <section className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#17364D] to-[#00AEEF] p-6 text-white shadow-sm sm:p-8">
+            <section className="relative overflow-hidden rounded-xl bg-hero p-6 text-white shadow-sm sm:p-8">
                 <div className="pointer-events-none absolute -right-12 -top-12 size-48 rounded-full bg-white/10" />
                 <div className="pointer-events-none absolute -bottom-20 right-32 size-56 rounded-full bg-white/10" />
 
@@ -297,28 +290,28 @@ export default function QuizPortalPage() {
             <section className="space-y-5">
                 <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
                     <div>
-                        <h2 className="text-xl font-semibold text-[#17364D] sm:text-2xl">
+                        <h2 className="text-xl font-semibold text-foreground sm:text-2xl">
                             Your Quizzes
                         </h2>
-                        <p className="mt-1 text-sm text-slate-500">
+                        <p className="mt-1 text-sm text-muted-foreground">
                             Quizzes assigned to your registered courses.
                         </p>
                     </div>
 
-                    <p className="text-sm text-slate-500">
+                    <p className="text-sm text-muted-foreground">
                         {quizzes.length} {quizzes.length === 1 ? "quiz" : "quizzes"}
                     </p>
                 </div>
 
                 {quizzes.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center">
-                        <div className="flex size-16 items-center justify-center rounded-2xl bg-[#00AEEF]/10 text-[#00AEEF]">
+                    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-card px-6 py-16 text-center">
+                        <div className="flex size-16 items-center justify-center rounded-xl bg-primary/10 text-primary">
                             <ClipboardList className="size-8" />
                         </div>
-                        <h3 className="mt-4 text-lg font-semibold text-[#17364D]">
+                        <h3 className="mt-4 text-lg font-semibold text-foreground">
                             No quizzes available
                         </h3>
-                        <p className="mt-2 max-w-sm text-sm text-slate-500">
+                        <p className="mt-2 max-w-sm text-sm text-muted-foreground">
                             Your assigned quizzes will appear here.
                         </p>
                     </div>

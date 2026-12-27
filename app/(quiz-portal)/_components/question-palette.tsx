@@ -24,8 +24,8 @@ export default function QuestionPalette({
     return (
         <div className="space-y-4">
             <div className="flex items-center justify-between text-sm">
-                <h2 className="font-semibold text-[#17364D]">Questions</h2>
-                <span className="text-slate-500">
+                <h2 className="font-semibold text-foreground">Questions</h2>
+                <span className="text-muted-foreground">
                     {answeredCount}/{questions.length} answered
                 </span>
             </div>
@@ -43,9 +43,9 @@ export default function QuestionPalette({
                             aria-label={`Question ${i + 1}, ${answered ? "answered" : "unanswered"}`}
                             aria-current={isCurrent ? "step" : undefined}
                             className={`flex h-10 items-center justify-center rounded-lg border text-sm font-semibold transition ${answered
-                                ? "border-[#00AEEF] bg-[#00AEEF] text-white hover:bg-[#009ad4]"
-                                : "border-slate-300 bg-white text-slate-600 hover:border-[#00AEEF]"
-                                } ${isCurrent ? "ring-2 ring-[#F58220] ring-offset-2" : ""}`}
+                                ? "border-primary bg-primary text-white hover:bg-primary-hover"
+                                : "border-border bg-card text-muted-foreground hover:border-primary"
+                                } ${isCurrent ? "ring-2 ring-highlight ring-offset-2" : ""}`}
                         >
                             {i + 1}
                         </button>
@@ -53,17 +53,17 @@ export default function QuestionPalette({
                 })}
             </div>
 
-            <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500">
+            <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
                 <span className="flex items-center gap-1.5">
-                    <span className="size-3 rounded bg-[#00AEEF]" />
+                    <span className="size-3 rounded bg-brand" />
                     Answered
                 </span>
                 <span className="flex items-center gap-1.5">
-                    <span className="size-3 rounded border border-slate-300 bg-white" />
+                    <span className="size-3 rounded border border-border bg-card" />
                     Unanswered
                 </span>
                 <span className="flex items-center gap-1.5">
-                    <span className="size-3 rounded ring-2 ring-[#F58220]" />
+                    <span className="size-3 rounded ring-2 ring-highlight" />
                     Current
                 </span>
             </div>

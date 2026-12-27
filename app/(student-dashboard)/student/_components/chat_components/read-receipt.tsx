@@ -61,7 +61,7 @@ export function ReadReceipt({
       onClick={onClick}
       title="See who has seen this message"
       aria-label={`${label}. Show details`}
-      className={`inline-flex items-center gap-1.5 rounded-full px-1.5 py-0.5 text-[11px] transition hover:bg-slate-100 ${seen > 0 ? "font-medium text-[#007FAE]" : "text-slate-400"
+      className={`inline-flex items-center gap-1.5 rounded-full px-1.5 py-0.5 text-[11px] transition hover:bg-muted ${seen > 0 ? "font-medium text-primary" : "text-muted-foreground/70"
         }`}
     >
       {seers.length > 0 && (

@@ -72,8 +72,8 @@ export function MessageBubble({
     : `rounded-2xl ${isFirst ? "" : "rounded-tl-md"} ${isLast ? "" : "rounded-bl-md"}`;
 
   const tone = mine
-    ? "bg-[#007FAE] text-white"
-    : "border border-slate-200 bg-white text-slate-800";
+    ? "bg-primary text-white"
+    : "border border-border bg-card text-foreground";
 
   // Reserves room on the last text line for the absolutely positioned time/ticks.
   const spacer = mine
@@ -100,7 +100,7 @@ export function MessageBubble({
           (senderUser ? (
             <MemberAvatar user={senderUser} className="h-8 w-8" />
           ) : (
-            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-200 text-xs font-semibold text-slate-500">
+            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-200 text-xs font-semibold text-muted-foreground">
               ?
             </div>
           ))}
@@ -113,7 +113,7 @@ export function MessageBubble({
         {/* Name + role on the first bubble of a run */}
         {!mine && isFirst && (
           <div className="mb-1 flex items-center gap-1.5 px-1">
-            <span className="text-xs font-semibold text-slate-700">{senderName}</span>
+            <span className="text-xs font-semibold text-foreground">{senderName}</span>
             {sender?.role && <RoleBadge role={sender.role} />}
           </div>
         )}
@@ -128,14 +128,14 @@ export function MessageBubble({
                 aria-label={`Go to the message from ${quotedName}`}
                 className={`mb-1.5 flex w-full min-w-[9rem] flex-col rounded-lg border-l-[3px] px-2.5 py-1.5 text-left text-xs transition ${mine
                   ? "border-white/80 bg-white/15 hover:bg-white/25"
-                  : "border-[#00AEEF] bg-[#F2F9FC] hover:bg-[#E8F7FD]"
+                  : "border-primary bg-secondary hover:bg-secondary"
                   }`}
               >
-                <span className={`font-semibold ${mine ? "text-white" : "text-[#007FAE]"}`}>
+                <span className={`font-semibold ${mine ? "text-white" : "text-primary"}`}>
                   {quotedName}
                 </span>
                 <span
-                  className={`line-clamp-2 break-words ${mine ? "text-white/85" : "text-slate-600"}`}
+                  className={`line-clamp-2 break-words ${mine ? "text-white/85" : "text-muted-foreground"}`}
                 >
                   {quotedText}
                 </span>
@@ -158,7 +158,7 @@ export function MessageBubble({
               )}
 
               <span
-                className={`${mediaOnly ? "" : "absolute -bottom-0.5 right-0"} flex items-center gap-1 text-[10px] leading-none ${mine ? "text-white/75" : "text-slate-400"
+                className={`${mediaOnly ? "" : "absolute -bottom-0.5 right-0"} flex items-center gap-1 text-[10px] leading-none ${mine ? "text-white/75" : "text-muted-foreground/70"
                   }`}
               >
                 {message.editedAt && <span>edited</span>}
@@ -183,7 +183,7 @@ export function MessageBubble({
                 aria-label="Reply"
                 title="Reply"
                 onClick={() => onReply(message)}
-                className="rounded-full p-1.5 text-slate-400 transition hover:bg-white hover:text-[#007FAE] hover:shadow-sm hover:ring-1 hover:ring-slate-200"
+                className="rounded-full p-1.5 text-muted-foreground/70 transition hover:bg-card hover:text-primary hover:shadow-sm hover:ring-1 hover:ring-border"
               >
                 <CornerUpLeft size={14} />
               </button>
@@ -194,7 +194,7 @@ export function MessageBubble({
                 aria-label="Edit"
                 title="Edit"
                 onClick={() => onEdit(message)}
-                className="rounded-full p-1.5 text-slate-400 transition hover:bg-white hover:text-[#007FAE] hover:shadow-sm hover:ring-1 hover:ring-slate-200"
+                className="rounded-full p-1.5 text-muted-foreground/70 transition hover:bg-card hover:text-primary hover:shadow-sm hover:ring-1 hover:ring-border"
               >
                 <Pencil size={14} />
               </button>

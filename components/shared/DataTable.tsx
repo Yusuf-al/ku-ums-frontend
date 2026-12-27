@@ -190,7 +190,7 @@ export function DataTable<T>({
     return (
         <Card
             className={cn(
-                "overflow-hidden rounded-2xl border-slate-200/70 p-0 shadow-[0_1px_2px_rgba(16,24,40,0.04)]",
+                "overflow-hidden rounded-xl border-border p-0 shadow-[0_1px_2px_rgba(16,24,40,0.04)]",
                 className,
             )}
         >
@@ -203,7 +203,7 @@ export function DataTable<T>({
                 >
                     {caption && <caption className="sr-only">{caption}</caption>}
 
-                    <thead className="border-b border-slate-100 bg-slate-50/80">
+                    <thead className="border-b border-border bg-muted/50">
                         <tr>
                             {columns.map((col) => {
                                 const align = col.align ?? "left";
@@ -223,7 +223,7 @@ export function DataTable<T>({
                                         aria-sort={ariaSort}
                                         style={col.width ? { width: col.width } : undefined}
                                         className={cn(
-                                            "px-5 py-3.5 text-[11px] font-bold uppercase tracking-wider text-slate-500",
+                                            "px-5 py-3.5 text-[11px] font-bold text-muted-foreground",
                                             alignClass[align],
                                             col.headClassName,
                                         )}
@@ -233,9 +233,9 @@ export function DataTable<T>({
                                                 type="button"
                                                 onClick={() => handleSort(col.key)}
                                                 className={cn(
-                                                    "group inline-flex w-full items-center gap-1.5 rounded uppercase tracking-wider outline-none transition-colors hover:text-[#17364D] focus-visible:ring-2 focus-visible:ring-[#007FAE]/50",
+                                                    "group inline-flex w-full items-center gap-1.5 rounded outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-primary/50",
                                                     justifyClass[align],
-                                                    isSorted && "text-[#17364D]",
+                                                    isSorted && "text-foreground",
                                                 )}
                                             >
                                                 <span>{col.label}</span>
@@ -261,7 +261,7 @@ export function DataTable<T>({
                         </tr>
                     </thead>
 
-                    <tbody className="divide-y divide-slate-100">
+                    <tbody className="divide-y divide-border">
                         {/* Loading */}
                         {isLoading &&
                             Array.from({ length: skeletonRows }).map((_, r) => (
@@ -270,7 +270,7 @@ export function DataTable<T>({
                                         <td key={col.key} className="px-5 py-4">
                                             <div
                                                 className={cn(
-                                                    "h-4 animate-pulse rounded-md bg-slate-100",
+                                                    "h-4 animate-pulse rounded-lg bg-muted",
                                                     col.align === "right" && "ml-auto",
                                                     col.align === "center" && "mx-auto",
                                                 )}
@@ -287,10 +287,10 @@ export function DataTable<T>({
                                 <td colSpan={columns.length} className="p-0">
                                     {emptyState ?? (
                                         <div className="flex flex-col items-center justify-center gap-2 px-6 py-16 text-center">
-                                            <div className="flex size-12 items-center justify-center rounded-full bg-slate-100 text-slate-400">
+                                            <div className="flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground/70">
                                                 <Inbox className="size-6" aria-hidden />
                                             </div>
-                                            <p className="text-sm font-semibold text-[#17364D]">{emptyMessage}</p>
+                                            <p className="text-sm font-semibold text-foreground">{emptyMessage}</p>
                                         </div>
                                     )}
                                 </td>
@@ -308,9 +308,9 @@ export function DataTable<T>({
                                         onClick={clickable ? (e) => handleRowClick(e, row) : undefined}
                                         onKeyDown={clickable ? (e) => handleRowKeyDown(e, row) : undefined}
                                         className={cn(
-                                            "transition-colors hover:bg-slate-50/70",
+                                            "transition-colors hover:bg-muted/50",
                                             clickable &&
-                                            "cursor-pointer outline-none focus-visible:bg-slate-50 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#007FAE]/50",
+                                            "cursor-pointer outline-none focus-visible:bg-muted/50 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/50",
                                             typeof rowClassName === "function"
                                                 ? rowClassName(row, index)
                                                 : rowClassName,
@@ -322,7 +322,7 @@ export function DataTable<T>({
                                                 <td
                                                     key={col.key}
                                                     className={cn(
-                                                        "px-5 py-4 text-slate-700",
+                                                        "px-5 py-4 text-foreground",
                                                         alignClass[col.align ?? "left"],
                                                         col.className,
                                                     )}

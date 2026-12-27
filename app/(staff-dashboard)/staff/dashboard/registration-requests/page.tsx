@@ -154,7 +154,7 @@ function RegistrationRequestsPage() {
             {/* Page Header */}
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                    <h1 className="text-2xl font-bold text-[#075477]">
+                    <h1 className="text-2xl font-bold text-foreground">
                         Registration Requests
                     </h1>
                     <p className="mt-1 text-sm text-muted-foreground">
@@ -165,10 +165,9 @@ function RegistrationRequestsPage() {
 
                 <Button
                     onClick={() => setBulkOpen(true)}
-                    className="bg-[#00AEEF] hover:bg-[#0098D1]"
                 >
-                    <ListChecks className="mr-2 h-4 w-4" />
-                    Update Status
+                    <ListChecks />
+                    Update status
                 </Button>
             </div>
 
@@ -181,7 +180,7 @@ function RegistrationRequestsPage() {
                     {Array.from({ length: 6 }).map((_, i) => (
                         <div
                             key={i}
-                            className="h-14 animate-pulse rounded-xl bg-slate-100"
+                            className="h-14 animate-pulse rounded-xl bg-muted"
                         />
                     ))}
                 </div>
@@ -196,7 +195,7 @@ function RegistrationRequestsPage() {
                     </p>
                     <button
                         onClick={() => refetch()}
-                        className="text-sm font-semibold text-[#008FC5] hover:underline"
+                        className="text-sm font-semibold text-primary hover:underline"
                     >
                         Try again
                     </button>

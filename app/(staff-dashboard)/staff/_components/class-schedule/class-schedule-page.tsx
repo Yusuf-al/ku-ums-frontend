@@ -112,11 +112,11 @@ export default function ClassSchedulePage() {
 
     if (isError) {
         return (
-            <div className="flex min-h-[400px] flex-col items-center justify-center gap-4 rounded-xl border bg-white p-8 text-center">
+            <div className="flex min-h-[400px] flex-col items-center justify-center gap-4 rounded-xl border bg-card p-8 text-center">
                 <CalendarDays className="h-12 w-12 text-red-400" />
 
                 <div>
-                    <h2 className="font-semibold text-slate-800">
+                    <h2 className="font-semibold text-foreground">
                         Failed to load class schedules
                     </h2>
                     <p className="mt-1 text-sm text-muted-foreground">
@@ -126,10 +126,9 @@ export default function ClassSchedulePage() {
 
                 <Button
                     onClick={() => refetch()}
-                    className="gap-2 bg-[#00aeef] hover:bg-[#0096ce]"
                 >
-                    <RefreshCw className="h-4 w-4" />
-                    Try Again
+                    <RefreshCw />
+                    Try again
                 </Button>
             </div>
         );
@@ -141,11 +140,11 @@ export default function ClassSchedulePage() {
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                 <div>
                     <div className="flex items-center gap-2">
-                        <div className="rounded-lg bg-[#00aeef]/10 p-2">
-                            <CalendarDays className="h-6 w-6 text-[#00aeef]" />
+                        <div className="rounded-lg bg-primary/10 p-2">
+                            <CalendarDays className="h-6 w-6 text-primary" />
                         </div>
 
-                        <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+                        <h1 className="text-2xl font-bold tracking-tight text-foreground">
                             Class Schedule Management
                         </h1>
                     </div>
@@ -170,7 +169,7 @@ export default function ClassSchedulePage() {
             {/* Schedule list */}
             <section className="space-y-4">
                 <div>
-                    <h2 className="text-lg font-semibold text-slate-900">
+                    <h2 className="text-lg font-semibold text-foreground">
                         All Class Schedules
                     </h2>
                     <p className="text-sm text-muted-foreground">

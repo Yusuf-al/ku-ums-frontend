@@ -80,7 +80,7 @@ function ProgressTrack({ className, ...props }: React.ComponentProps<"span">) {
   return (
     <span
       className={cn(
-        "relative flex h-0.5 w-full items-center overflow-x-hidden rounded-none bg-muted",
+        "relative flex h-0.5 w-full items-center overflow-x-hidden rounded-full bg-muted",
         className
       )}
       data-slot="progress-track"
@@ -112,7 +112,7 @@ function ProgressIndicator({
 function ProgressLabel({ className, ...props }: LabelProps) {
   return (
     <LabelPrimitive
-      className={cn("text-xs font-semibold tracking-wide uppercase", className)}
+      className={cn("text-xs font-semibold", className)}
       data-slot="progress-label"
       {...props}
     />

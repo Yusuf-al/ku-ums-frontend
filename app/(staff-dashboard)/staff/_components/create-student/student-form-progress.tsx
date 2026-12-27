@@ -27,10 +27,10 @@ export default function StudentFormProgress({
                         <div className="flex flex-col items-center text-center">
                             <div
                                 className={`mb-2 flex h-10 w-10 items-center justify-center rounded-full border-2 text-sm font-semibold ${completed
-                                    ? "border-cyan-700 bg-cyan-700 text-white"
+                                    ? "border-primary bg-primary text-white"
                                     : active
-                                        ? "border-cyan-700 bg-cyan-50 text-cyan-800"
-                                        : "border-slate-200 bg-white text-slate-500"
+                                        ? "border-primary bg-secondary text-primary"
+                                        : "border-border bg-card text-muted-foreground"
                                     }`}
                             >
                                 {completed ? (
@@ -42,8 +42,8 @@ export default function StudentFormProgress({
 
                             <p
                                 className={`text-xs font-semibold sm:text-sm ${active || completed
-                                    ? "text-slate-900"
-                                    : "text-slate-500"
+                                    ? "text-foreground"
+                                    : "text-muted-foreground"
                                     }`}
                             >
                                 {step.title}
@@ -56,7 +56,7 @@ export default function StudentFormProgress({
 
                         {index < steps.length - 1 && (
                             <div
-                                className={`absolute left-[65%] top-5 h-0.5 w-[70%] ${completed ? "bg-cyan-700" : "bg-slate-200"
+                                className={`absolute left-[65%] top-5 h-0.5 w-[70%] ${completed ? "bg-primary" : "bg-slate-200"
                                     }`}
                             />
                         )}

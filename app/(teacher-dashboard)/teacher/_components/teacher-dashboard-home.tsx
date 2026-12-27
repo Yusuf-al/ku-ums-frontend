@@ -55,7 +55,7 @@ export function TeacherDashboardHome() {
         </div>
       </div>
 
-      <footer className="flex flex-col justify-between gap-3 border-t border-slate-200 py-5 text-xs text-slate-400 sm:flex-row">
+      <footer className="flex flex-col justify-between gap-3 border-t border-border py-5 text-xs text-muted-foreground/70 sm:flex-row">
         <p>© {new Date().getFullYear()} Khulna University · Teacher Portal</p>
         <p>Knowledge · Excellence · Progress</p>
       </footer>

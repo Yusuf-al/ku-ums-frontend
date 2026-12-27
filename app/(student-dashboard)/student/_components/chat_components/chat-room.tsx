@@ -20,6 +20,7 @@ import {
 
 import { POLICY_SHORT } from "@/lib/chat.constant";
 import { useChatMembers, useChatRoom } from "@/hooks/chat.hooks";
+import { Button } from "@/components/ui/button";
 
 interface ChatRoomProps {
   group: ChatGroup;
@@ -96,28 +97,28 @@ export function ChatRoom({ group, backHref }: ChatRoomProps) {
   );
 
   return (
-    <section className="flex h-[calc(100dvh-7rem)] min-h-[480px] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-      <header className="flex items-center gap-3 border-b border-slate-200 px-3 py-3 sm:px-5">
+    <section className="flex h-[calc(100dvh-7rem)] min-h-[480px] flex-col overflow-hidden rounded-xl border border-border bg-card shadow-sm">
+      <header className="flex items-center gap-3 border-b border-border px-3 py-3 sm:px-5">
         {backHref && (
           <Link
             href={backHref}
             aria-label="Back to chat groups"
-            className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 lg:hidden"
+            className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted lg:hidden"
           >
             <ArrowLeft size={18} />
           </Link>
         )}
 
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#E8F7FD] text-[#007FAE]">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-secondary text-primary">
           <Users size={19} />
         </div>
 
         <div className="min-w-0 flex-1">
-          <h1 className="truncate text-sm font-bold text-[#123B59] sm:text-base">
+          <h1 className="truncate text-sm font-bold text-foreground sm:text-base">
             {group.name}
           </h1>
 
-          <p className="flex flex-wrap items-center gap-x-2 text-xs text-slate-500">
+          <p className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
             <span>
               {activeCount > 0 ? `${activeCount} members` : "Course group"}
             </span>
@@ -140,14 +141,13 @@ export function ChatRoom({ group, backHref }: ChatRoomProps) {
         </div>
 
         {manage && (
-          <button
+          <Button variant="outline" size="sm"
             type="button"
             onClick={() => setSettingsOpen(true)}
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-[#007FAE] transition hover:bg-[#E8F7FD]"
           >
-            <Settings2 size={16} />
+            <Settings2 />
             <span className="hidden sm:inline">Group settings</span>
-          </button>
+          </Button>
         )}
       </header>
 

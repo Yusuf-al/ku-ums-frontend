@@ -41,21 +41,21 @@ export function SeenByModal({ message, members, onClose }: SeenByModalProps) {
       subtitle={message ? `Sent ${formatDateTime(message.createdAt)}` : undefined}
     >
       <section className="px-5 py-4">
-        <h3 className="text-xs font-semibold uppercase tracking-wider text-[#007FAE]">
+        <h3 className="text-xs font-semibold text-primary">
           Seen by · {seen.length}
         </h3>
-        <ul className="mt-2 divide-y divide-slate-100">
+        <ul className="mt-2 divide-y divide-border">
           {seen.length === 0 && (
-            <li className="py-3 text-sm text-slate-400">Nobody has seen this yet.</li>
+            <li className="py-3 text-sm text-muted-foreground/70">Nobody has seen this yet.</li>
           )}
           {seen.map(({ member, seenAt }) => (
             <li key={member.id} className="flex items-center gap-3 py-2.5">
               <MemberAvatar user={member.user} className="h-9 w-9" />
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-semibold text-slate-800">
+                <p className="truncate text-sm font-semibold text-foreground">
                   {member.user?.name ?? "Former member"}
                 </p>
-                <p className="text-xs text-slate-500">{formatDateTime(seenAt)}</p>
+                <p className="text-xs text-muted-foreground">{formatDateTime(seenAt)}</p>
               </div>
               <RoleBadge role={member.role} />
             </li>
@@ -64,15 +64,15 @@ export function SeenByModal({ message, members, onClose }: SeenByModalProps) {
       </section>
 
       {unseen.length > 0 && (
-        <section className="border-t border-slate-100 px-5 py-4">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+        <section className="border-t border-border px-5 py-4">
+          <h3 className="text-xs font-semibold text-muted-foreground/70">
             Not seen yet · {unseen.length}
           </h3>
-          <ul className="mt-2 divide-y divide-slate-100">
+          <ul className="mt-2 divide-y divide-border">
             {unseen.map((member) => (
               <li key={member.id} className="flex items-center gap-3 py-2.5">
                 <MemberAvatar user={member.user} className="h-9 w-9 opacity-60" />
-                <p className="min-w-0 flex-1 truncate text-sm text-slate-600">
+                <p className="min-w-0 flex-1 truncate text-sm text-muted-foreground">
                   {member.user?.name ?? "Former member"}
                 </p>
                 <RoleBadge role={member.role} />

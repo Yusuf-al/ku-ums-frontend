@@ -36,7 +36,7 @@ export function MemberAvatar({
         />
       )}
 
-      <AvatarFallback className="bg-[#DFF4FC] text-xs font-semibold text-[#007FAE]">
+      <AvatarFallback className="bg-secondary text-xs font-semibold text-primary">
         {getInitials(name)}
       </AvatarFallback>
     </Avatar>
@@ -44,9 +44,9 @@ export function MemberAvatar({
 }
 
 const ROLE_STYLE: Record<ChatRole, string> = {
-  ADMIN: "bg-[#123B59] text-white",
-  MODERATOR: "bg-[#E8F7FD] text-[#007FAE]",
-  MEMBER: "bg-slate-100 text-slate-600",
+  ADMIN: "bg-foreground text-white",
+  MODERATOR: "bg-secondary text-primary",
+  MEMBER: "bg-muted text-muted-foreground",
 };
 
 export function RoleBadge({ role }: { role: ChatRole }) {

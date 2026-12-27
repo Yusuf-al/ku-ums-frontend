@@ -8,6 +8,7 @@ import {
     Modal,
     ModalOverlay,
 } from "react-aria-components";
+import { Button } from "@/components/ui/button";
 
 interface ConfirmSubmitDialogProps {
     open: boolean;
@@ -68,38 +69,35 @@ export default function ConfirmSubmitDialog({
                             </p>
                         </div>
 
-                        <button
+                        <Button variant="ghost" size="icon-sm"
                             type="button"
                             aria-label="Close dialog"
-                            disabled={isLoading}
+                            isDisabled={isLoading}
                             onClick={() => onOpenChange(false)}
-                            className="rounded-md p-1 text-muted-foreground transition hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
                         >
-                            <X className="size-4" />
-                        </button>
+                            <X />
+                        </Button>
                     </div>
 
                     {children && <div className="mt-4">{children}</div>}
 
                     <div className="mt-6 flex justify-end gap-3">
-                        <button
+                        <Button variant="outline"
                             type="button"
-                            disabled={isLoading}
+                            isDisabled={isLoading}
                             onClick={() => onOpenChange(false)}
-                            className="rounded-md border px-4 py-2 text-sm font-medium transition hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50"
                         >
                             Cancel
-                        </button>
+                        </Button>
 
-                        <button
+                        <Button
                             type="button"
-                            disabled={isLoading || confirmDisabled}
+                            isDisabled={isLoading || confirmDisabled}
                             onClick={() => void handleConfirm()}
-                            className="inline-flex items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-60"
                         >
-                            {isLoading && <Loader2 className="size-4 animate-spin" />}
+                            {isLoading && <Loader2 className="animate-spin" />}
                             {isLoading ? "Submitting..." : confirmText}
-                        </button>
+                        </Button>
                     </div>
                 </AriaDialog>
             </Modal>

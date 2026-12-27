@@ -65,13 +65,13 @@ export default function ConfirmSubmitModal({
                     {drafts.map((q, i) => (
                         <li
                             key={q.key}
-                            className="rounded-xl border border-slate-200 p-3 text-sm"
+                            className="rounded-xl border border-border p-3 text-sm"
                         >
                             <div className="flex items-start justify-between gap-3">
-                                <p className="font-medium text-slate-900">
+                                <p className="font-medium text-foreground">
                                     {i + 1}. {q.questionText}
                                 </p>
-                                <span className="shrink-0 text-xs text-slate-500">
+                                <span className="shrink-0 text-xs text-muted-foreground">
                                     {Number(q.marks)} marks ·{" "}
                                     {q.type === "SINGLE_CHOICE" ? "Single" : "Multiple"}
                                 </span>
@@ -80,9 +80,9 @@ export default function ConfirmSubmitModal({
                                 {q.options.map((o) => (
                                     <li
                                         key={o.key}
-                                        className={`flex items-center gap-2 rounded-md px-2 py-1 ${o.isCorrect
+                                        className={`flex items-center gap-2 rounded-lg px-2 py-1 ${o.isCorrect
                                             ? "bg-emerald-50 text-emerald-900"
-                                            : "text-slate-700"
+                                            : "text-foreground"
                                             }`}
                                     >
                                         {o.isCorrect ? (
@@ -101,7 +101,7 @@ export default function ConfirmSubmitModal({
                 <label className="flex cursor-pointer items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
                     <input
                         type="checkbox"
-                        className="mt-0.5 h-4 w-4 accent-cyan-700"
+                        className="mt-0.5 h-4 w-4 accent-primary"
                         checked={verified}
                         onChange={(e) => setVerified(e.target.checked)}
                         disabled={isPending}

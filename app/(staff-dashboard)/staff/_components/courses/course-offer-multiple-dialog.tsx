@@ -56,7 +56,7 @@ const ACADEMIC_YEAR_OPTIONS = ["1st Year", "2nd Year", "3rd Year", "4th Year"] a
 
 function Label({ children }: { children: React.ReactNode }) {
     return (
-        <p className="text-xs font-bold uppercase tracking-wider text-foreground/70">
+        <p className="text-xs font-bold text-foreground/70">
             {children}
             <span className="ml-1 text-destructive">*</span>
         </p>
@@ -160,14 +160,14 @@ export default function CourseOfferMultipleDialog({
             <Modal className="w-full outline-none sm:max-w-4xl">
                 <AriaDialog className="flex max-h-[90vh] flex-col overflow-hidden rounded-2xl border border-border/60 bg-background shadow-2xl outline-none">
                     {/* Header */}
-                    <div className="relative border-b bg-gradient-to-r from-primary/10 via-primary/5 to-transparent px-6 py-5">
+                    <div className="relative border-b bg-secondary/60 px-6 py-5">
                         <DialogHeader className="space-y-1">
                             <div className="flex items-start gap-4">
-                                <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-md">
+                                <div className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-md">
                                     <CalendarDays className="size-5" />
                                 </div>
                                 <div className="min-w-0 flex-1 text-left">
-                                    <DialogTitle className="text-xl font-extrabold tracking-tight">
+                                    <DialogTitle className="text-xl font-bold tracking-tight">
                                         Offer Multiple Courses
                                     </DialogTitle>
                                     <DialogDescription className="mt-1">
@@ -183,11 +183,11 @@ export default function CourseOfferMultipleDialog({
                             type="button"
                             variant="ghost"
                             aria-label="Close"
-                            className="absolute right-3 top-3 size-8 p-0"
+                            className="absolute right-3 top-3" size="icon-sm"
                             isDisabled={isOffering}
                             onClick={handleClose}
                         >
-                            <X className="size-4" />
+                            <X />
                         </Button>
                     </div>
 
@@ -195,7 +195,7 @@ export default function CourseOfferMultipleDialog({
                     <div className="space-y-6 overflow-y-auto px-6 py-6">
                         {/* Offer details */}
                         <section className="space-y-3">
-                            <h4 className="text-sm font-extrabold tracking-tight">
+                            <h4 className="text-sm font-bold tracking-tight">
                                 Offer details
                             </h4>
 
@@ -316,7 +316,7 @@ export default function CourseOfferMultipleDialog({
                         {/* Course checklist */}
                         <section className="space-y-3">
                             <div className="flex flex-wrap items-center justify-between gap-3">
-                                <h4 className="text-sm font-extrabold tracking-tight">
+                                <h4 className="text-sm font-bold tracking-tight">
                                     Select courses{" "}
                                     <span className="font-medium text-muted-foreground">
                                         ({selectedCourseIds.length} selected)
@@ -328,7 +328,7 @@ export default function CourseOfferMultipleDialog({
                                     value={search}
                                     onChange={(e) => setSearch(e.target.value)}
                                     placeholder="Search by code or title..."
-                                    className="h-9 w-full rounded-md border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-primary/40 sm:w-64"
+                                    className="h-9 w-full rounded-lg border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-primary/40 sm:w-64"
                                 />
                             </div>
 
@@ -362,7 +362,7 @@ export default function CourseOfferMultipleDialog({
                                                     onChange={() => toggleCourse(course.id)}
                                                     disabled={isOffering}
                                                 />
-                                                <span className="rounded bg-primary px-2 py-0.5 font-mono text-xs font-bold uppercase text-primary-foreground">
+                                                <span className="rounded bg-primary px-2 py-0.5 font-mono text-xs font-bold text-primary-foreground">
                                                     {course.courseCode}
                                                 </span>
                                                 <span className="min-w-0 flex-1 truncate font-medium">
@@ -387,7 +387,6 @@ export default function CourseOfferMultipleDialog({
                         <Button
                             type="button"
                             variant="outline"
-                            className="font-semibold"
                             isDisabled={isOffering}
                             onClick={handleClose}
                         >
@@ -396,11 +395,11 @@ export default function CourseOfferMultipleDialog({
 
                         <Button
                             type="button"
-                            className="min-w-40 gap-2 font-semibold"
+                            className="min-w-40"
                             isDisabled={!canSubmit}
                             onClick={() => setConfirmOpen(true)}
                         >
-                            <CheckCircle2 className="size-4" />
+                            <CheckCircle2 />
                             Offer {selectedCourseIds.length || ""} Course
                             {selectedCourseIds.length === 1 ? "" : "s"}
                         </Button>

@@ -38,7 +38,7 @@ export default function AttendanceToggle({
                     aria-pressed={status === value}
                     disabled={disabled}
                     onClick={() => onChange(value)}
-                    className={`relative rounded-full py-1.5 text-xs font-semibold focus-visible:outline-2 focus-visible:outline-cyan-600 ${status === value ? "text-white" : "text-muted-foreground"} ${disabled ? "cursor-default" : "cursor-pointer"}`}
+                    className={`relative rounded-full py-1.5 text-xs font-semibold focus-visible:outline-2 focus-visible:outline-primary ${status === value ? "text-white" : "text-muted-foreground"} ${disabled ? "cursor-default" : "cursor-pointer"}`}
                 >
                     {value === "ABSENT" ? "Absent" : "Present"}
                 </button>

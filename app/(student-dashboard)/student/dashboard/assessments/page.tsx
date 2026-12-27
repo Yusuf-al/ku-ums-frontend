@@ -57,7 +57,7 @@
 //                         <div
 //                             key={index}
 //                             className="h-28 animate-pulse rounded-2xl bg-slate-100"
-//                         />
+// />
 //                     ))}
 //                 </div>
 
@@ -66,7 +66,7 @@
 //                         <div
 //                             key={index}
 //                             className="h-80 animate-pulse rounded-2xl bg-slate-100"
-//                         />
+// />
 //                     ))}
 //                 </div>
 //             </div>
@@ -90,7 +90,7 @@
 //                         onClick={() => refetch()}
 //                         className="mt-5 bg-red-600 text-white hover:bg-red-700"
 //                     >
-//                         Try Again
+//                         Try again
 //                     </Button>
 //                 </div>
 //             </div>
@@ -290,13 +290,13 @@ export default function StudentAssessmentsPage() {
     if (isPending) {
         return (
             <div className="w-full space-y-6 p-4 sm:p-6 lg:p-8 xl:p-10">
-                <div className="h-44 animate-pulse rounded-2xl bg-slate-100" />
+                <div className="h-44 animate-pulse rounded-xl bg-muted" />
 
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
                     {Array.from({ length: 4 }).map((_, index) => (
                         <div
                             key={index}
-                            className="h-28 animate-pulse rounded-2xl bg-slate-100"
+                            className="h-28 animate-pulse rounded-xl bg-muted"
                         />
                     ))}
                 </div>
@@ -305,7 +305,7 @@ export default function StudentAssessmentsPage() {
                     {Array.from({ length: 4 }).map((_, index) => (
                         <div
                             key={index}
-                            className="h-64 animate-pulse rounded-2xl bg-slate-100"
+                            className="h-64 animate-pulse rounded-xl bg-muted"
                         />
                     ))}
                 </div>
@@ -317,7 +317,7 @@ export default function StudentAssessmentsPage() {
     if (isError) {
         return (
             <div className="w-full p-4 sm:p-6 lg:p-8 xl:p-10">
-                <div className="flex min-h-[300px] flex-col items-center justify-center rounded-2xl border border-red-200 bg-red-50 p-6 text-center">
+                <div className="flex min-h-[300px] flex-col items-center justify-center rounded-xl border border-red-200 bg-red-50 p-6 text-center">
                     <h2 className="text-xl font-semibold text-red-700">
                         Failed to load assessments
                     </h2>
@@ -328,9 +328,9 @@ export default function StudentAssessmentsPage() {
 
                     <Button
                         onClick={() => refetch()}
-                        className="mt-5 bg-red-600 text-white hover:bg-red-700"
+                        className="mt-5" variant="destructive"
                     >
-                        Try Again
+                        Try again
                     </Button>
                 </div>
             </div>
@@ -341,7 +341,7 @@ export default function StudentAssessmentsPage() {
         <div className="w-full space-y-6 p-4 sm:p-6 lg:p-8 xl:p-10">
 
             {/* Page Header */}
-            <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#17364D] to-[#00AEEF] p-6 text-white shadow-sm sm:p-8">
+            <div className="relative overflow-hidden rounded-xl bg-hero p-6 text-white shadow-sm sm:p-8">
                 <div className="pointer-events-none absolute -right-10 -top-10 size-40 rounded-full bg-white/10" />
                 <div className="pointer-events-none absolute -bottom-16 right-32 size-52 rounded-full bg-white/10" />
 
@@ -380,68 +380,68 @@ export default function StudentAssessmentsPage() {
             {/* Statistics */}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
 
-                <Card className="border-slate-200 shadow-sm transition-shadow hover:shadow-md">
+                <Card className="gap-0 py-0 transition-shadow hover:shadow-md">
                     <CardContent className="flex items-center gap-4 p-5">
-                        <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-[#00AEEF]/10 text-[#00AEEF]">
+                        <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
                             <ClipboardList className="size-6" />
                         </div>
 
                         <div>
-                            <p className="text-sm font-medium text-slate-500">
+                            <p className="text-sm font-medium text-muted-foreground">
                                 Total Assessments
                             </p>
-                            <p className="text-2xl font-bold text-slate-800">
+                            <p className="text-2xl font-bold text-foreground">
                                 {stats.total}
                             </p>
                         </div>
                     </CardContent>
                 </Card>
 
-                <Card className="border-slate-200 shadow-sm transition-shadow hover:shadow-md">
+                <Card className="gap-0 py-0 transition-shadow hover:shadow-md">
                     <CardContent className="flex items-center gap-4 p-5">
-                        <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+                        <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-secondary text-primary">
                             <Clock3 className="size-6" />
                         </div>
 
                         <div>
-                            <p className="text-sm font-medium text-slate-500">
+                            <p className="text-sm font-medium text-muted-foreground">
                                 In Progress
                             </p>
-                            <p className="text-2xl font-bold text-slate-800">
+                            <p className="text-2xl font-bold text-foreground">
                                 {stats.inProgress}
                             </p>
                         </div>
                     </CardContent>
                 </Card>
 
-                <Card className="border-slate-200 shadow-sm transition-shadow hover:shadow-md">
+                <Card className="gap-0 py-0 transition-shadow hover:shadow-md">
                     <CardContent className="flex items-center gap-4 p-5">
                         <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
                             <GraduationCap className="size-6" />
                         </div>
 
                         <div>
-                            <p className="text-sm font-medium text-slate-500">
+                            <p className="text-sm font-medium text-muted-foreground">
                                 Planned
                             </p>
-                            <p className="text-2xl font-bold text-slate-800">
+                            <p className="text-2xl font-bold text-foreground">
                                 {stats.planned}
                             </p>
                         </div>
                     </CardContent>
                 </Card>
 
-                <Card className="border-slate-200 shadow-sm transition-shadow hover:shadow-md">
+                <Card className="gap-0 py-0 transition-shadow hover:shadow-md">
                     <CardContent className="flex items-center gap-4 p-5">
                         <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
                             <FileCheck2 className="size-6" />
                         </div>
 
                         <div>
-                            <p className="text-sm font-medium text-slate-500">
+                            <p className="text-sm font-medium text-muted-foreground">
                                 Completed
                             </p>
-                            <p className="text-2xl font-bold text-slate-800">
+                            <p className="text-2xl font-bold text-foreground">
                                 {stats.completed}
                             </p>
                         </div>
@@ -452,11 +452,11 @@ export default function StudentAssessmentsPage() {
             {/* Assessment List */}
             <section className="space-y-5">
                 <div>
-                    <h2 className="text-xl font-semibold text-slate-800 sm:text-2xl">
+                    <h2 className="text-xl font-semibold text-foreground sm:text-2xl">
                         Assessment List
                     </h2>
 
-                    <p className="text-sm text-slate-500">
+                    <p className="text-sm text-muted-foreground">
                         All assessments associated with your registered courses.
                     </p>
                 </div>

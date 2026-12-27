@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { Column, DataTable } from "@/components/shared/DataTable";
 import CourseOfferDialog from "./course-offer-dialog";
+import { formatStatus } from "@/lib/formatStatus";
 
 
 
@@ -44,7 +45,7 @@ interface CourseListProps {
 
 const statusStyles: Record<string, string> = {
     ACTIVE: "border-emerald-200 bg-emerald-50 text-emerald-700",
-    INACTIVE: "border-slate-200 bg-slate-50 text-slate-600",
+    INACTIVE: "border-border bg-muted/50 text-muted-foreground",
 };
 
 export default function CourseList({
@@ -73,7 +74,7 @@ export default function CourseList({
                         </div>
 
                         <div className="min-w-0">
-                            <p className="font-semibold text-[#17364D]">
+                            <p className="font-semibold text-foreground">
                                 {row.title}
                             </p>
                             <p className="text-xs text-muted-foreground">
@@ -90,7 +91,7 @@ export default function CourseList({
                 sortable: true,
                 render: (row) => (
                     <div>
-                        <p className="font-medium text-slate-700">
+                        <p className="font-medium text-foreground">
                             {row.discipline.name}
                         </p>
                         <p className="text-xs text-muted-foreground">
@@ -106,7 +107,7 @@ export default function CourseList({
                 sortable: true,
                 align: "center",
                 render: (row) => (
-                    <span className="inline-flex items-center rounded-md bg-amber-50 px-3 py-1 font-bold text-amber-700 ring-1 ring-amber-500/30">
+                    <span className="inline-flex items-center rounded-lg bg-amber-50 px-3 py-1 font-bold text-amber-700 ring-1 ring-amber-500/30">
                         {row.credit}
                     </span>
                 ),
@@ -126,7 +127,7 @@ export default function CourseList({
                             className={statusStyles[row.status] ?? ""}
                         >
                             <Icon className="mr-1 size-3.5" />
-                            {row.status}
+                            {formatStatus(row.status)}
                         </Badge>
                     );
                 },
@@ -142,7 +143,7 @@ export default function CourseList({
                         className={
                             row.isOffered
                                 ? "border-emerald-200 bg-emerald-50 text-emerald-700 py-1 px-1.5 rounded-xl"
-                                : "text-slate-500"
+                                : "text-muted-foreground"
                         }
                     >
                         {row.isOffered ? "Offered" : "Not Offered"}
@@ -183,7 +184,7 @@ export default function CourseList({
                                 isDisabled={!isActive || isOffering}
                                 onClick={() => setSelectedCourse(row)}
                             >
-                                <CalendarDays className="mr-1 size-4" />
+                                <CalendarDays />
                                 {isOffering ? "Offering..." : "Offer"}
                             </Button>
                         </div>

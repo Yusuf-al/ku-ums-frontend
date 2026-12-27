@@ -4,7 +4,7 @@
 import Image from "next/image";
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeft, Loader2, MailCheck, RotateCw } from "lucide-react";
+import { Loader2, MailCheck, RotateCw } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -16,6 +16,7 @@ import {
     useVerifyEmail,
 } from "@/hooks/auth.hooks";
 import { KU_LOGO } from "../login/page";
+import BackButton from "@/components/shared/BackButton";
 
 
 
@@ -91,8 +92,8 @@ function VerifyEmailContent() {
     };
 
     return (
-        <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-8">
-            <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+        <div className="flex min-h-screen items-center justify-center bg-muted/50 px-4 py-8">
+            <div className="w-full max-w-md rounded-xl border border-border bg-card p-6 shadow-sm sm:p-8">
                 {/* Logo */}
                 <div className="mb-8 flex flex-col items-center text-center">
                     <Image
@@ -104,34 +105,34 @@ function VerifyEmailContent() {
                         unoptimized
                     />
 
-                    <h1 className="mt-4 text-xl font-bold text-[#17364D]">
+                    <h1 className="mt-4 text-xl font-bold text-foreground">
                         Khulna University
                     </h1>
 
-                    <p className="mt-1 text-sm text-slate-500">
+                    <p className="mt-1 text-sm text-muted-foreground">
                         University Management System
                     </p>
                 </div>
 
                 {/* Heading */}
                 <div className="mb-7">
-                    <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-sky-50 text-[#00AEEF]">
+                    <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-lg bg-secondary text-primary">
                         <MailCheck size={22} />
                     </div>
 
-                    <h2 className="text-2xl font-bold text-[#17364D]">
+                    <h2 className="text-2xl font-bold text-foreground">
                         Verify Your Email
                     </h2>
 
-                    <p className="mt-2 text-sm leading-6 text-slate-500">
+                    <p className="mt-2 text-sm leading-6 text-muted-foreground">
                         Enter the 6-digit verification code sent to your registered email.
                     </p>
                 </div>
 
                 {/* Email */}
-                <div className="mb-6 rounded-lg border border-sky-100 bg-sky-50 px-4 py-3">
-                    <p className="text-xs text-slate-500">Verification email sent to</p>
-                    <p className="mt-1 break-all text-sm font-semibold text-[#17364D]">
+                <div className="mb-6 rounded-lg border border-primary/30 bg-secondary px-4 py-3">
+                    <p className="text-xs text-muted-foreground">Verification email sent to</p>
+                    <p className="mt-1 break-all text-sm font-semibold text-foreground">
                         {email || "Email not provided"}
                     </p>
                 </div>
@@ -151,7 +152,7 @@ function VerifyEmailContent() {
                             onChange={(event) =>
                                 setOtp(event.target.value.replace(/\D/g, "").slice(0, 6))
                             }
-                            className="h-12 text-center text-lg font-semibold tracking-[0.5em] focus-visible:border-[#00AEEF] focus-visible:ring-[#00AEEF]/20"
+                            className="text-center text-lg font-semibold"
                             disabled={isVerifying || !email}
                         />
                     </div>
@@ -159,22 +160,22 @@ function VerifyEmailContent() {
                     <Button
                         type="submit"
                         isDisabled={isVerifying || !email || otp.length !== 6}
-                        className="h-11 w-full bg-[#00AEEF] font-semibold hover:bg-[#0098D1]"
+                        className="w-full"
                     >
                         {isVerifying ? (
                             <>
-                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                <Loader2 className="animate-spin" />
                                 Verifying...
                             </>
                         ) : (
-                            "Verify Email"
+                            "Verify email"
                         )}
                     </Button>
                 </form>
 
                 {/* Resend OTP */}
-                <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-5">
-                    <span className="text-sm text-slate-500">
+                <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
+                    <span className="text-sm text-muted-foreground">
                         Didn't receive the code?
                     </span>
 
@@ -182,7 +183,7 @@ function VerifyEmailContent() {
                         type="button"
                         onClick={handleResend}
                         disabled={countdown > 0 || isResending || !email}
-                        className="flex items-center gap-1.5 text-sm font-semibold text-[#00AEEF] transition hover:text-[#007FAE] disabled:cursor-not-allowed disabled:text-slate-400"
+                        className="flex items-center gap-1.5 text-sm font-semibold text-primary transition hover:text-primary disabled:cursor-not-allowed disabled:text-muted-foreground/70"
                     >
                         {isResending ? (
                             <Loader2 size={15} className="animate-spin" />
@@ -198,15 +199,8 @@ function VerifyEmailContent() {
                     </button>
                 </div>
 
-                <div className="mt-7 border-t border-slate-100 pt-5">
-                    <button
-                        type="button"
-                        onClick={() => router.push("/login")}
-                        className="flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-[#00AEEF]"
-                    >
-                        <ArrowLeft size={16} />
-                        Back to Login
-                    </button>
+                <div className="mt-7 border-t border-border pt-5">
+                    <BackButton href="/login">Back to login</BackButton>
                 </div>
             </div>
         </div>
@@ -217,8 +211,8 @@ function ConfirmVerificationPage() {
     return (
         <Suspense
             fallback={
-                <div className="flex min-h-screen items-center justify-center bg-slate-50">
-                    <Loader2 className="h-7 w-7 animate-spin text-[#00AEEF]" />
+                <div className="flex min-h-screen items-center justify-center bg-muted/50">
+                    <Loader2 className="h-7 w-7 animate-spin text-primary" />
                 </div>
             }
         >

@@ -81,9 +81,9 @@ function StatusPill({ active }: { active: boolean }) {
 
     return (
         <span
-            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wide ring-1 ring-inset ${active
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ring-1 ring-inset ${active
                 ? "bg-emerald-50 text-emerald-700 ring-emerald-600/25 dark:bg-emerald-500/10 dark:text-emerald-400"
-                : "bg-slate-100 text-slate-600 ring-slate-500/25 dark:bg-slate-500/10 dark:text-slate-300"
+                : "bg-muted text-muted-foreground ring-slate-500/25 dark:bg-slate-500/10 dark:text-slate-300"
                 }`}
         >
             <Icon className="size-3.5" />
@@ -94,7 +94,7 @@ function StatusPill({ active }: { active: boolean }) {
 
 function CodeChip({ code }: { code: string }) {
     return (
-        <span className="inline-flex items-center gap-1 rounded-md bg-primary px-2.5 py-1 font-mono text-xs font-bold uppercase tracking-wider text-primary-foreground shadow-sm">
+        <span className="inline-flex items-center gap-1 rounded-lg bg-primary px-2.5 py-1 font-mono text-xs font-bold text-primary-foreground shadow-sm">
             <Hash className="size-3 opacity-80" />
             {code}
         </span>
@@ -103,11 +103,11 @@ function CodeChip({ code }: { code: string }) {
 
 function CreditBadge({ credit }: { credit: number | string }) {
     return (
-        <span className="inline-flex items-center overflow-hidden rounded-md text-xs font-bold shadow-sm ring-1 ring-amber-500/40">
-            <span className="bg-amber-500 px-2.5 py-1 text-base font-black leading-none text-white">
+        <span className="inline-flex items-center overflow-hidden rounded-lg text-xs font-bold shadow-sm ring-1 ring-amber-500/40">
+            <span className="bg-amber-500 px-2.5 py-1 text-base font-bold leading-none text-white">
                 {credit}
             </span>
-            <span className="bg-amber-50 px-2.5 py-1 uppercase tracking-wider text-amber-700 dark:bg-amber-500/10 dark:text-amber-400">
+            <span className="bg-amber-50 px-2.5 py-1 text-amber-700 dark:bg-amber-500/10 dark:text-amber-400">
                 {Number(credit) === 1 ? "Credit" : "Credits"}
             </span>
         </span>
@@ -122,7 +122,7 @@ function SectionLabel({
     required?: boolean;
 }) {
     return (
-        <p className="text-xs font-bold uppercase tracking-wider text-foreground/70">
+        <p className="text-xs font-bold text-foreground/70">
             {children}
             {required && <span className="ml-1 text-destructive">*</span>}
         </p>
@@ -244,15 +244,15 @@ export default function CourseOfferDialog({
             <Modal className="w-full outline-none data-[entering]:animate-in data-[entering]:zoom-in-95 data-[exiting]:animate-out data-[exiting]:zoom-out-95 sm:max-w-4xl">
                 <AriaDialog className="flex max-h-[90vh] flex-col overflow-hidden rounded-2xl border border-border/60 bg-background shadow-2xl outline-none">
                     {/* Header */}
-                    <div className="relative border-b bg-gradient-to-r from-primary/10 via-primary/5 to-transparent px-6 py-5">
+                    <div className="relative border-b bg-secondary/60 px-6 py-5">
                         <DialogHeader className="space-y-1">
                             <div className="flex items-start gap-4">
-                                <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-md">
+                                <div className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-md">
                                     <CalendarDays className="size-5" />
                                 </div>
 
                                 <div className="min-w-0 flex-1 text-left">
-                                    <DialogTitle className="text-xl font-extrabold tracking-tight">
+                                    <DialogTitle className="text-xl font-bold tracking-tight">
                                         Offer Course
                                     </DialogTitle>
                                     <DialogDescription className="mt-1">
@@ -268,11 +268,11 @@ export default function CourseOfferDialog({
                             type="button"
                             variant="ghost"
                             aria-label="Close"
-                            className="absolute right-3 top-3 size-8 p-0"
+                            className="absolute right-3 top-3" size="icon-sm"
                             isDisabled={isOffering}
                             onClick={() => handleDialogChange(false)}
                         >
-                            <X className="size-4" />
+                            <X />
                         </Button>
                     </div>
 
@@ -290,7 +290,7 @@ export default function CourseOfferDialog({
                                         <CreditBadge credit={course.credit} />
                                     </div>
 
-                                    <h3 className="text-xl font-extrabold leading-tight tracking-tight text-foreground">
+                                    <h3 className="text-xl font-bold leading-tight tracking-tight text-foreground">
                                         {course.title}
                                     </h3>
                                 </div>
@@ -307,16 +307,16 @@ export default function CourseOfferDialog({
                                 <dl className="grid gap-3 sm:grid-cols-2">
                                     <div className="flex items-center gap-4 rounded-lg bg-amber-50 p-3 ring-1 ring-amber-500/30 dark:bg-amber-500/10">
                                         <div className="flex size-14 shrink-0 flex-col items-center justify-center rounded-xl bg-amber-500 text-white shadow-md">
-                                            <span className="text-3xl font-black leading-none">
+                                            <span className="text-3xl font-bold leading-none">
                                                 {course.credit}
                                             </span>
                                         </div>
 
                                         <div>
-                                            <dt className="text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">
+                                            <dt className="text-[11px] font-bold text-amber-700 dark:text-amber-400">
                                                 Credit Hours
                                             </dt>
-                                            <dd className="text-lg font-extrabold">
+                                            <dd className="text-lg font-bold">
                                                 {course.credit}{" "}
                                                 {Number(course.credit) === 1
                                                     ? "Credit"
@@ -328,7 +328,7 @@ export default function CourseOfferDialog({
                                     <div className="flex items-center gap-3 rounded-lg bg-muted/50 p-3">
                                         <GraduationCap className="size-5 shrink-0 text-primary" />
                                         <div className="min-w-0">
-                                            <dt className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                                            <dt className="text-[11px] font-bold text-muted-foreground">
                                                 Course Discipline
                                             </dt>
                                             <dd className="break-words text-base font-bold leading-snug">
@@ -350,7 +350,7 @@ export default function CourseOfferDialog({
                             aria-label="Offer details"
                             className="space-y-3"
                         >
-                            <h4 className="text-sm font-extrabold tracking-tight">
+                            <h4 className="text-sm font-bold tracking-tight">
                                 Offer details
                             </h4>
 
@@ -604,7 +604,6 @@ export default function CourseOfferDialog({
                         <Button
                             type="button"
                             variant="outline"
-                            className="font-semibold"
                             isDisabled={isOffering}
                             onClick={() => handleDialogChange(false)}
                         >
@@ -613,7 +612,7 @@ export default function CourseOfferDialog({
 
                         <Button
                             type="button"
-                            className="min-w-36 gap-2 font-semibold"
+                            className="min-w-36"
                             isDisabled={
                                 !selectedTermId ||
                                 !selectedDisciplineId ||
@@ -627,8 +626,8 @@ export default function CourseOfferDialog({
                             }
                             onClick={handleOfferCourse}
                         >
-                            <CheckCircle2 className="size-4" />
-                            {isOffering ? "Offering..." : "Confirm Offer"}
+                            <CheckCircle2 />
+                            {isOffering ? "Offering..." : "Confirm offer"}
                         </Button>
                     </DialogFooter>
                 </AriaDialog>

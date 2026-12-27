@@ -35,7 +35,7 @@ export default function DisciplineSelect({
     return (
         <Field data-invalid={invalid} className="gap-2">
             <FieldLabel htmlFor="disciplineId">
-                Discipline <span className="text-[#F58220]">*</span>
+                Discipline <span className="text-highlight">*</span>
             </FieldLabel>
 
             <select
@@ -46,7 +46,7 @@ export default function DisciplineSelect({
                 onBlur={onBlur}
                 disabled={loading}
                 aria-invalid={invalid}
-                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex h-10 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
             >
                 <option value="">
                     {loading ? "Loading disciplines..." : "Select a discipline"}

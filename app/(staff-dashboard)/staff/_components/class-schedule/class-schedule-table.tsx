@@ -10,6 +10,7 @@ import { useDeleteClassSchedule } from "@/hooks/cs.hooks";
 import type { ClassScheduleItem } from "@/types/schedule.types";
 import { EditClassScheduleDialog } from "./edit-class-schedule-dialog"; // adjust path
 import ConfirmSubmitDialog from "@/components/shared/ConfirmSubmitDialog";
+import { formatStatus } from "@/lib/formatStatus";
 
 interface ClassScheduleTableProps {
     schedules: ClassScheduleItem[];
@@ -55,7 +56,7 @@ export function ClassScheduleTable({
 
     if (isLoading) {
         return (
-            <div className="rounded-xl border bg-white p-8 text-center text-muted-foreground">
+            <div className="rounded-xl border bg-card p-8 text-center text-muted-foreground">
                 Loading class schedules...
             </div>
         );
@@ -63,9 +64,9 @@ export function ClassScheduleTable({
 
     if (!schedules.length) {
         return (
-            <div className="rounded-xl border bg-white px-6 py-16 text-center">
+            <div className="rounded-xl border bg-card px-6 py-16 text-center">
                 <CalendarDays className="mx-auto h-12 w-12 text-slate-300" />
-                <h3 className="mt-4 font-semibold text-slate-800">
+                <h3 className="mt-4 font-semibold text-foreground">
                     No class schedules found
                 </h3>
                 <p className="mt-1 text-sm text-muted-foreground">
@@ -83,10 +84,10 @@ export function ClassScheduleTable({
 
     return (
         <>
-            <div className="overflow-hidden rounded-xl border bg-white shadow-sm">
+            <div className="overflow-hidden rounded-xl border bg-card shadow-sm">
                 <div className="overflow-x-auto">
                     <table className="w-full min-w-[950px] text-sm">
-                        <thead className="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
+                        <thead className="bg-muted/50 text-left text-xs text-muted-foreground">
                             <tr>
                                 <th className="px-5 py-4">Course</th>
                                 <th className="px-5 py-4">Day</th>
@@ -98,17 +99,17 @@ export function ClassScheduleTable({
                             </tr>
                         </thead>
 
-                        <tbody className="divide-y divide-slate-100">
+                        <tbody className="divide-y divide-border">
                             {sortedSchedules.map((schedule) => (
                                 <tr
                                     key={schedule.id}
-                                    className="transition-colors hover:bg-slate-50/80"
+                                    className="transition-colors hover:bg-muted/50"
                                 >
                                     <td className="px-5 py-4">
-                                        <p className="font-semibold text-[#00aeef]">
+                                        <p className="font-semibold text-primary">
                                             {schedule.offeredCourse.course.courseCode}
                                         </p>
-                                        <p className="mt-1 max-w-[230px] text-sm text-slate-700">
+                                        <p className="mt-1 max-w-[230px] text-sm text-foreground">
                                             {schedule.offeredCourse.course.title}
                                         </p>
                                         <p className="mt-1 text-xs text-muted-foreground">
@@ -117,15 +118,15 @@ export function ClassScheduleTable({
                                     </td>
 
                                     <td className="px-5 py-4">
-                                        <span className="inline-flex items-center gap-2 rounded-md bg-[#00aeef]/10 px-3 py-1.5 font-medium text-[#008fc5]">
+                                        <span className="inline-flex items-center gap-2 rounded-lg bg-primary/10 px-3 py-1.5 font-medium text-primary">
                                             <CalendarDays className="h-3.5 w-3.5" />
-                                            {schedule.day}
+                                            {formatStatus(schedule.day)}
                                         </span>
                                     </td>
 
                                     <td className="px-5 py-4">
-                                        <div className="flex items-center gap-2 text-slate-700">
-                                            <Clock className="h-4 w-4 text-[#f58220]" />
+                                        <div className="flex items-center gap-2 text-foreground">
+                                            <Clock className="h-4 w-4 text-highlight" />
                                             <span className="whitespace-nowrap">
                                                 {schedule.startTime} – {schedule.endTime}
                                             </span>
@@ -133,7 +134,7 @@ export function ClassScheduleTable({
                                     </td>
 
                                     <td className="px-5 py-4">
-                                        <p className="font-medium text-slate-800">
+                                        <p className="font-medium text-foreground">
                                             Room {schedule.classroom.roomNo}
                                         </p>
                                         <p className="mt-1 text-xs text-muted-foreground">
@@ -145,7 +146,7 @@ export function ClassScheduleTable({
                                         <div className="flex items-start gap-2">
                                             <MapPin className="mt-0.5 h-4 w-4 text-muted-foreground" />
                                             <div>
-                                                <p className="font-medium text-slate-700">
+                                                <p className="font-medium text-foreground">
                                                     {schedule.classroom.academicBuilding.name}
                                                 </p>
                                                 <p className="mt-1 text-xs text-muted-foreground">
@@ -158,7 +159,7 @@ export function ClassScheduleTable({
                                     <td className="px-5 py-4">
                                         <span
                                             className={`rounded-full px-3 py-1 text-xs font-medium ${schedule.isActive === false
-                                                ? "bg-slate-100 text-slate-600"
+                                                ? "bg-muted text-muted-foreground"
                                                 : "bg-emerald-50 text-emerald-700"
                                                 }`}
                                         >
@@ -175,7 +176,7 @@ export function ClassScheduleTable({
                                                 aria-label="Update class schedule"
                                                 onClick={() => setEditing(schedule)}
                                             >
-                                                <Pencil className="h-4 w-4 text-[#00aeef]" />
+                                                <Pencil className="text-primary" />
                                             </Button>
 
                                             <Button
@@ -185,7 +186,7 @@ export function ClassScheduleTable({
                                                 aria-label="Delete class schedule"
                                                 onClick={() => setDeleting(schedule)}
                                             >
-                                                <Trash2 className="h-4 w-4 text-red-500" />
+                                                <Trash2 className="text-red-500" />
                                             </Button>
                                         </div>
                                     </td>
@@ -195,7 +196,7 @@ export function ClassScheduleTable({
                     </table>
                 </div>
 
-                <div className="border-t bg-slate-50 px-5 py-3 text-xs text-muted-foreground">
+                <div className="border-t bg-muted/50 px-5 py-3 text-xs text-muted-foreground">
                     Showing {schedules.length} class schedule(s)
                 </div>
             </div>

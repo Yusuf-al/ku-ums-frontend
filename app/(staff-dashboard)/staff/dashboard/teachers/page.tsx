@@ -32,6 +32,7 @@ import type {
 import SummaryCard from "../../_components/students/student-summary-card";
 import TeacherTable from "../../_components/teachers/teacher-table";
 import { useSchools } from "@/hooks/school.hooks";
+import ButtonLink from "@/components/shared/ButtonLink";
 
 const DEFAULT_LIMIT = 10;
 
@@ -73,20 +74,20 @@ function readTeachers(response: ITeachersResponse | undefined, page: number, lim
 
 function TableSkeleton() {
     return (
-        <Card className="overflow-hidden rounded-2xl border-slate-200/70 shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
+        <Card className="gap-0 py-0">
             <CardContent className="space-y-0 p-0">
-                <div className="h-12 animate-pulse border-b border-slate-100 bg-slate-50" />
+                <div className="h-12 animate-pulse border-b border-border bg-muted/50" />
                 {Array.from({ length: 6 }).map((_, index) => (
                     <div
                         key={index}
-                        className="flex items-center gap-4 border-b border-slate-100 px-5 py-4 last:border-0"
+                        className="flex items-center gap-4 border-b border-border px-5 py-4 last:border-0"
                     >
-                        <div className="h-10 w-10 shrink-0 animate-pulse rounded-full bg-slate-100" />
+                        <div className="h-10 w-10 shrink-0 animate-pulse rounded-full bg-muted" />
                         <div className="flex-1 space-y-2">
-                            <div className="h-3 w-1/3 animate-pulse rounded bg-slate-100" />
-                            <div className="h-3 w-1/4 animate-pulse rounded bg-slate-100" />
+                            <div className="h-3 w-1/3 animate-pulse rounded bg-muted" />
+                            <div className="h-3 w-1/4 animate-pulse rounded bg-muted" />
                         </div>
-                        <div className="hidden h-6 w-20 animate-pulse rounded-full bg-slate-100 sm:block" />
+                        <div className="hidden h-6 w-20 animate-pulse rounded-full bg-muted sm:block" />
                     </div>
                 ))}
             </CardContent>
@@ -165,41 +166,41 @@ export default function TeachersPage() {
     ).size;
 
     return (
-        <div className="min-h-screen bg-gradient-to-b from-[#EEF5FA] via-[#F6F9FC] to-[#F6F9FC]">
+        <div className="min-h-screen bg-canvas">
             <div className="mx-auto max-w-7xl space-y-8 p-4 sm:p-6 lg:p-8">
                 {/* Page heading */}
                 <section className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
                     <div>
                         <nav
                             aria-label="Breadcrumb"
-                            className="mb-4 flex items-center gap-1.5 text-xs text-slate-500"
+                            className="mb-4 flex items-center gap-1.5 text-xs text-muted-foreground"
                         >
-                            <Link href="/staff" className="transition-colors hover:text-cyan-700">
+                            <Link href="/staff" className="transition-colors hover:text-primary">
                                 Staff Portal
                             </Link>
                             <ChevronRight className="h-3.5 w-3.5 text-slate-300" />
-                            <span className="font-semibold text-[#17364D]">Teachers</span>
+                            <span className="font-semibold text-foreground">Teachers</span>
                         </nav>
 
                         <div className="flex items-center gap-4">
-                            <span className="hidden h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[#00AEEF] to-[#007FAE] text-white shadow-[0_8px_20px_-8px_rgba(0,174,239,0.7)] sm:flex">
+                            <span className="hidden h-12 w-12 items-center justify-center rounded-xl bg-primary text-white sm:flex">
                                 <School className="h-6 w-6" />
                             </span>
 
                             <div>
                                 <div className="flex flex-wrap items-center gap-3">
-                                    <h1 className="text-2xl font-semibold tracking-tight text-[#17364D] sm:text-[28px]">
+                                    <h1 className="text-2xl font-bold tracking-tight text-foreground">
                                         Teacher Directory
                                     </h1>
                                     <Badge
                                         variant="outline"
-                                        className="rounded-full border-cyan-200 bg-cyan-50/80 px-2.5 text-[11px] font-medium text-cyan-800"
+                                        className="rounded-full border-primary/30 bg-secondary px-2.5 text-[11px] font-medium text-primary"
                                     >
                                         Faculty Records
                                     </Badge>
                                 </div>
 
-                                <p className="mt-1.5 max-w-2xl text-sm leading-6 text-slate-500">
+                                <p className="mt-1.5 max-w-2xl text-sm leading-6 text-muted-foreground">
                                     Manage teacher profiles, discipline assignments, designations,
                                     and employment status.
                                 </p>
@@ -207,13 +208,13 @@ export default function TeachersPage() {
                         </div>
                     </div>
 
-                    <Link
+                    <ButtonLink
                         href="/staff/dashboard/create-teacher"
-                        className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#00AEEF] px-5 text-sm font-medium text-white shadow-[0_8px_20px_-10px_rgba(0,174,239,0.8)] transition-all duration-200 hover:-translate-y-px hover:bg-[#0098D1] hover:shadow-[0_12px_24px_-10px_rgba(0,174,239,0.9)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#00AEEF]/25"
+                        className="shrink-0"
                     >
-                        <Plus className="h-4 w-4" />
-                        <span>Create New Teacher</span>
-                    </Link>
+                        <Plus />
+                        Create new teacher
+                    </ButtonLink>
                 </section>
 
                 {/* Summary cards */}
@@ -310,17 +311,17 @@ export default function TeachersPage() {
                 {isPending ? (
                     <TableSkeleton />
                 ) : isError ? (
-                    <Card className="rounded-2xl border-slate-200/70 shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
+                    <Card className="gap-0 py-0">
                         <CardContent className="flex flex-col items-center px-6 py-14 text-center">
                             <div className="rounded-full bg-red-50 p-4 text-red-600 ring-8 ring-red-50/50">
                                 <Activity className="h-6 w-6" />
                             </div>
 
-                            <h2 className="mt-5 text-base font-semibold text-[#17364D]">
+                            <h2 className="mt-5 text-base font-semibold text-foreground">
                                 Unable to load teachers
                             </h2>
 
-                            <p className="mt-1.5 max-w-sm text-sm text-slate-500">
+                            <p className="mt-1.5 max-w-sm text-sm text-muted-foreground">
                                 {error instanceof Error
                                     ? error.message
                                     : "Something went wrong while fetching teacher records."}
@@ -328,7 +329,7 @@ export default function TeachersPage() {
 
                             <Button
                                 onClick={() => refetch()}
-                                className="mt-6 rounded-xl bg-[#00AEEF] px-5 hover:bg-[#0098D1]"
+                                className="mt-6"
                             >
                                 Try again
                             </Button>

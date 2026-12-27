@@ -1,12 +1,10 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Link from "next/link";
 import { toast } from "sonner";
 import {
     AlertCircle,
     AlertTriangle,
-    ArrowLeft,
     GraduationCap,
     Loader2,
     RefreshCw,
@@ -37,6 +35,7 @@ import {
     isFinalizeBlocked,
     RESULT_FLAGS,
 } from "@/types/result.types";
+import BackButton from "@/components/shared/BackButton";
 
 
 interface Props {
@@ -161,18 +160,20 @@ export default function CreateResultView({ offeredCourseId }: Props) {
     const busy = isSubmitting || isFetching;
 
     return (
-        <main className="min-h-screen bg-slate-50/70">
+        <main className="min-h-screen">
             <div className="mx-auto w-full max-w-[1800px] space-y-5 px-[clamp(0.5rem,1.5vw,1.5rem)] py-4">
                 {/* Page heading */}
+                <BackButton href={`/teacher/dashboard/courses/${offeredCourseId}`}>Back to course</BackButton>
+
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
-                        <div className="rounded-xl bg-cyan-100 p-2.5 text-cyan-800">
+                        <div className="rounded-xl bg-secondary p-2.5 text-primary">
                             <GraduationCap className="h-5 w-5" />
                         </div>
 
                         <div>
-                            <h1 className="text-lg font-bold text-slate-900">Course result</h1>
-                            <p className="text-sm text-slate-500">
+                            <h1 className="text-2xl font-bold tracking-tight text-foreground">Course result</h1>
+                            <p className="text-sm text-muted-foreground">
                                 {summary
                                     ? `${summary.offeredCourse.courseCode} · ${summary.offeredCourse.courseTitle} · ${summary.offeredCourse.termName}`
                                     : "Review, calculate and finalize student results"}
@@ -180,15 +181,6 @@ export default function CreateResultView({ offeredCourseId }: Props) {
                         </div>
                     </div>
 
-                    <Button variant="outline" className="rounded-lg">
-                        <Link
-                            href={`/teacher/dashboard/courses/${offeredCourseId}`}
-                            className="flex items-center"
-                        >
-                            <ArrowLeft className="mr-2 h-4 w-4" />
-                            Back to course
-                        </Link>
-                    </Button>
                 </div>
 
                 {/* Loading */}
@@ -198,24 +190,24 @@ export default function CreateResultView({ offeredCourseId }: Props) {
                             {Array.from({ length: 5 }).map((_, i) => (
                                 <div
                                     key={i}
-                                    className="h-20 animate-pulse rounded-2xl border border-slate-200 bg-white"
+                                    className="h-20 animate-pulse rounded-xl border border-border bg-card"
                                 />
                             ))}
                         </div>
-                        <div className="h-96 animate-pulse rounded-2xl border border-slate-200 bg-white" />
+                        <div className="h-96 animate-pulse rounded-xl border border-border bg-card" />
                     </div>
                 )}
 
                 {/* Error */}
                 {isError && (
-                    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white py-16 text-center">
+                    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-card py-16 text-center">
                         <div className="rounded-full bg-red-50 p-3 text-red-600">
                             <AlertCircle className="h-7 w-7" />
                         </div>
 
-                        <h3 className="mt-4 font-semibold text-slate-900">Failed to calculate results</h3>
+                        <h3 className="mt-4 font-semibold text-foreground">Failed to calculate results</h3>
 
-                        <p className="mt-1 max-w-sm text-sm text-slate-500">
+                        <p className="mt-1 max-w-sm text-sm text-muted-foreground">
                             {errorMessage(
                                 error,
                                 "The results could not be calculated. The course may not exist, or you may not be assigned to it."
@@ -233,14 +225,14 @@ export default function CreateResultView({ offeredCourseId }: Props) {
                     <>
                         {/* Empty */}
                         {rows.length === 0 ? (
-                            <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
-                                <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-slate-100 text-slate-400">
+                            <div className="rounded-xl border border-dashed border-border bg-card p-10 text-center">
+                                <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground/70">
                                     <UsersRound className="h-5 w-5" />
                                 </div>
-                                <p className="mt-3 text-sm font-semibold text-slate-700">
+                                <p className="mt-3 text-sm font-semibold text-foreground">
                                     No registered students
                                 </p>
-                                <p className="mt-1 text-sm text-slate-500">
+                                <p className="mt-1 text-sm text-muted-foreground">
                                     Results can be generated once students register for this course.
                                 </p>
                             </div>
@@ -270,13 +262,13 @@ export default function CreateResultView({ offeredCourseId }: Props) {
                                 )}
 
                                 {/* Actions */}
-                                <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-4 shadow-sm">
-                                    <p className="text-sm text-slate-500">
+                                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card px-5 py-4 shadow-sm">
+                                    <p className="text-sm text-muted-foreground">
                                         Enter the final exam marks and check the attendance marks, which are
                                         filled in automatically and can be edited. Assessments use the average
                                         of the best score in each section.
                                         {editCount > 0 && (
-                                            <span className="font-semibold text-cyan-700">
+                                            <span className="font-semibold text-primary">
                                                 {" "}
                                                 Unsaved changes for {editCount} student{editCount === 1 ? "" : "s"}.
                                             </span>
@@ -286,7 +278,7 @@ export default function CreateResultView({ offeredCourseId }: Props) {
                                     <div className="flex flex-wrap items-center gap-2">
                                         <Button variant="outline" onClick={() => refetch()} isDisabled={busy}>
                                             <RefreshCw
-                                                className={`mr-2 size-4 ${isFetching ? "animate-spin" : ""}`}
+                                                className={`${isFetching ? "animate-spin" : ""}`}
                                             />
                                             Recalculate
                                         </Button>
@@ -301,9 +293,9 @@ export default function CreateResultView({ offeredCourseId }: Props) {
                                             }
                                         >
                                             {isSubmitting ? (
-                                                <Loader2 className="mr-2 size-4 animate-spin" />
+                                                <Loader2 className="animate-spin" />
                                             ) : (
-                                                <Save className="mr-2 size-4" />
+                                                <Save />
                                             )}
                                             Save draft
                                         </Button>
@@ -311,9 +303,8 @@ export default function CreateResultView({ offeredCourseId }: Props) {
                                         <Button
                                             onClick={() => setConfirmOpen(true)}
                                             isDisabled={busy || hasErrors || stats.ready === 0}
-                                            className="bg-[#075477] hover:bg-[#0088C2]"
                                         >
-                                            <ShieldCheck className="mr-2 size-4" />
+                                            <ShieldCheck />
                                             Finalize results
                                             {stats.ready > 0 && ` (${stats.ready})`}
                                         </Button>

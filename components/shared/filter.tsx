@@ -85,7 +85,7 @@
 //         >
 //             <SelectTrigger
 //                 aria-label={`Filter by ${config.label}`}
-//                 className={`h-10 rounded-xl px-4 text-sm shadow-none transition-all duration-200 focus:ring-4 focus:ring-[#00AEEF]/10 ${active
+//                 className={`h-10 rounded-lg px-4 text-sm shadow-none transition-all duration-200 focus:ring-4 focus:ring-[#00AEEF]/10 ${active
 //                     ? "border-[#00AEEF]/40 bg-[#E5F7FD]/70 font-medium text-[#007FAE] hover:bg-[#E5F7FD]"
 //                     : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50"
 //                     } ${config.className ?? "w-full sm:w-[200px]"}`}
@@ -159,7 +159,7 @@
 //                     ? "border-[#00AEEF]/40 bg-[#E5F7FD]/70 text-[#007FAE]"
 //                     : "border-slate-200 bg-white text-slate-700 hover:border-slate-300 focus:border-[#00AEEF]/50"
 //                     }`}
-//             />
+// />
 
 //             {active && (
 //                 <button
@@ -245,7 +245,7 @@
 //                 <span
 //                     aria-hidden="true"
 //                     className="hidden h-6 w-px bg-slate-200 lg:block"
-//                 />
+// />
 
 //                 {/* Controls */}
 //                 {filters.map((filter) =>
@@ -265,7 +265,7 @@
 //                                     [filter.key]: value === FILTER_ALL ? null : value,
 //                                 })
 //                             }
-//                         />
+// />
 //                     ) : (
 //                         <FilterSearch
 //                             key={filter.key}
@@ -274,7 +274,7 @@
 //                             onCommit={(value) =>
 //                                 setValues({ [filter.key]: value || null })
 //                             }
-//                         />
+// />
 //                     ),
 //                 )}
 
@@ -426,9 +426,9 @@ function FilterSelect({ config, value, onChange }: {
         >
             <SelectTrigger
                 aria-label={`Filter by ${config.label}`}
-                className={`h-10 rounded-xl px-4 text-sm shadow-none transition-all duration-200 focus:ring-4 focus:ring-[#00AEEF]/10 ${active
-                    ? "border-[#00AEEF]/40 bg-[#E5F7FD]/70 font-medium text-[#007FAE] hover:bg-[#E5F7FD]"
-                    : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50"
+                className={`h-10 rounded-lg px-4 text-sm shadow-none transition-all duration-200 focus:ring-4 focus:ring-brand/10 ${active
+                    ? "border-primary/40 bg-secondary/70 font-medium text-primary hover:bg-secondary"
+                    : "border-border bg-card text-muted-foreground hover:border-border hover:bg-muted/50"
                     } ${config.className ?? "w-full sm:w-[200px]"}`}
             >
                 <SelectValue />
@@ -462,9 +462,9 @@ function FilterLocked({ config }: { config: LockedFilterConfig }) {
             aria-disabled="true"
             aria-label={`${config.label} (locked)`}
             title={`${config.label} is locked to your account`}
-            className={`flex h-10 cursor-not-allowed select-none items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm text-slate-500 ${config.className ?? "w-full sm:w-[240px]"}`}
+            className={`flex h-10 cursor-not-allowed select-none items-center gap-2 rounded-xl border border-border bg-muted/50 px-4 text-sm text-muted-foreground ${config.className ?? "w-full sm:w-[240px]"}`}
         >
-            <Lock className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+            <Lock className="h-3.5 w-3.5 shrink-0 text-muted-foreground/70" />
             <span className="truncate">{config.value}</span>
         </div>
     );
@@ -508,7 +508,7 @@ function FilterSearch({ config, urlValue, onCommit }: {
         <div
             className={`relative ${config.className ?? "w-full sm:w-72"}`}
         >
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/70" />
 
             <input
                 type="text"
@@ -516,9 +516,9 @@ function FilterSearch({ config, urlValue, onCommit }: {
                 onChange={(event) => setText(event.target.value)}
                 placeholder={config.placeholder ?? `Search ${config.label.toLowerCase()}...`}
                 aria-label={`Search ${config.label}`}
-                className={`h-10 w-full rounded-xl border pl-10 pr-9  text-sm outline-none transition-all duration-200 placeholder:text-slate-400 focus:ring-4 focus:ring-[#00AEEF]/10 ${active
-                    ? "border-[#00AEEF]/40 bg-[#E5F7FD]/70 text-[#007FAE]"
-                    : "border-slate-200 bg-white text-slate-700 hover:border-slate-300 focus:border-[#00AEEF]/50"
+                className={`h-10 w-full rounded-xl border pl-10 pr-9 text-sm outline-none transition-all duration-200 placeholder:text-muted-foreground/70 focus:ring-4 focus:ring-brand/10 ${active
+                    ? "border-primary/40 bg-secondary/70 text-primary"
+                    : "border-border bg-card text-foreground hover:border-border focus:border-primary/50"
                     }`}
             />
 
@@ -527,7 +527,7 @@ function FilterSearch({ config, urlValue, onCommit }: {
                     type="button"
                     aria-label="Clear search"
                     onClick={() => setText("")}
-                    className="absolute right-2.5 top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-slate-200 hover:text-slate-700"
+                    className="absolute right-2.5 top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground/70 transition-colors hover:bg-slate-200 hover:text-foreground"
                 >
                     <X className="h-3.5 w-3.5" />
                 </button>
@@ -596,17 +596,17 @@ export function DataFilters({
 
     return (
         <div
-            className={`rounded-2xl border border-slate-200 bg-white p-4 shadow-sm ${className ?? ""}`}
+            className={`rounded-xl border border-border bg-card p-4 shadow-sm ${className ?? ""}`}
         >
             <div className="flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-center">
                 {/* Label + active count */}
-                <div className="flex items-center gap-2.5 pr-1 text-sm font-medium text-slate-600">
-                    <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-100 text-slate-500">
+                <div className="flex items-center gap-2.5 pr-1 text-sm font-medium text-muted-foreground">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-muted text-muted-foreground">
                         <SlidersHorizontal className="h-4 w-4" />
                     </span>
                     Filters
                     {activeFilters.length > 0 && (
-                        <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-[#00AEEF] px-1.5 text-[11px] font-semibold text-white shadow-sm">
+                        <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-[11px] font-semibold text-white shadow-sm">
                             {activeFilters.length}
                         </span>
                     )}
@@ -663,9 +663,8 @@ export function DataFilters({
                             type="button"
                             variant="ghost"
                             onClick={resetFilters}
-                            className="h-10 gap-2 rounded-xl px-3 text-slate-500 hover:bg-slate-100 hover:text-slate-800"
                         >
-                            <RotateCcw className="h-4 w-4" />
+                            <RotateCcw />
                             Reset
                         </Button>
                     )}
@@ -675,23 +674,23 @@ export function DataFilters({
 
             {/* Active filter chips */}
             {showChips && activeFilters.length > 0 && (
-                <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
-                    <span className="text-xs font-medium text-slate-400">
+                <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-border pt-3">
+                    <span className="text-xs font-medium text-muted-foreground/70">
                         Active:
                     </span>
 
                     {activeFilters.map((item) => (
                         <span
                             key={item.key}
-                            className="inline-flex items-center gap-1.5 rounded-full border border-[#00AEEF]/30 bg-[#E5F7FD] py-1 pl-3 pr-1.5 text-xs font-medium text-[#007FAE]"
+                            className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-secondary py-1 pl-3 pr-1.5 text-xs font-medium text-primary"
                         >
-                            <span className="text-[#007FAE]/70">{item.label}:</span>
+                            <span className="text-primary/70">{item.label}:</span>
                             {item.text}
                             <button
                                 type="button"
                                 aria-label={`Remove ${item.label} filter`}
                                 onClick={() => setValues({ [item.key]: null })}
-                                className="flex h-4 w-4 items-center justify-center rounded-full transition-colors hover:bg-[#00AEEF]/20"
+                                className="flex h-4 w-4 items-center justify-center rounded-full transition-colors hover:bg-primary/20"
                             >
                                 <X className="h-3 w-3" />
                             </button>

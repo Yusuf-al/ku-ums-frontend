@@ -12,10 +12,10 @@ import RegisteredCourseCard from "../../_components/registered_courses/registere
 function PageSkeleton() {
     return (
         <div className="animate-pulse space-y-6">
-            <div className="h-44 rounded-2xl bg-slate-200" />
+            <div className="h-44 rounded-xl bg-slate-200" />
             <div className="grid gap-5 md:grid-cols-2">
                 {[0, 1, 2, 3].map((i) => (
-                    <div key={i} className="h-72 rounded-2xl bg-slate-100" />
+                    <div key={i} className="h-72 rounded-xl bg-muted" />
                 ))}
             </div>
         </div>
@@ -33,9 +33,9 @@ function MessageCard({
 }) {
     return (
         <div
-            className={`flex flex-col items-center rounded-2xl border border-dashed px-6 py-14 text-center ${tone === "error"
+            className={`flex flex-col items-center rounded-xl border border-dashed px-6 py-14 text-center ${tone === "error"
                 ? "border-red-200 bg-red-50 text-red-700"
-                : "border-slate-300 bg-slate-50/60 text-slate-700"
+                : "border-border bg-muted/50 text-foreground"
                 }`}
         >
             <BookOpen className="mb-3 size-9 opacity-60" />

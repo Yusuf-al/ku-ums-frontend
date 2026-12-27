@@ -68,7 +68,7 @@ interface Discipline {
 // --------------------------------------------------
 
 const selectClass =
-    "flex h-10 w-full appearance-none rounded-md border border-input bg-background px-3 py-2 pr-9 text-sm shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:border-primary disabled:cursor-not-allowed disabled:bg-muted/50 disabled:opacity-60";
+    "flex h-10 w-full appearance-none rounded-lg border border-input bg-background px-3 py-2 pr-9 text-sm shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:border-primary disabled:cursor-not-allowed disabled:bg-muted/50 disabled:opacity-60";
 
 const initialStaffFormData: IStaff = {
     userId: "",
@@ -303,7 +303,7 @@ export default function StaffProfileForm({
                 }}
             >
                 {/* Header */}
-                <div className="relative overflow-hidden rounded-2xl border bg-gradient-to-br from-primary/10 via-primary/5 to-transparent p-6">
+                <div className="relative overflow-hidden rounded-xl border bg-secondary/60 p-6">
                     <div className="flex items-start gap-4">
                         <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm">
                             <Briefcase className="size-6" />
@@ -391,7 +391,7 @@ export default function StaffProfileForm({
                             >
                                 <div
                                     id="schoolId"
-                                    className={`flex h-10 items-center gap-2 rounded-md border border-dashed px-3 text-sm ${selectedSchool
+                                    className={`flex h-10 items-center gap-2 rounded-lg border border-dashed px-3 text-sm ${selectedSchool
                                         ? "border-primary/30 bg-primary/5 font-medium text-foreground"
                                         : "bg-muted/40 text-muted-foreground"
                                         }`}
@@ -677,8 +677,8 @@ export default function StaffProfileForm({
                         isDisabled={isPending || disciplinesLoading}
                         className="sm:min-w-44"
                     >
-                        <ClipboardCheck className="mr-2 size-4" />
-                        Review &amp; Submit
+                        <ClipboardCheck />
+                        Review &amp; submit
                     </Button>
                 </div>
             </form>
@@ -713,7 +713,7 @@ function FormSection({
     children: ReactNode;
 }) {
     return (
-        <section className="overflow-hidden rounded-2xl border bg-card shadow-sm">
+        <section className="overflow-hidden rounded-xl border bg-card shadow-sm">
             <div className="flex items-center gap-3 border-b bg-muted/30 px-6 py-4">
                 <div className="flex size-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
                     {icon}
@@ -918,7 +918,7 @@ function StaffReviewDialog({
                         isDisabled={isLoading}
                         onClick={() => onOpenChange(false)}
                     >
-                        Back to Edit
+                        Back to edit
                     </Button>
 
                     <Button
@@ -927,11 +927,11 @@ function StaffReviewDialog({
                         onClick={onConfirm}
                     >
                         {isLoading ? (
-                            <Loader2 className="mr-2 size-4 animate-spin" />
+                            <Loader2 className="animate-spin" />
                         ) : (
-                            <ClipboardCheck className="mr-2 size-4" />
+                            <ClipboardCheck />
                         )}
-                        Confirm &amp; Create Staff
+                        Confirm &amp; create staff
                     </Button>
                 </div>
             </div>

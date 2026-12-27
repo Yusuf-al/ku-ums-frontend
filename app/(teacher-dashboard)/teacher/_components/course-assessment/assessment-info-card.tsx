@@ -51,7 +51,7 @@ export default function AssessmentInfoCard({ data }: Props) {
                                 >
                                     <span
                                         className={`mr-1.5 h-1.5 w-1.5 rounded-full ${statusStyle.dot}`}
-                                    />
+ />
                                     {formatStatus(assessment.status)}
                                 </Badge>
 
@@ -80,22 +80,22 @@ export default function AssessmentInfoCard({ data }: Props) {
                         icon={<ClipboardList className="h-4 w-4" />}
                         label="Type"
                         value={getAssessmentTypeLabel(assessment.type)}
-                    />
+ />
                     <InfoItem
                         icon={<Award className="h-4 w-4" />}
                         label="Max marks"
                         value={String(toNumber(assessment.maxMarks))}
-                    />
+ />
                     <InfoItem
                         icon={<Users className="h-4 w-4" />}
                         label="Students"
                         value={String(students.length)}
-                    />
+ />
                     <InfoItem
                         icon={<CheckCircle2 className="h-4 w-4" />}
                         label="Marks entered"
                         value={`${marksEntered} / ${students.length}`}
-                    />
+ />
                 </CardContent>
             </Card> */}
 
@@ -135,11 +135,11 @@ function InfoItem({
 }) {
     return (
         <div className="flex min-w-0 items-start gap-3">
-            <div className="rounded-lg bg-slate-100 p-2 text-slate-500">{icon}</div>
+            <div className="rounded-lg bg-muted p-2 text-muted-foreground">{icon}</div>
 
             <div className="min-w-0">
-                <p className="text-xs text-slate-500">{label}</p>
-                <p className="mt-1 break-words text-sm font-semibold text-slate-800">
+                <p className="text-xs text-muted-foreground">{label}</p>
+                <p className="mt-1 break-words text-sm font-semibold text-foreground">
                     {value}
                 </p>
             </div>

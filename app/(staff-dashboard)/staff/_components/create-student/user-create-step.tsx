@@ -286,7 +286,7 @@
 //                                             placeholder="Enter full name"
 //                                             aria-invalid={invalid}
 //                                             className={inputClass}
-//                                         />
+// />
 //                                         {invalid && (
 //                                             <FieldError errors={field.state.meta.errors} />
 //                                         )}
@@ -321,7 +321,7 @@
 //                                             placeholder="name@example.com"
 //                                             aria-invalid={invalid}
 //                                             className={inputClass}
-//                                         />
+// />
 //                                         {invalid && (
 //                                             <FieldError errors={field.state.meta.errors} />
 //                                         )}
@@ -356,7 +356,7 @@
 //                                             placeholder="+8801XXXXXXXXX"
 //                                             aria-invalid={invalid}
 //                                             className={inputClass}
-//                                         />
+// />
 //                                         {invalid && (
 //                                             <FieldError errors={field.state.meta.errors} />
 //                                         )}
@@ -375,7 +375,7 @@
 //                                         value={field.state.value}
 //                                         readOnly
 //                                         className={inputClass}
-//                                     />
+// />
 //                                     <p className="text-xs text-slate-500">
 //                                         This step creates a student account.
 //                                     </p>
@@ -421,7 +421,7 @@
 //                                                 placeholder="Generate or enter a password"
 //                                                 aria-invalid={invalid}
 //                                                 className={inputClass}
-//                                             />
+// />
 
 //                                             <Button
 //                                                 type="button"
@@ -491,7 +491,7 @@
 //                                         src={profileImage}
 //                                         alt="Profile preview"
 //                                         className="h-full w-full object-cover"
-//                                     />
+// />
 //                                 ) : (
 //                                     <UserRound className="h-8 w-8" />
 //                                 )}
@@ -514,7 +514,7 @@
 //                                 onChange={(event) => {
 //                                     handleImageChange(event.target.files?.[0] ?? null);
 //                                 }}
-//                             />
+// />
 
 //                             <div className="flex items-center gap-2">
 //                                 <Button
@@ -644,7 +644,7 @@ const escapeMessage = (error: unknown) =>
     error instanceof Error ? error.message : "Something went wrong.";
 
 const inputClass =
-    "h-11 rounded-xl px-4 border-slate-200 bg-white text-sm text-slate-800 shadow-none transition-all duration-200 placeholder:text-slate-400 hover:border-slate-300 focus-visible:border-[#00AEEF] focus-visible:ring-4 focus-visible:ring-[#00AEEF]/10 aria-invalid:border-red-400 aria-invalid:ring-red-100";
+    "h-11 rounded-xl px-4 border-border bg-card text-sm text-foreground shadow-none transition-shadow duration-200 placeholder:text-muted-foreground/70 hover:border-border focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-brand/10 aria-invalid:border-red-400 aria-invalid:ring-red-100";
 
 export default function UserCreateStep({
     onNext,
@@ -789,18 +789,18 @@ export default function UserCreateStep({
         <div className="mx-auto w-full max-w-4xl space-y-6">
             {/* Page heading */}
             <div className="flex items-start gap-4">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#EAF8FE] text-[#008FC5]">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-secondary text-primary">
                     <UserRound className="h-6 w-6" />
                 </div>
 
                 <div>
-                    <p className="text-sm font-semibold text-[#008FC5]">
+                    <p className="text-sm font-semibold text-primary">
                         KU · User Management
                     </p>
-                    <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
+                    <h2 className="mt-1 text-2xl font-bold tracking-tight text-foreground">
                         Create User Account
                     </h2>
-                    <p className="mt-1 text-sm leading-6 text-slate-500">
+                    <p className="mt-1 text-sm leading-6 text-muted-foreground">
                         Enter the basic account information to continue creating a
                         student profile.
                     </p>
@@ -808,8 +808,8 @@ export default function UserCreateStep({
             </div>
 
             {/* Main form */}
-            <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-                <div className="h-1.5 bg-gradient-to-r from-[#00AEEF] via-[#35BCEB] to-[#F58220]" />
+            <div className="overflow-hidden rounded-xl border border-border bg-card shadow-sm">
+                <div className="h-1.5 bg-primary" />
 
                 <form
                     className="space-y-7 p-5 sm:p-8"
@@ -820,10 +820,10 @@ export default function UserCreateStep({
                     }}
                 >
                     <div>
-                        <h3 className="text-base font-semibold text-slate-900">
+                        <h3 className="text-base font-semibold text-foreground">
                             Account information
                         </h3>
-                        <p className="mt-1 text-sm text-slate-500">
+                        <p className="mt-1 text-sm text-muted-foreground">
                             Provide the user&apos;s contact details and account credentials.
                         </p>
                     </div>
@@ -839,7 +839,7 @@ export default function UserCreateStep({
                                 return (
                                     <Field data-invalid={invalid} className="gap-2">
                                         <FieldLabel htmlFor={field.name}>
-                                            Full name <span className="text-[#F58220]">*</span>
+                                            Full name <span className="text-highlight">*</span>
                                         </FieldLabel>
                                         <Input
                                             id={field.name}
@@ -873,7 +873,7 @@ export default function UserCreateStep({
                                 return (
                                     <Field data-invalid={invalid} className="gap-2">
                                         <FieldLabel htmlFor={field.name}>
-                                            Email address <span className="text-[#F58220]">*</span>
+                                            Email address <span className="text-highlight">*</span>
                                         </FieldLabel>
                                         <Input
                                             id={field.name}
@@ -944,7 +944,7 @@ export default function UserCreateStep({
                                         readOnly
                                         className={inputClass}
                                     />
-                                    <p className="text-xs text-slate-500">
+                                    <p className="text-xs text-muted-foreground">
                                         This step creates a student account.
                                     </p>
                                 </Field>
@@ -953,12 +953,12 @@ export default function UserCreateStep({
                     </FieldGroup>
 
                     {/* Password */}
-                    <div className="space-y-3 rounded-2xl border border-slate-200 bg-slate-50/70 p-4 sm:p-5">
+                    <div className="space-y-3 rounded-xl border border-border bg-muted/50 p-4 sm:p-5">
                         <div>
-                            <h3 className="text-sm font-semibold text-slate-900">
+                            <h3 className="text-sm font-semibold text-foreground">
                                 Account password
                             </h3>
-                            <p className="mt-1 text-xs leading-5 text-slate-500">
+                            <p className="mt-1 text-xs leading-5 text-muted-foreground">
                                 Generate a strong temporary password for this account.
                             </p>
                         </div>
@@ -995,9 +995,8 @@ export default function UserCreateStep({
                                                 type="button"
                                                 variant="outline"
                                                 onClick={handleGeneratePassword}
-                                                className="h-11 gap-2 border-[#00AEEF]/40 bg-white text-[#008FC5] hover:bg-[#EAF8FE] hover:text-[#007DAE]"
                                             >
-                                                <RefreshCcw className="h-4 w-4" />
+                                                <RefreshCcw />
                                                 Generate
                                             </Button>
                                         </div>
@@ -1012,7 +1011,6 @@ export default function UserCreateStep({
                                                 variant="ghost"
                                                 size="sm"
                                                 onClick={() => setShowPassword((current) => !current)}
-                                                className="px-2 text-slate-600 hover:text-[#008FC5]"
                                             >
                                                 {showPassword ? "Hide password" : "Show password"}
                                             </Button>
@@ -1023,12 +1021,11 @@ export default function UserCreateStep({
                                                 size="sm"
                                                 onClick={handleCopyPassword}
                                                 isDisabled={!field.state.value}
-                                                className="gap-2 px-2 text-slate-600 hover:text-[#008FC5]"
                                             >
                                                 {copied ? (
-                                                    <Check className="h-4 w-4 text-emerald-600" />
+                                                    <Check className="text-emerald-600" />
                                                 ) : (
-                                                    <Copy className="h-4 w-4" />
+                                                    <Copy />
                                                 )}
                                                 {copied ? "Copied" : "Copy password"}
                                             </Button>
@@ -1048,8 +1045,8 @@ export default function UserCreateStep({
                                 <Field className="gap-2">
                                     <FieldLabel htmlFor={field.name}>Profile image</FieldLabel>
 
-                                    <div className="flex flex-col gap-4 rounded-2xl border border-dashed border-slate-300 p-4 sm:flex-row sm:items-center">
-                                        <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full border border-slate-200 bg-[#EAF8FE] text-[#008FC5]">
+                                    <div className="flex flex-col gap-4 rounded-xl border border-dashed border-border p-4 sm:flex-row sm:items-center">
+                                        <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full border border-border bg-secondary text-primary">
                                             {imagePreview ? (
                                                 // eslint-disable-next-line @next/next/no-img-element
                                                 <img
@@ -1063,17 +1060,17 @@ export default function UserCreateStep({
                                         </div>
 
                                         <div className="min-w-0 flex-1">
-                                            <p className="text-sm font-semibold text-slate-800">
+                                            <p className="text-sm font-semibold text-foreground">
                                                 Upload a profile photo
                                             </p>
 
                                             {imageFile ? (
-                                                <p className="mt-1 truncate text-xs text-slate-600">
+                                                <p className="mt-1 truncate text-xs text-muted-foreground">
                                                     {imageFile.name} ·{" "}
                                                     {(imageFile.size / 1024 / 1024).toFixed(2)} MB
                                                 </p>
                                             ) : (
-                                                <p className="mt-1 text-xs text-slate-500">
+                                                <p className="mt-1 text-xs text-muted-foreground">
                                                     JPG, JPEG or PNG · Maximum {MAX_FILE_SIZE} MB
                                                 </p>
                                             )}
@@ -1085,7 +1082,7 @@ export default function UserCreateStep({
                                             name={field.name}
                                             type="file"
                                             accept="image/jpeg,image/jpg,image/png"
-                                            className="sr-only"
+                                            className="hidden"
                                             onChange={(e) => {
                                                 const file = e.target.files?.[0] ?? null;
 
@@ -1115,9 +1112,8 @@ export default function UserCreateStep({
                                                 type="button"
                                                 variant="outline"
                                                 onClick={() => fileInputRef.current?.click()}
-                                                className="h-10 gap-2 border-[#00AEEF]/40 hover:bg-[#EAF8FE]"
                                             >
-                                                <ImagePlus className="h-4 w-4 text-[#008FC5]" />
+                                                <ImagePlus className="text-primary" />
                                                 {imageFile ? "Change image" : "Choose image"}
                                             </Button>
 
@@ -1132,9 +1128,8 @@ export default function UserCreateStep({
                                                         setImagePreview(null);
                                                         setSaved(false);
                                                     }}
-                                                    className="text-slate-500 hover:bg-orange-50 hover:text-[#F58220]"
                                                 >
-                                                    <X className="h-4 w-4" />
+                                                    <X />
                                                 </Button>
                                             )}
                                         </div>
@@ -1149,9 +1144,9 @@ export default function UserCreateStep({
                     </form.Field>
 
                     {/* Security note */}
-                    <div className="flex items-start gap-3 rounded-xl border border-[#00AEEF]/20 bg-[#EAF8FE]/60 p-4">
-                        <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#008FC5]" />
-                        <p className="text-xs leading-5 text-slate-600">
+                    <div className="flex items-start gap-3 rounded-xl border border-primary/20 bg-secondary/60 p-4">
+                        <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
+                        <p className="text-xs leading-5 text-muted-foreground">
                             Your draft is saved only in this browser. The password and
                             profile image are intentionally excluded from localStorage.
                             The image is uploaded when you save the account.
@@ -1165,7 +1160,7 @@ export default function UserCreateStep({
                             aria-live="polite"
                             className={`rounded-xl border p-3 text-sm ${saved
                                 ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-                                : "border-slate-200 bg-slate-50 text-slate-600"
+                                : "border-border bg-muted/50 text-muted-foreground"
                                 }`}
                         >
                             {statusMessage}
@@ -1173,12 +1168,11 @@ export default function UserCreateStep({
                     )}
 
                     {/* Actions */}
-                    <div className="flex flex-col-reverse gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="flex flex-col-reverse gap-3 border-t border-border pt-5 sm:flex-row sm:items-center sm:justify-between">
                         <Button
                             type="button"
                             variant="ghost"
                             onClick={clearDraft}
-                            className="text-slate-500 hover:bg-orange-50 hover:text-[#F58220]"
                         >
                             Clear saved draft
                         </Button>
@@ -1186,9 +1180,8 @@ export default function UserCreateStep({
                         <Button
                             type="submit"
                             isDisabled={isSubmitting || creating}
-                            className="h-11 bg-[#00AEEF] px-6 font-semibold text-white shadow-sm hover:bg-[#0098D1]"
                         >
-                            {isSubmitting || creating ? "Saving..." : "Save & Continue"}
+                            {isSubmitting || creating ? "Saving..." : "Save & continue"}
                         </Button>
                     </div>
                 </form>

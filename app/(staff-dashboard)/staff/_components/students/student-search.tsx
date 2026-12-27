@@ -48,7 +48,7 @@ export function StudentSearch() {
         <div className="group relative w-full">
             <Search
                 aria-hidden="true"
-                className="pointer-events-none absolute left-4 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-slate-400 transition-colors duration-200 group-focus-within:text-[#00AEEF]"
+                className="pointer-events-none absolute left-4 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-muted-foreground/70 transition-colors duration-200 group-focus-within:text-primary"
             />
 
             <Input
@@ -64,24 +64,24 @@ export function StudentSearch() {
                 placeholder="Search by name, email, student ID or discipline"
                 aria-label="Search students"
                 autoComplete="off"
-                className="h-12 rounded-xl border-slate-200 bg-slate-50/60 pl-11 pr-12 text-sm text-slate-800 shadow-none transition-all duration-200 placeholder:text-slate-400 hover:border-slate-300 hover:bg-white focus-visible:border-[#00AEEF] focus-visible:bg-white focus-visible:ring-4 focus-visible:ring-[#00AEEF]/10 [&::-webkit-search-cancel-button]:hidden"
+                className="bg-muted/50 pl-11 pr-12 duration-200 [&::-webkit-search-cancel-button]:hidden"
             />
 
             {value ? (
                 <Button
                     type="button"
                     variant="ghost"
-                    size="icon"
+                    size="icon-sm"
                     onClick={clear}
                     aria-label="Clear search"
-                    className="absolute right-2 top-1/2 h-8 w-8 -translate-y-1/2 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                    className="absolute right-2 top-1/2 w-8 -translate-y-1/2"
                 >
-                    <X className="h-4 w-4" />
+                    <X />
                 </Button>
             ) : (
                 <kbd
                     aria-hidden="true"
-                    className="pointer-events-none absolute right-3.5 top-1/2 hidden -translate-y-1/2 select-none items-center rounded-md border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-medium text-slate-400 sm:inline-flex"
+                    className="pointer-events-none absolute right-3.5 top-1/2 hidden -translate-y-1/2 select-none items-center rounded-lg border border-border bg-card px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground/70 sm:inline-flex"
                 >
                     Search
                 </kbd>

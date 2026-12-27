@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { Building2, Eye, Mail, MapPin, Phone, UsersRound } from "lucide-react";
 
 import { Card } from "@/components/ui/card";
@@ -10,6 +9,7 @@ import type { ITeacherProfile } from "@/types/teacher.types";
 import { ACCOUNT_STATUS_OPTIONS, DESIGNATION_OPTIONS } from "../../dashboard/teachers/page";
 import { getInitials } from "../../dashboard/offered-courses/offered-course-utils";
 import { formatDate } from "@/lib/formateDate";
+import ButtonLink from "@/components/shared/ButtonLink";
 
 interface TeacherTableProps {
     teachers: ITeacherProfile[];
@@ -24,7 +24,7 @@ const getAccountStatusLabel = (value?: string | null) =>
 const STATUS_STYLES: Record<string, string> = {
     ACTIVE: "bg-emerald-50 text-emerald-700 ring-emerald-600/25",
     ON_LEAVE: "bg-amber-50 text-amber-700 ring-amber-600/25",
-    RESIGNED: "bg-slate-100 text-slate-600 ring-slate-500/25",
+    RESIGNED: "bg-muted text-muted-foreground ring-slate-500/25",
     TERMINATED: "bg-red-50 text-red-700 ring-red-600/25",
 };
 
@@ -38,7 +38,7 @@ function TeacherAvatar({ name, src }: { name: string; src?: string | null }) {
     const [failed, setFailed] = useState(false);
 
     return (
-        <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#E5F7FD] text-xs font-bold text-[#007FAE] ring-2 ring-white">
+        <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-secondary text-xs font-bold text-primary ring-2 ring-white">
             {src && !failed ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
@@ -57,11 +57,11 @@ function TeacherAvatar({ name, src }: { name: string; src?: string | null }) {
 function EmptyState() {
     return (
         <div className="flex flex-col items-center px-6 py-16 text-center">
-            <div className="rounded-full bg-slate-100 p-4 text-slate-400">
+            <div className="rounded-full bg-muted p-4 text-muted-foreground/70">
                 <UsersRound className="h-6 w-6" />
             </div>
-            <h2 className="mt-4 text-base font-semibold text-[#17364D]">No teachers found</h2>
-            <p className="mt-1.5 max-w-sm text-sm text-slate-500">
+            <h2 className="mt-4 text-base font-semibold text-foreground">No teachers found</h2>
+            <p className="mt-1.5 max-w-sm text-sm text-muted-foreground">
                 Try changing the search or filters, or create a new teacher.
             </p>
         </div>
@@ -69,17 +69,17 @@ function EmptyState() {
 }
 
 const headCell =
-    "px-5 py-3.5 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500";
+    "px-5 py-3.5 text-left text-[11px] font-bold text-muted-foreground";
 
 export default function TeacherTable({ teachers }: TeacherTableProps) {
     return (
-        <Card className="overflow-hidden rounded-2xl border-slate-200/70 p-0 shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
+        <Card className="p-0">
             {teachers.length === 0 ? (
                 <EmptyState />
             ) : (
                 <div className="overflow-x-auto">
                     <table className="w-full min-w-[960px] border-collapse text-sm">
-                        <thead className="border-b border-slate-100 bg-slate-50/80">
+                        <thead className="border-b border-border bg-muted/50">
                             <tr>
                                 <th className={headCell}>Teacher</th>
                                 <th className={headCell}>Contact</th>
@@ -90,9 +90,9 @@ export default function TeacherTable({ teachers }: TeacherTableProps) {
                             </tr>
                         </thead>
 
-                        <tbody className="divide-y divide-slate-100">
+                        <tbody className="divide-y divide-border">
                             {teachers.map((teacher) => (
-                                <tr key={teacher.id} className="transition-colors hover:bg-slate-50/70">
+                                <tr key={teacher.id} className="transition-colors hover:bg-muted/50">
                                     {/* Teacher: name, ID, designation */}
                                     <td className="px-5 py-4">
                                         <div className="flex items-center gap-3">
@@ -101,15 +101,15 @@ export default function TeacherTable({ teachers }: TeacherTableProps) {
                                                 src={teacher.user.profileImage}
                                             />
                                             <div className="min-w-0">
-                                                <p className="truncate font-bold text-[#17364D]">
+                                                <p className="truncate font-bold text-foreground">
                                                     {teacher.user.name}
                                                 </p>
                                                 {teacher.employeeOId && (
-                                                    <p className="mt-0.5 font-mono text-[11px] font-semibold text-slate-400">
+                                                    <p className="mt-0.5 font-mono text-[11px] font-semibold text-muted-foreground/70">
                                                         ID: {teacher.employeeOId}
                                                     </p>
                                                 )}
-                                                <p className="mt-0.5 truncate text-xs font-semibold text-[#007FAE]">
+                                                <p className="mt-0.5 truncate text-xs font-semibold text-primary">
                                                     {getDesignationLabel(teacher.designation) ?? "—"}
                                                 </p>
                                             </div>
@@ -118,21 +118,21 @@ export default function TeacherTable({ teachers }: TeacherTableProps) {
 
                                     {/* Contact: phone, email, office location */}
                                     <td className="px-5 py-4">
-                                        <div className="space-y-1 text-xs text-slate-600">
+                                        <div className="space-y-1 text-xs text-muted-foreground">
                                             <p className="flex items-center gap-1.5">
-                                                <Phone className="size-3.5 shrink-0 text-slate-400" />
-                                                <span className="text-slate-700">
+                                                <Phone className="size-3.5 shrink-0 text-muted-foreground/70" />
+                                                <span className="text-foreground">
                                                     {teacher.user.phone || "—"}
                                                 </span>
                                             </p>
                                             <p className="flex items-center gap-1.5">
-                                                <Mail className="size-3.5 shrink-0 text-slate-400" />
+                                                <Mail className="size-3.5 shrink-0 text-muted-foreground/70" />
                                                 <span className="max-w-[200px] truncate">
                                                     {teacher.user.email || "—"}
                                                 </span>
                                             </p>
                                             <p className="flex items-center gap-1.5">
-                                                <MapPin className="size-3.5 shrink-0 text-slate-400" />
+                                                <MapPin className="size-3.5 shrink-0 text-muted-foreground/70" />
                                                 <span className="max-w-[200px] truncate">
                                                     {teacher.officeLocation || "—"}
                                                 </span>
@@ -144,12 +144,12 @@ export default function TeacherTable({ teachers }: TeacherTableProps) {
                                     <td className="px-5 py-4">
                                         {teacher.discipline ? (
                                             <>
-                                                <p className="max-w-[240px] break-words font-semibold text-slate-800">
+                                                <p className="max-w-[240px] break-words font-semibold text-foreground">
                                                     {cleanName(teacher.discipline.name)}
                                                 </p>
                                                 {teacher.school?.name && (
-                                                    <p className="mt-1 flex max-w-[240px] items-center gap-1.5 text-xs text-slate-500">
-                                                        <Building2 className="size-3.5 shrink-0 text-slate-400" />
+                                                    <p className="mt-1 flex max-w-[240px] items-center gap-1.5 text-xs text-muted-foreground">
+                                                        <Building2 className="size-3.5 shrink-0 text-muted-foreground/70" />
                                                         <span className="truncate">{teacher.school.name}</span>
                                                     </p>
                                                 )}
@@ -162,7 +162,7 @@ export default function TeacherTable({ teachers }: TeacherTableProps) {
                                     {/* Status */}
                                     <td className="px-5 py-4">
                                         <span
-                                            className={`inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide ring-1 ring-inset ${STATUS_STYLES[teacher.employmentStatus] ?? STATUS_STYLES.RESIGNED
+                                            className={`inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-bold ring-1 ring-inset ${STATUS_STYLES[teacher.employmentStatus] ?? STATUS_STYLES.RESIGNED
                                                 }`}
                                         >
                                             {getAccountStatusLabel(teacher.employmentStatus)}
@@ -170,19 +170,18 @@ export default function TeacherTable({ teachers }: TeacherTableProps) {
                                     </td>
 
                                     {/* Joined */}
-                                    <td className="whitespace-nowrap px-5 py-4 text-slate-700">
+                                    <td className="whitespace-nowrap px-5 py-4 text-foreground">
                                         {formatDate(teacher.joiningDate)}
                                     </td>
 
                                     {/* View profile */}
                                     <td className="px-5 py-4 text-right">
-                                        <Link
+                                        <ButtonLink variant="outline" size="sm"
                                             href={getProfileHref(teacher.id)}
-                                            className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-[#007FAE] transition-colors hover:border-[#007FAE]/40 hover:bg-[#E5F7FD]"
                                         >
-                                            <Eye className="size-3.5" />
+                                            <Eye />
                                             View profile
-                                        </Link>
+                                        </ButtonLink>
                                     </td>
                                 </tr>
                             ))}

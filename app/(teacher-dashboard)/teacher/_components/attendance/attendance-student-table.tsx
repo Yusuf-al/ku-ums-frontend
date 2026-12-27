@@ -77,8 +77,8 @@ export default function AttendanceStudentTable({
                         variant="outline"
                         onClick={onMarkAllPresent}
                     >
-                        <CheckCheck className="mr-2 h-4 w-4" />
-                        Mark All as Present
+                        <CheckCheck />
+                        Mark all as present
                     </Button>
                 )}
             </div>
@@ -158,7 +158,7 @@ export default function AttendanceStudentTable({
                                                     })
                                                 }
                                                 aria-label={`View attendance history of ${student.user.name}`}
-                                                className={`rounded-lg border px-3 py-1.5 text-left hover:border-cyan-600 ${total ? level.bg : ""}`}
+                                                className={`rounded-lg border px-3 py-1.5 text-left hover:border-primary ${total ? level.bg : ""}`}
                                             >
                                                 {summaryState === "loading" ? (
                                                     <span className="text-muted-foreground">Loading...</span>

@@ -19,7 +19,7 @@ export default function ResultSummaryCards({ stats }: { stats: ResultStats }) {
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
             <StatCard
                 icon={<Users className="h-5 w-5" />}
-                tone="bg-cyan-50 text-cyan-700"
+                tone="bg-secondary text-primary"
                 label="Registered students"
                 value={String(stats.total)}
             />
@@ -37,7 +37,7 @@ export default function ResultSummaryCards({ stats }: { stats: ResultStats }) {
             />
             <StatCard
                 icon={<Lock className="h-5 w-5" />}
-                tone="bg-slate-100 text-slate-600"
+                tone="bg-muted text-muted-foreground"
                 label="Finalized"
                 value={String(stats.finalized)}
             />
@@ -63,12 +63,12 @@ function StatCard({
     value: string;
 }) {
     return (
-        <Card className="rounded-2xl border-slate-200 shadow-sm">
+        <Card className="gap-0 py-0">
             <CardContent className="flex items-center gap-3 p-4">
                 <div className={`rounded-xl p-2.5 ${tone}`}>{icon}</div>
                 <div className="min-w-0">
-                    <p className="truncate text-xs text-slate-500">{label}</p>
-                    <p className="mt-0.5 text-lg font-bold text-slate-900">{value}</p>
+                    <p className="truncate text-xs text-muted-foreground">{label}</p>
+                    <p className="mt-0.5 text-lg font-bold text-foreground">{value}</p>
                 </div>
             </CardContent>
         </Card>

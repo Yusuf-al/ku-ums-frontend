@@ -5,6 +5,7 @@ import {
   getTeacherAssignCoursesApi,
   getTeacherAssignedStudentsApi,
   getTeacherClassScheduleApi,
+  getTeacherProfileApi,
   getTeacherSelfProfileApi,
 } from "@/api/teacher.api"
 import {
@@ -45,6 +46,16 @@ export function useTeacherProfile() {
     queryFn: getTeacherSelfProfileApi,
     retry: false,
     refetchOnWindowFocus: false,
+  })
+}
+
+/** Any teacher's profile. For staff and super admins. */
+export function useTeacherProfileById(teacherId: string) {
+  return useQuery({
+    queryKey: ["teacher-profile", teacherId],
+    queryFn: () => getTeacherProfileApi(teacherId),
+    enabled: !!teacherId,
+    retry: false,
   })
 }
 

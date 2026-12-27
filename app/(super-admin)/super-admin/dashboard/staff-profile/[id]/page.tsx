@@ -1,9 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { useParams } from "next/navigation";
 import {
-    ArrowLeft,
     Mail,
     Phone,
     Building2,
@@ -25,6 +23,9 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { staffData } from "../../../_components/manage_staff/staff-data";
+import ButtonLink from "@/components/shared/ButtonLink";
+import BackButton from "@/components/shared/BackButton";
+import { formatStatus } from "@/lib/formatStatus";
 
 
 
@@ -46,23 +47,20 @@ export default function StaffProfilePage() {
     if (!staff) {
         return (
             <main className="mx-auto max-w-3xl p-6 lg:p-8">
-                <Card className="rounded-2xl border-slate-200 shadow-sm">
+                <Card className="gap-0 py-0">
                     <CardContent className="py-16 text-center">
                         <UserRound className="mx-auto h-10 w-10 text-slate-300" />
 
-                        <h1 className="mt-4 text-lg font-bold text-[#17364D]">
+                        <h1 className="mt-4 text-lg font-bold text-foreground">
                             Staff member not found
                         </h1>
 
-                        <p className="mt-2 text-sm text-slate-500">
+                        <p className="mt-2 text-sm text-muted-foreground">
                             No demo staff profile matches this ID.
                         </p>
 
-                        <Button className="mt-5 rounded-xl">
-                            <Link href="/superadmin/dashboard/manage-staff">
-                                Back to Staff Directory
-                            </Link>
-                        </Button>
+                        <ButtonLink href="/super-admin/dashboard/manage-staff" className="mt-5">Back to staff directory
+                            </ButtonLink>
                     </CardContent>
                 </Card>
             </main>
@@ -71,47 +69,41 @@ export default function StaffProfilePage() {
 
     const statusStyle = {
         ACTIVE: "bg-emerald-50 text-emerald-700 border-emerald-200",
-        INACTIVE: "bg-slate-100 text-slate-600 border-slate-200",
+        INACTIVE: "bg-muted text-muted-foreground border-border",
         SUSPENDED: "bg-red-50 text-red-700 border-red-200",
     }[staff.status];
 
     return (
         <main className="mx-auto max-w-[1400px] space-y-6 p-4 sm:p-6 lg:p-8">
             {/* Back navigation */}
-            <Link
-                href="/superadmin/dashboard/manage-staff"
-                className="inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-[#007FAE]"
-            >
-                <ArrowLeft size={16} />
-                Back to Staff
-            </Link>
+            <BackButton href="/super-admin/dashboard/manage-staff">Back to staff</BackButton>
 
             {/* Profile header */}
-            <Card className="overflow-hidden rounded-2xl border-slate-200/80 shadow-sm">
-                <div className="h-2 bg-gradient-to-r from-[#006D9E] via-[#00AEEF] to-[#32B9E9]" />
+            <Card className="gap-0 py-0">
+                <div className="h-2 bg-hero" />
 
                 <CardContent className="p-5 sm:p-7">
                     <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
                         <div className="flex items-center gap-4">
                             <Avatar className="h-16 w-16">
-                                <AvatarFallback className="bg-[#E5F7FD] text-lg font-bold text-[#007FAE]">
+                                <AvatarFallback className="bg-secondary text-lg font-bold text-primary">
                                     {getInitials(staff.name)}
                                 </AvatarFallback>
                             </Avatar>
 
                             <div className="min-w-0">
-                                <h1 className="text-xl font-bold text-[#123B59] sm:text-2xl">
+                                <h1 className="text-2xl font-bold tracking-tight text-foreground">
                                     {staff.name}
                                 </h1>
 
-                                <p className="mt-1 text-sm text-slate-500">
+                                <p className="mt-1 text-sm text-muted-foreground">
                                     {staff.designation}
                                 </p>
 
                                 <div className="mt-2 flex flex-wrap items-center gap-2">
                                     <Badge
                                         variant="outline"
-                                        className="border-[#BDEAF8] bg-[#F2FAFD] text-[#007FAE]"
+                                        className="border-[#BDEAF8] bg-secondary text-primary"
                                     >
                                         {staff.employeeId}
                                     </Badge>
@@ -120,7 +112,7 @@ export default function StaffProfilePage() {
                                         variant="outline"
                                         className={statusStyle}
                                     >
-                                        {staff.status}
+                                        {formatStatus(staff.status)}
                                     </Badge>
                                 </div>
                             </div>
@@ -128,11 +120,10 @@ export default function StaffProfilePage() {
 
                         <Button
                             variant="outline"
-                            className="rounded-xl"
                             isDisabled
                         //title="Connect this action to your update-staff API"
                         >
-                            Edit Profile
+                            Edit profile
                         </Button>
                     </div>
                 </CardContent>
@@ -142,19 +133,19 @@ export default function StaffProfilePage() {
             <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-3">
                 <div className="space-y-6 xl:col-span-2">
                     {/* Personal information */}
-                    <Card className="rounded-2xl border-slate-200/80 shadow-sm">
+                    <Card>
                         <CardHeader>
                             <div className="flex items-center gap-3">
-                                <div className="rounded-xl bg-[#E5F7FD] p-2.5 text-[#007FAE]">
+                                <div className="rounded-xl bg-secondary p-2.5 text-primary">
                                     <UserRound size={20} />
                                 </div>
 
                                 <div>
-                                    <CardTitle className="text-base text-[#17364D]">
+                                    <CardTitle className="text-base text-foreground">
                                         Personal Information
                                     </CardTitle>
 
-                                    <p className="mt-1 text-xs text-slate-500">
+                                    <p className="mt-1 text-xs text-muted-foreground">
                                         Staff contact information
                                     </p>
                                 </div>
@@ -189,19 +180,19 @@ export default function StaffProfilePage() {
                     </Card>
 
                     {/* Organizational assignment */}
-                    <Card className="rounded-2xl border-slate-200/80 shadow-sm">
+                    <Card>
                         <CardHeader>
                             <div className="flex items-center gap-3">
-                                <div className="rounded-xl bg-[#E4F7EF] p-2.5 text-emerald-700">
+                                <div className="rounded-xl bg-emerald-50 p-2.5 text-emerald-700">
                                     <Building2 size={20} />
                                 </div>
 
                                 <div>
-                                    <CardTitle className="text-base text-[#17364D]">
+                                    <CardTitle className="text-base text-foreground">
                                         Organizational Assignment
                                     </CardTitle>
 
-                                    <p className="mt-1 text-xs text-slate-500">
+                                    <p className="mt-1 text-xs text-muted-foreground">
                                         University organizational placement
                                     </p>
                                 </div>
@@ -236,19 +227,19 @@ export default function StaffProfilePage() {
                     </Card>
 
                     {/* Authority */}
-                    <Card className="rounded-2xl border-slate-200/80 shadow-sm">
+                    <Card>
                         <CardHeader>
                             <div className="flex items-center gap-3">
-                                <div className="rounded-xl bg-[#F0EDFF] p-2.5 text-[#7C6CE0]">
+                                <div className="rounded-xl bg-violet-50 p-2.5 text-violet-600">
                                     <ShieldCheck size={20} />
                                 </div>
 
                                 <div>
-                                    <CardTitle className="text-base text-[#17364D]">
+                                    <CardTitle className="text-base text-foreground">
                                         Authority Assignment
                                     </CardTitle>
 
-                                    <p className="mt-1 text-xs text-slate-500">
+                                    <p className="mt-1 text-xs text-muted-foreground">
                                         Assigned administrative responsibility
                                     </p>
                                 </div>
@@ -256,16 +247,16 @@ export default function StaffProfilePage() {
                         </CardHeader>
 
                         <CardContent>
-                            <div className="rounded-xl border border-slate-100 p-4">
-                                <p className="text-xs text-slate-500">
+                            <div className="rounded-xl border border-border p-4">
+                                <p className="text-xs text-muted-foreground">
                                     Assigned Authority
                                 </p>
 
-                                <p className="mt-2 text-sm font-semibold text-[#17364D]">
+                                <p className="mt-2 text-sm font-semibold text-foreground">
                                     {staff.authority}
                                 </p>
 
-                                <p className="mt-2 text-xs leading-5 text-slate-500">
+                                <p className="mt-2 text-xs leading-5 text-muted-foreground">
                                     This is illustrative profile data. Actual authority
                                     assignments should come from your StaffAuthority
                                     relationship.
@@ -277,9 +268,9 @@ export default function StaffProfilePage() {
 
                 {/* Right side */}
                 <div className="space-y-6">
-                    <Card className="rounded-2xl border-slate-200/80 shadow-sm">
+                    <Card>
                         <CardHeader>
-                            <CardTitle className="text-base text-[#17364D]">
+                            <CardTitle className="text-base text-foreground">
                                 Account Information
                             </CardTitle>
                         </CardHeader>
@@ -288,7 +279,7 @@ export default function StaffProfilePage() {
                             <InfoItem
                                 icon={<UserRound size={17} />}
                                 label="Account Status"
-                                value={staff.status}
+                                value={formatStatus(staff.status)}
                             />
 
                             <InfoItem
@@ -303,12 +294,12 @@ export default function StaffProfilePage() {
                                 value={staff.id}
                             />
 
-                            <div className="border-t border-slate-100 pt-4">
-                                <p className="text-xs font-semibold text-[#17364D]">
+                            <div className="border-t border-border pt-4">
+                                <p className="text-xs font-semibold text-foreground">
                                     Permissions
                                 </p>
 
-                                <p className="mt-2 text-xs leading-5 text-slate-500">
+                                <p className="mt-2 text-xs leading-5 text-muted-foreground">
                                     No permission records are connected to this demo
                                     profile. Connect your permission API to display
                                     actual access.
@@ -317,9 +308,9 @@ export default function StaffProfilePage() {
                         </CardContent>
                     </Card>
 
-                    <Card className="rounded-2xl border-slate-200/80 shadow-sm">
+                    <Card>
                         <CardHeader>
-                            <CardTitle className="text-base text-[#17364D]">
+                            <CardTitle className="text-base text-foreground">
                                 Administrative Actions
                             </CardTitle>
                         </CardHeader>
@@ -327,32 +318,32 @@ export default function StaffProfilePage() {
                         <CardContent className="space-y-3">
                             <Button
                                 variant="outline"
-                                className="w-full justify-start rounded-xl"
+                                className="w-full justify-start"
                                 isDisabled
                             >
-                                <ShieldCheck size={16} className="mr-2" />
-                                Manage Authority
+                                <ShieldCheck />
+                                Manage authority
                             </Button>
 
                             <Button
                                 variant="outline"
-                                className="w-full justify-start rounded-xl"
+                                className="w-full justify-start"
                                 isDisabled
                             >
-                                <KeyRound size={16} className="mr-2" />
-                                Manage Permissions
+                                <KeyRound />
+                                Manage permissions
                             </Button>
 
                             <Button
                                 variant="outline"
-                                className="w-full justify-start rounded-xl"
+                                className="w-full justify-start"
                                 isDisabled
                             >
-                                <UserRound size={16} className="mr-2" />
-                                Change Account Status
+                                <UserRound />
+                                Change account status
                             </Button>
 
-                            <p className="text-[11px] leading-5 text-slate-400">
+                            <p className="text-[11px] leading-5 text-muted-foreground/70">
                                 These actions are isDisabled until the corresponding
                                 backend operations and authorization checks are
                                 implemented.
@@ -376,14 +367,14 @@ function InfoItem({
 }) {
     return (
         <div className="flex min-w-0 items-start gap-3">
-            <div className="rounded-lg bg-slate-100 p-2 text-slate-500">
+            <div className="rounded-lg bg-muted p-2 text-muted-foreground">
                 {icon}
             </div>
 
             <div className="min-w-0">
-                <p className="text-xs text-slate-500">{label}</p>
+                <p className="text-xs text-muted-foreground">{label}</p>
 
-                <p className="mt-1 break-words text-sm font-semibold text-slate-800">
+                <p className="mt-1 break-words text-sm font-semibold text-foreground">
                     {value}
                 </p>
             </div>

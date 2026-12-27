@@ -120,14 +120,14 @@ export function MultipleStatusModal({ open, onClose }: MultipleStatusModalProps)
                 aria-modal="true"
                 aria-labelledby="bulk-status-title"
                 onClick={(e) => e.stopPropagation()}
-                className="flex max-h-[90vh] w-full max-w-2xl flex-col rounded-2xl bg-white shadow-xl"
+                className="flex max-h-[90vh] w-full max-w-2xl flex-col rounded-2xl bg-card shadow-xl"
             >
                 {/* Header */}
                 <div className="flex items-start justify-between gap-4 border-b p-5">
                     <div>
                         <h2
                             id="bulk-status-title"
-                            className="text-lg font-semibold text-[#075477]"
+                            className="text-lg font-semibold text-secondary-foreground"
                         >
                             Multiple Registration Status Update
                         </h2>
@@ -136,15 +136,14 @@ export function MultipleStatusModal({ open, onClose }: MultipleStatusModalProps)
                         </p>
                     </div>
 
-                    <button
+                    <Button variant="ghost" size="icon-sm"
                         type="button"
                         onClick={handleClose}
-                        disabled={isUpdating}
+                        isDisabled={isUpdating}
                         aria-label="Close"
-                        className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-slate-100 hover:text-foreground disabled:opacity-50"
                     >
-                        <X className="h-5 w-5" />
-                    </button>
+                        <X />
+                    </Button>
                 </div>
 
                 {/* Body */}
@@ -165,7 +164,7 @@ export function MultipleStatusModal({ open, onClose }: MultipleStatusModalProps)
                             value={status}
                             onChange={(e) => setStatus(e.target.value as StatusValue)}
                             aria-label="Status"
-                            className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-[#00AEEF]/40 sm:w-[160px]"
+                            className="h-10 w-full rounded-lg border border-input bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-brand/40 sm:w-[160px]"
                         >
                             <option value="APPROVED">Approve</option>
                             <option value="REJECTED">Reject</option>
@@ -185,7 +184,7 @@ export function MultipleStatusModal({ open, onClose }: MultipleStatusModalProps)
                     <div className="max-h-[360px] overflow-y-auto rounded-lg border">
                         {isPending ? (
                             <div className="flex h-32 items-center justify-center">
-                                <Loader2 className="h-6 w-6 animate-spin text-[#00AEEF]" />
+                                <Loader2 className="h-6 w-6 animate-spin text-primary" />
                             </div>
                         ) : visible.length === 0 ? (
                             <p className="p-6 text-center text-sm text-muted-foreground">
@@ -195,12 +194,12 @@ export function MultipleStatusModal({ open, onClose }: MultipleStatusModalProps)
                             <ul className="divide-y">
                                 {visible.map((r) => (
                                     <li key={r.id}>
-                                        <label className="flex cursor-pointer items-center gap-3 px-4 py-3 hover:bg-slate-50">
+                                        <label className="flex cursor-pointer items-center gap-3 px-4 py-3 hover:bg-muted/50">
                                             <input
                                                 type="checkbox"
                                                 checked={selected.has(r.id)}
                                                 onChange={() => toggleOne(r.id)}
-                                                className="h-4 w-4 shrink-0 cursor-pointer accent-[#00AEEF]"
+                                                className="h-4 w-4 shrink-0 cursor-pointer accent-brand"
                                             />
                                             <div className="min-w-0 flex-1">
                                                 <p className="truncate text-sm font-medium">
@@ -234,13 +233,9 @@ export function MultipleStatusModal({ open, onClose }: MultipleStatusModalProps)
                         <Button
                             onClick={handleSubmit}
                             isDisabled={selected.size === 0 || isUpdating}
-                            className={
-                                status === "REJECTED"
-                                    ? "bg-red-600 hover:bg-red-700"
-                                    : "bg-[#00AEEF] hover:bg-[#0098D1]"
-                            }
+                            variant={status === "REJECTED" ? "destructive" : "default"}
                         >
-                            {isUpdating && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                            {isUpdating && <Loader2 className="animate-spin" />}
                             {status === "APPROVED" ? "Approve" : "Reject"} ({selected.size})
                         </Button>
                     </div>

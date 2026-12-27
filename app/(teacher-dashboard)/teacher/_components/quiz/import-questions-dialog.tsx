@@ -101,11 +101,10 @@ export default function ImportQuestionsDialog({
             <Button
                 type="button"
                 variant="outline"
-                className="rounded-lg"
                 onClick={() => setOpen(true)}
                 isDisabled={disabled}
             >
-                <Sparkles className="mr-2 h-4 w-4" />
+                <Sparkles />
                 Import from file (AI)
             </Button>
 
@@ -127,7 +126,7 @@ export default function ImportQuestionsDialog({
                             Cancel
                         </Button>
                         <Button type="button" onClick={extract} isDisabled={isPending}>
-                            <Sparkles className="mr-2 h-4 w-4" />
+                            <Sparkles />
                             {isPending ? "Extracting..." : "Extract questions"}
                         </Button>
                     </>
@@ -136,21 +135,21 @@ export default function ImportQuestionsDialog({
                 <div className="space-y-5">
                     {/* File */}
                     <div className="space-y-1.5">
-                        <label className="text-sm font-medium text-slate-700">
+                        <label className="text-sm font-medium text-foreground">
                             Document (.docx or .pdf, max 10 MB)
                         </label>
                         <label
-                            className={`flex cursor-pointer items-center gap-3 rounded-xl border border-dashed border-slate-300 bg-slate-50 p-4 hover:border-cyan-600 ${isPending ? "pointer-events-none opacity-60" : ""
+                            className={`flex cursor-pointer items-center gap-3 rounded-xl border border-dashed border-border bg-muted/50 p-4 hover:border-primary ${isPending ? "pointer-events-none opacity-60" : ""
                                 }`}
                         >
-                            <div className="rounded-lg bg-cyan-100 p-2 text-cyan-800">
+                            <div className="rounded-lg bg-secondary p-2 text-primary">
                                 <FileUp className="h-5 w-5" />
                             </div>
                             <div className="min-w-0 text-sm">
-                                <p className="truncate font-medium text-slate-900">
+                                <p className="truncate font-medium text-foreground">
                                     {file ? file.name : "Choose a file"}
                                 </p>
-                                <p className="text-slate-500">
+                                <p className="text-muted-foreground">
                                     {file
                                         ? `${(file.size / 1024).toFixed(0)} KB`
                                         : "Click to browse"}
@@ -168,12 +167,12 @@ export default function ImportQuestionsDialog({
                     {/* Prompt */}
                     <div className="space-y-1.5">
                         <div className="flex items-center justify-between">
-                            <label className="text-sm font-medium text-slate-700">
+                            <label className="text-sm font-medium text-foreground">
                                 Extraction prompt
                             </label>
                             <button
                                 type="button"
-                                className="flex items-center text-xs text-cyan-700 hover:underline disabled:opacity-50"
+                                className="flex items-center text-xs text-primary hover:underline disabled:opacity-50"
                                 onClick={() => setPrompt(DEFAULT_EXTRACTION_PROMPT)}
                                 disabled={isPending || prompt === DEFAULT_EXTRACTION_PROMPT}
                             >
@@ -189,14 +188,14 @@ export default function ImportQuestionsDialog({
                             onChange={(e) => setPrompt(e.target.value)}
                             disabled={isPending}
                         />
-                        <p className="text-xs text-slate-500">
+                        <p className="text-xs text-muted-foreground">
                             Edit this to change how questions are extracted, for example the
                             marks per question or how answers are marked.
                         </p>
                     </div>
 
                     {isPending && (
-                        <p className="rounded-lg border border-cyan-200 bg-cyan-50 px-3 py-2 text-sm text-cyan-800">
+                        <p className="rounded-lg border border-primary/30 bg-secondary px-3 py-2 text-sm text-primary">
                             Reading your document. This can take up to a minute.
                         </p>
                     )}

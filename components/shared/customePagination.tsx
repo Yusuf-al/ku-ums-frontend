@@ -50,7 +50,7 @@ const toPositiveInt = (value: string | null | undefined, fallback: number) => {
 
 
 const navButton =
-    "flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-all duration-200 hover:border-[#00AEEF]/40 hover:bg-[#E5F7FD] hover:text-[#007FAE] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#00AEEF]/15 disabled:pointer-events-none disabled:opacity-40";
+    "flex h-9 w-9 items-center justify-center border border-border bg-card text-muted-foreground transition-shadow duration-200 hover:border-primary/40 hover:bg-secondary hover:text-primary focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand/15 disabled:pointer-events-none disabled:opacity-40";
 
 function PageButton({ page, active, onClick }: {
     page: number;
@@ -63,9 +63,9 @@ function PageButton({ page, active, onClick }: {
             onClick={onClick}
             aria-label={`Page ${page}`}
             aria-current={active ? "page" : undefined}
-            className={`flex h-9 min-w-9 items-center justify-center rounded-xl px-2.5 text-sm font-medium tabular-nums transition-all duration-200 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#00AEEF]/15 ${active
-                ? "bg-[#00AEEF] text-white shadow-sm shadow-[#00AEEF]/30"
-                : "border border-transparent text-slate-600 hover:border-[#00AEEF]/40 hover:bg-[#E5F7FD] hover:text-[#007FAE]"
+            className={`flex h-9 min-w-9 items-center justify-center px-2.5 text-sm font-medium tabular-nums transition-all duration-200 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand/15 ${active
+                ? "bg-action text-white"
+                : "border border-transparent text-muted-foreground hover:border-primary/40 hover:bg-secondary hover:text-primary"
                 }`}
         >
             {page}
@@ -163,17 +163,17 @@ export function DataPagination({
     return (
         <nav
             aria-label="Pagination"
-            className={`flex flex-col gap-4 rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm sm:flex-row sm:items-center sm:justify-between ${className ?? ""}`}
+            className={`flex flex-col gap-4 rounded-xl border border-border bg-card px-4 py-3 shadow-sm sm:flex-row sm:items-center sm:justify-between ${className ?? ""}`}
         >
             {/* Summary + rows per page */}
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-slate-500">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
                 <p>
                     Showing{" "}
-                    <span className="font-semibold text-slate-800">
+                    <span className="font-semibold text-foreground">
                         {from}–{to}
                     </span>{" "}
                     of{" "}
-                    <span className="font-semibold text-slate-800">
+                    <span className="font-semibold text-foreground">
                         {totalItems.toLocaleString()}
                     </span>{" "}
                     {itemLabel}
@@ -191,7 +191,7 @@ export function DataPagination({
                     >
                         <SelectTrigger
                             aria-label="Rows per page"
-                            className="h-9 w-[84px] rounded-xl border-slate-200 bg-white text-sm shadow-none hover:border-slate-300 focus:ring-4 focus:ring-[#00AEEF]/10"
+                            className="w-[84px]"
                         >
                             <SelectValue className="px-2" />
                         </SelectTrigger>
@@ -234,9 +234,9 @@ export function DataPagination({
                 </button>
 
                 {/* Mobile: compact indicator */}
-                <span className="px-3 text-sm text-slate-500 sm:hidden">
+                <span className="px-3 text-sm text-muted-foreground sm:hidden">
                     Page{" "}
-                    <span className="font-semibold text-slate-800">{page}</span>{" "}
+                    <span className="font-semibold text-foreground">{page}</span>{" "}
                     of {totalPages}
                 </span>
 
@@ -254,7 +254,7 @@ export function DataPagination({
                             <span
                                 key={item}
                                 aria-hidden="true"
-                                className="flex h-9 w-7 items-center justify-center text-slate-400"
+                                className="flex h-9 w-7 items-center justify-center text-muted-foreground/70"
                             >
                                 …
                             </span>

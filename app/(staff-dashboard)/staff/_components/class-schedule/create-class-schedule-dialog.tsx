@@ -200,7 +200,7 @@
 //                                         <FieldError errors={field.state.meta.errors} />
 //                                     </div>
 //                                 )}
-//                             />
+// />
 
 //                             {/* Day */}
 //                             <form.Field
@@ -231,7 +231,7 @@
 //                                         </select>
 //                                     </div>
 //                                 )}
-//                             />
+// />
 
 //                             <div className="grid gap-4 sm:grid-cols-2">
 //                                 {/* Start Time */}
@@ -265,7 +265,7 @@
 //                                             <FieldError errors={field.state.meta.errors} />
 //                                         </div>
 //                                     )}
-//                                 />
+// />
 
 //                                 {/* End Time */}
 //                                 <form.Field
@@ -304,7 +304,7 @@
 //                                             <FieldError errors={field.state.meta.errors} />
 //                                         </div>
 //                                     )}
-//                                 />
+// />
 //                             </div>
 
 //                             {/* Building (UI filter only) */}
@@ -384,7 +384,7 @@
 //                                         <FieldError errors={field.state.meta.errors} />
 //                                     </div>
 //                                 )}
-//                             />
+// />
 
 //                             {/* Active */}
 //                             <form.Field
@@ -398,7 +398,7 @@
 //                                                 field.handleChange(e.target.checked)
 //                                             }
 //                                             className="h-4 w-4 accent-[#00aeef]"
-//                                         />
+// />
 
 //                                         <div>
 //                                             <p className="text-sm font-medium text-slate-800">
@@ -410,7 +410,7 @@
 //                                         </div>
 //                                     </label>
 //                                 )}
-//                             />
+// />
 
 //                             <div className="flex justify-end gap-3 border-t pt-5">
 //                                 <Button
@@ -443,7 +443,7 @@
 //                                             )}
 //                                         </Button>
 //                                     )}
-//                                 />
+// />
 //                             </div>
 //                         </form>
 //                     </div>
@@ -499,7 +499,7 @@ const initialValues: CreateClassScheduleFormValues = {
 };
 
 const selectClass =
-    "h-11 w-full rounded-md border bg-white px-3 text-sm outline-none focus:border-[#00aeef] focus:ring-2 focus:ring-[#00aeef]/15 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400";
+    "h-11 w-full rounded-lg border bg-card px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-brand/15 disabled:cursor-not-allowed disabled:bg-muted/50 disabled:text-muted-foreground/70";
 
 /* ---------- Types ---------- */
 
@@ -695,27 +695,26 @@ export function CreateClassScheduleDialog({
         <>
             <Button
                 onClick={() => setOpen(true)}
-                className="gap-2 bg-[#00aeef] text-white hover:bg-[#0096ce]"
             >
-                <Plus className="h-4 w-4" />
-                Create Class Schedule
+                <Plus />
+                Create class schedule
             </Button>
 
             {open && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
                     <div
-                        className={`max-h-[90vh] w-full overflow-y-auto rounded-2xl bg-white shadow-2xl ${mode === "multiple" ? "max-w-3xl" : "max-w-xl"
+                        className={`max-h-[90vh] w-full overflow-y-auto rounded-2xl bg-card shadow-2xl ${mode === "multiple" ? "max-w-3xl" : "max-w-xl"
                             }`}
                     >
                         {/* Header */}
-                        <div className="sticky top-0 z-10 border-b bg-white px-6 py-5">
+                        <div className="sticky top-0 z-10 border-b bg-card px-6 py-5">
                             <div className="flex items-center justify-between">
                                 <div className="flex items-center gap-3">
-                                    <div className="rounded-lg bg-[#00aeef]/10 p-2.5">
-                                        <CalendarPlus className="h-5 w-5 text-[#00aeef]" />
+                                    <div className="rounded-lg bg-primary/10 p-2.5">
+                                        <CalendarPlus className="h-5 w-5 text-primary" />
                                     </div>
                                     <div>
-                                        <h2 className="font-semibold text-slate-900">
+                                        <h2 className="font-semibold text-foreground">
                                             Create Class Schedule
                                         </h2>
                                         <p className="text-xs text-muted-foreground">
@@ -733,21 +732,21 @@ export function CreateClassScheduleDialog({
                                     onClick={handleClose}
                                     isDisabled={creating}
                                 >
-                                    <X className="h-5 w-5" />
+                                    <X />
                                 </Button>
                             </div>
 
                             {/* Mode toggle */}
-                            <div className="mt-4 grid grid-cols-2 gap-1 rounded-lg bg-slate-100 p-1">
+                            <div className="mt-4 grid grid-cols-2 gap-1 rounded-lg bg-muted p-1">
                                 {(["single", "multiple"] as const).map((m) => (
                                     <button
                                         key={m}
                                         type="button"
                                         disabled={creating}
                                         onClick={() => setMode(m)}
-                                        className={`rounded-md px-3 py-2 text-sm font-medium transition ${mode === m
-                                            ? "bg-white text-[#00aeef] shadow-sm"
-                                            : "text-slate-600 hover:text-slate-900"
+                                        className={`rounded-lg px-3 py-2 text-sm font-medium transition ${mode === m
+                                            ? "bg-card text-primary shadow-sm"
+                                            : "text-muted-foreground hover:text-foreground"
                                             }`}
                                     >
                                         {m === "single" ? "Single Schedule" : "Multiple Schedules"}
@@ -948,10 +947,10 @@ export function CreateClassScheduleDialog({
                                                 type="checkbox"
                                                 checked={field.state.value ?? true}
                                                 onChange={(e) => field.handleChange(e.target.checked)}
-                                                className="h-4 w-4 accent-[#00aeef]"
+                                                className="h-4 w-4 accent-brand"
                                             />
                                             <div>
-                                                <p className="text-sm font-medium text-slate-800">
+                                                <p className="text-sm font-medium text-foreground">
                                                     Active Schedule
                                                 </p>
                                                 <p className="text-xs text-muted-foreground">
@@ -978,17 +977,16 @@ export function CreateClassScheduleDialog({
                                             <Button
                                                 type="submit"
                                                 isDisabled={!canSubmit || creating}
-                                                className="gap-2 bg-[#00aeef] hover:bg-[#0096ce]"
                                             >
                                                 {creatingSingle ? (
                                                     <>
-                                                        <Loader2 className="h-4 w-4 animate-spin" />
+                                                        <Loader2 className="animate-spin" />
                                                         Creating...
                                                     </>
                                                 ) : (
                                                     <>
-                                                        <Plus className="h-4 w-4" />
-                                                        Create Schedule
+                                                        <Plus />
+                                                        Create schedule
                                                     </>
                                                 )}
                                             </Button>
@@ -1033,10 +1031,10 @@ export function CreateClassScheduleDialog({
                                     return (
                                         <div
                                             key={block.id}
-                                            className="space-y-4 rounded-xl border bg-slate-50/50 p-4"
+                                            className="space-y-4 rounded-xl border bg-muted/50 p-4"
                                         >
                                             <div className="flex items-center justify-between">
-                                                <h3 className="text-sm font-semibold text-slate-800">
+                                                <h3 className="text-sm font-semibold text-foreground">
                                                     Block {index + 1}
                                                 </h3>
                                                 {blocks.length > 1 && (
@@ -1048,7 +1046,7 @@ export function CreateClassScheduleDialog({
                                                         isDisabled={creating}
                                                         onClick={() => removeBlock(block.id)}
                                                     >
-                                                        <Trash2 className="h-4 w-4 text-red-500" />
+                                                        <Trash2 className="text-red-500" />
                                                     </Button>
                                                 )}
                                             </div>
@@ -1070,8 +1068,8 @@ export function CreateClassScheduleDialog({
                                                                 onClick={() => toggleDay(block, day)}
                                                                 title={taken ? "Used in another block" : undefined}
                                                                 className={`rounded-full border px-3 py-1.5 text-xs font-medium transition disabled:cursor-not-allowed disabled:opacity-40 ${selected
-                                                                    ? "border-[#00aeef] bg-[#00aeef] text-white"
-                                                                    : "bg-white text-slate-700 hover:border-[#00aeef]"
+                                                                    ? "border-primary bg-primary text-white"
+                                                                    : "bg-card text-foreground hover:border-primary"
                                                                     }`}
                                                             >
                                                                 {day.slice(0, 3)}
@@ -1194,11 +1192,11 @@ export function CreateClassScheduleDialog({
                                 <Button
                                     type="button"
                                     variant="outline"
-                                    className="w-full gap-2 border-dashed"
+                                    className="w-full border-dashed"
                                     isDisabled={creating || blocks.length >= dayOptions.length}
                                     onClick={() => setBlocks((prev) => [...prev, newBlock()])}
                                 >
-                                    <Plus className="h-4 w-4" />
+                                    <Plus />
                                     Add another timetable block
                                 </Button>
 
@@ -1207,10 +1205,10 @@ export function CreateClassScheduleDialog({
                                         type="checkbox"
                                         checked={multiActive}
                                         onChange={(e) => setMultiActive(e.target.checked)}
-                                        className="h-4 w-4 accent-[#00aeef]"
+                                        className="h-4 w-4 accent-brand"
                                     />
                                     <div>
-                                        <p className="text-sm font-medium text-slate-800">
+                                        <p className="text-sm font-medium text-foreground">
                                             Active Schedules
                                         </p>
                                         <p className="text-xs text-muted-foreground">
@@ -1238,16 +1236,15 @@ export function CreateClassScheduleDialog({
                                             type="button"
                                             isDisabled={creating || totalClasses === 0}
                                             onClick={() => void handleMultipleSubmit()}
-                                            className="gap-2 bg-[#00aeef] hover:bg-[#0096ce]"
                                         >
                                             {creatingMultiple ? (
                                                 <>
-                                                    <Loader2 className="h-4 w-4 animate-spin" />
+                                                    <Loader2 className="animate-spin" />
                                                     Creating...
                                                 </>
                                             ) : (
                                                 <>
-                                                    <Plus className="h-4 w-4" />
+                                                    <Plus />
                                                     Create {totalClasses || ""} Schedule{totalClasses === 1 ? "" : "s"}
                                                 </>
                                             )}

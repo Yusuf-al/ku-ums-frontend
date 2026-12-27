@@ -72,8 +72,8 @@ export default function CreateStudentWizard() {
     if (!ready) return null;
 
     return (
-        <Card className="overflow-hidden border-slate-200 shadow-sm">
-            <div className="border-b border-slate-100 bg-white px-4 py-6 sm:px-8">
+        <Card className="gap-0 py-0">
+            <div className="border-b border-border bg-card px-4 py-6 sm:px-8">
                 <StudentFormProgress currentStep={step} />
             </div>
 
@@ -102,15 +102,14 @@ export default function CreateStudentWizard() {
                             onEditProfile={() => setStep(2)}
                         />
 
-                        <div className="mt-8 flex flex-col-reverse gap-3 border-t border-slate-100 pt-6 sm:flex-row sm:items-center sm:justify-between">
+                        <div className="mt-8 flex flex-col-reverse gap-3 border-t border-border pt-6 sm:flex-row sm:items-center sm:justify-between">
                             <Button
                                 type="button"
                                 variant="outline"
                                 onClick={() => setStep(2)}
                                 isDisabled={isSubmitting}
-                                className="gap-2"
                             >
-                                <ArrowLeft className="h-4 w-4" />
+                                <ArrowLeft />
                                 Back
                             </Button>
 
@@ -118,17 +117,16 @@ export default function CreateStudentWizard() {
                                 type="button"
                                 onClick={handleSubmit}
                                 isDisabled={isSubmitting || !user || !profile}
-                                className="gap-2 bg-cyan-700 text-white hover:bg-cyan-800"
                             >
                                 {isSubmitting ? (
                                     <>
-                                        <LoaderCircle className="h-4 w-4 animate-spin" />
-                                        Creating Student...
+                                        <LoaderCircle className="animate-spin" />
+                                        Creating student...
                                     </>
                                 ) : (
                                     <>
-                                        <Send className="h-4 w-4" />
-                                        Confirm & Create Student
+                                        <Send />
+                                        Confirm & create student
                                     </>
                                 )}
                             </Button>

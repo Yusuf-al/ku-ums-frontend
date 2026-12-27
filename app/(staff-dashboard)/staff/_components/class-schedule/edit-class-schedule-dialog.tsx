@@ -24,7 +24,7 @@ const dayOptions: DayOfWeek[] = [
 ];
 
 const selectClass =
-    "h-11 w-full rounded-md border bg-white px-3 text-sm outline-none focus:border-[#00aeef] focus:ring-2 focus:ring-[#00aeef]/15 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400";
+    "h-11 w-full rounded-lg border bg-card px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-brand/15 disabled:cursor-not-allowed disabled:bg-muted/50 disabled:text-muted-foreground/70";
 
 interface EditClassScheduleDialogProps {
     schedule: ClassScheduleItem;
@@ -105,14 +105,14 @@ export function EditClassScheduleDialog({
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-            <div className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-white shadow-2xl">
-                <div className="sticky top-0 z-10 flex items-center justify-between border-b bg-white px-6 py-5">
+            <div className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-card shadow-2xl">
+                <div className="sticky top-0 z-10 flex items-center justify-between border-b bg-card px-6 py-5">
                     <div className="flex items-center gap-3">
-                        <div className="rounded-lg bg-[#00aeef]/10 p-2.5">
-                            <Pencil className="h-5 w-5 text-[#00aeef]" />
+                        <div className="rounded-lg bg-primary/10 p-2.5">
+                            <Pencil className="h-5 w-5 text-primary" />
                         </div>
                         <div>
-                            <h2 className="font-semibold text-slate-900">
+                            <h2 className="font-semibold text-foreground">
                                 Update Class Schedule
                             </h2>
                             <p className="text-xs text-muted-foreground">
@@ -129,7 +129,7 @@ export function EditClassScheduleDialog({
                         onClick={handleClose}
                         isDisabled={isPending}
                     >
-                        <X className="h-5 w-5" />
+                        <X />
                     </Button>
                 </div>
 
@@ -264,15 +264,14 @@ export function EditClassScheduleDialog({
                         <Button
                             type="submit"
                             isDisabled={isPending}
-                            className="gap-2 bg-[#00aeef] hover:bg-[#0096ce]"
                         >
                             {isPending ? (
                                 <>
-                                    <Loader2 className="h-4 w-4 animate-spin" />
+                                    <Loader2 className="animate-spin" />
                                     Saving...
                                 </>
                             ) : (
-                                "Save Changes"
+                                "Save changes"
                             )}
                         </Button>
                     </div>

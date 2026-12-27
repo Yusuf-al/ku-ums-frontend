@@ -32,7 +32,7 @@ export function ClassScheduleFilters({
     onStatusChange,
 }: ClassScheduleFiltersProps) {
     return (
-        <div className="flex flex-col gap-3 rounded-xl border bg-white p-4 md:flex-row md:items-center">
+        <div className="flex flex-col gap-3 rounded-xl border bg-card p-4 md:flex-row md:items-center">
             <div className="relative flex-1">
                 <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
 
@@ -47,7 +47,7 @@ export function ClassScheduleFilters({
             <select
                 value={day}
                 onChange={(e) => onDayChange(e.target.value)}
-                className="h-10 rounded-md border bg-white px-3 text-sm outline-none focus:border-[#00aeef]"
+                className="h-10 rounded-lg border bg-card px-3 text-sm outline-none focus:border-primary"
             >
                 {days.map((item) => (
                     <option key={item} value={item}>
@@ -59,7 +59,7 @@ export function ClassScheduleFilters({
             <select
                 value={status}
                 onChange={(e) => onStatusChange(e.target.value)}
-                className="h-10 rounded-md border bg-white px-3 text-sm outline-none focus:border-[#00aeef]"
+                className="h-10 rounded-lg border bg-card px-3 text-sm outline-none focus:border-primary"
             >
                 <option value="ALL">All Status</option>
                 <option value="ACTIVE">Active</option>

@@ -21,7 +21,7 @@ export default function CampusPanel() {
     return (
         <section
             aria-label="Khulna University campus highlights"
-            className="relative isolate hidden min-h-screen overflow-hidden rounded-r-[7rem] bg-[#075477] lg:flex lg:w-[60%] lg:shrink-0"
+            className="relative isolate hidden min-h-screen overflow-hidden rounded-r-[7rem] bg-primary lg:flex lg:w-[60%] lg:shrink-0"
             onMouseEnter={() => setPaused(true)}
             onMouseLeave={() => setPaused(false)}
             onFocusCapture={() => setPaused(true)}
@@ -32,7 +32,7 @@ export default function CampusPanel() {
             }}
         >
             {/* Layered backgrounds keep the panel stable while images load */}
-            <div className="absolute inset-0 -z-30 bg-[#075477]" />
+            <div className="absolute inset-0 -z-30 bg-primary" />
 
             {SLIDES.map((item, index) => (
                 <div
@@ -71,20 +71,20 @@ export default function CampusPanel() {
                         {slide.slogan}
                     </p>
 
-                    <div className="mt-5 h-1 w-16 rounded-full bg-[#F58220]" />
+                    <div className="mt-5 h-1 w-16 rounded-full bg-highlight" />
 
                     {/* University fact changes with every slide */}
                     <div
                         key={`fact-${active}`}
-                        className="animate-in fade-in slide-in-from-bottom-3 duration-700 mt-7 max-w-lg rounded-2xl border border-white/20 bg-[#073c57]/55 p-4 shadow-lg backdrop-blur-md sm:p-5"
+                        className="animate-in fade-in slide-in-from-bottom-3 duration-700 mt-7 max-w-lg rounded-xl border border-white/20 bg-[#073c57]/55 p-4 shadow-lg backdrop-blur-md sm:p-5"
                     >
                         <div className="flex gap-4">
-                            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#F58220]/15">
-                                <FactIcon className="h-6 w-6 text-[#ff9a32]" />
+                            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-highlight/15">
+                                <FactIcon className="h-6 w-6 text-highlight" />
                             </div>
 
                             <div>
-                                <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#ffb66e]">
+                                <p className="text-xs font-semibold text-[#ffb66e]">
                                     University highlight
                                 </p>
                                 <h3 className="mt-1 text-base font-bold sm:text-lg">
@@ -111,7 +111,7 @@ export default function CampusPanel() {
                                 key={label}
                                 className="border-r border-white/30 pr-2 last:border-0"
                             >
-                                <Icon className="mb-2 h-6 w-6 text-[#ff9a32] sm:h-7 sm:w-7" />
+                                <Icon className="mb-2 h-6 w-6 text-highlight sm:h-7 sm:w-7" />
                                 <p className="text-xs font-semibold sm:text-sm">{label}</p>
                                 <p className="text-xs text-white/80">{second}</p>
                             </div>
@@ -138,8 +138,8 @@ export default function CampusPanel() {
                                 aria-pressed={active === index}
                                 onClick={() => setActive(index)}
                                 className={`h-2 rounded-full transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${active === index
-                                    ? "w-7 bg-[#F58220]"
-                                    : "w-2 bg-white/60 hover:bg-white"
+                                    ? "w-7 bg-highlight"
+                                    : "w-2 bg-white/60 hover:bg-card"
                                     }`}
                             />
                         ))}
@@ -149,7 +149,7 @@ export default function CampusPanel() {
                             aria-label={paused ? "Resume slideshow" : "Pause slideshow"}
                             aria-pressed={paused}
                             onClick={() => setPaused((value) => !value)}
-                            className="ml-1 rounded-md border border-white/40 px-2 py-1 text-xs text-white hover:bg-white/15"
+                            className="ml-1 rounded-lg border border-white/40 px-2 py-1 text-xs text-white hover:bg-white/15"
                         >
                             {paused ? "Play" : "Pause"}
                         </button>
@@ -158,8 +158,8 @@ export default function CampusPanel() {
             </div>
 
             {/* Original blue and orange decorative edge */}
-            <div className="pointer-events-none absolute bottom-0 left-0 h-2 w-full bg-[#00AEEF]" />
-            <div className="pointer-events-none absolute bottom-2 left-0 h-1 w-1/3 bg-[#F58220]" />
+            <div className="pointer-events-none absolute bottom-0 left-0 h-2 w-full bg-brand" />
+            <div className="pointer-events-none absolute bottom-2 left-0 h-1 w-1/3 bg-highlight" />
         </section>
     );
 }

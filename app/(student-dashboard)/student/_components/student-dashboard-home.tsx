@@ -69,7 +69,7 @@ export function StudentDashboardHome() {
       {isPending && <HeroSkeleton />}
 
       {isError && !isPending && (
-        <section className="rounded-2xl border border-red-200 bg-red-50 p-6 text-sm text-red-700">
+        <section className="rounded-xl border border-red-200 bg-red-50 p-6 text-sm text-red-700">
           We couldn&apos;t load your profile. Please refresh the page or try again later.
         </section>
       )}
@@ -77,7 +77,7 @@ export function StudentDashboardHome() {
       {studentProfile && <ProfileHero profile={studentProfile} />}
 
       <section>
-        <h2 className="mb-4 text-lg font-bold text-[#17364D]">Academic Overview</h2>
+        <h2 className="mb-4 text-lg font-bold text-foreground">Academic Overview</h2>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <StatCard title="Registered Courses" value={pad(courses.length)} detail="Current academic term" icon={BookOpen} color="#00AEEF" tint="#E5F7FD" />
           <StatCard title="Total Credits" value={String(totalCredits(courses))} detail="Across registered courses" icon={GraduationCap} color="#7C6CE0" tint="#F0EDFF" />
@@ -108,7 +108,7 @@ export function StudentDashboardHome() {
         </div>
       </div>
 
-      <footer className="flex flex-col justify-between gap-3 border-t border-slate-200 py-5 text-xs text-slate-400 sm:flex-row sm:items-center">
+      <footer className="flex flex-col justify-between gap-3 border-t border-border py-5 text-xs text-muted-foreground/70 sm:flex-row sm:items-center">
         <p>© {new Date().getFullYear()} Khulna University · Student Portal</p>
         <div className="flex flex-wrap gap-4">
           <span>Academic Services</span>

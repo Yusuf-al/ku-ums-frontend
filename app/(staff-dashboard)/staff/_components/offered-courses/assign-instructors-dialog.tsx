@@ -131,9 +131,9 @@ export default function AssignInstructorsDialog({
                 className="flex max-h-[90vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border bg-background shadow-2xl"
             >
                 {/* Header */}
-                <div className="flex items-center justify-between border-b bg-gradient-to-r from-cyan-50 to-transparent px-6 py-4">
+                <div className="flex items-center justify-between border-b bg-secondary/60 px-6 py-4">
                     <div className="flex items-center gap-3">
-                        <div className="flex size-11 items-center justify-center rounded-xl bg-cyan-700 text-white shadow-sm">
+                        <div className="flex size-11 items-center justify-center rounded-lg bg-primary text-white shadow-sm">
                             <UserPlus className="size-5" />
                         </div>
 
@@ -150,15 +150,14 @@ export default function AssignInstructorsDialog({
                         </div>
                     </div>
 
-                    <button
+                    <Button variant="ghost" size="icon-sm"
                         type="button"
                         onClick={() => onOpenChange(false)}
-                        disabled={isAssigning}
-                        className="rounded-md p-2 text-muted-foreground transition hover:bg-muted hover:text-foreground disabled:opacity-50"
+                        isDisabled={isAssigning}
                         aria-label="Close dialog"
                     >
-                        <X className="size-5" />
-                    </button>
+                        <X />
+                    </Button>
                 </div>
 
                 {/* Search */}
@@ -187,13 +186,13 @@ export default function AssignInstructorsDialog({
                         </div>
                     ) : availableTeachers.length === 0 ? (
                         <div className="flex h-48 flex-col items-center justify-center text-center">
-                            <div className="flex size-12 items-center justify-center rounded-full bg-slate-100 text-slate-400">
+                            <div className="flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground/70">
                                 <UsersRound className="size-5" />
                             </div>
-                            <p className="mt-3 text-sm font-semibold text-slate-700">
+                            <p className="mt-3 text-sm font-semibold text-foreground">
                                 {search ? "No matching teachers" : "No teachers available"}
                             </p>
-                            <p className="mt-1 max-w-xs text-xs text-slate-500">
+                            <p className="mt-1 max-w-xs text-xs text-muted-foreground">
                                 {search
                                     ? "Try a different search term."
                                     : "All teachers of this discipline are already assigned."}
@@ -211,28 +210,28 @@ export default function AssignInstructorsDialog({
                                             onClick={() => toggle(teacher.id)}
                                             aria-pressed={isSelected}
                                             className={`flex w-full items-center gap-3 rounded-xl border p-3 text-left transition-colors ${isSelected
-                                                ? "border-cyan-500 bg-cyan-50"
-                                                : "border-transparent hover:bg-slate-50"
+                                                ? "border-primary bg-secondary"
+                                                : "border-transparent hover:bg-muted/50"
                                                 }`}
                                         >
-                                            <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#E5F7FD] text-xs font-bold text-[#007FAE]">
+                                            <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-secondary text-xs font-bold text-primary">
                                                 {getInitials(teacher.user.name)}
                                             </span>
 
                                             <span className="min-w-0 flex-1">
-                                                <span className="block truncate text-sm font-semibold text-slate-800">
+                                                <span className="block truncate text-sm font-semibold text-foreground">
                                                     {teacher.user.name}
                                                 </span>
-                                                <span className="block truncate text-xs text-slate-500">
+                                                <span className="block truncate text-xs text-muted-foreground">
                                                     {getDesignationLabel(teacher.designation)}
                                                     {teacher.employeeOId && ` · ID ${teacher.employeeOId}`}
                                                 </span>
                                             </span>
 
                                             <span
-                                                className={`flex size-5 shrink-0 items-center justify-center rounded-md border ${isSelected
-                                                    ? "border-cyan-600 bg-cyan-600 text-white"
-                                                    : "border-slate-300 bg-white"
+                                                className={`flex size-5 shrink-0 items-center justify-center rounded-lg border ${isSelected
+                                                    ? "border-primary bg-primary text-white"
+                                                    : "border-border bg-card"
                                                     }`}
                                             >
                                                 {isSelected && <Check className="size-3.5" />}
@@ -268,12 +267,12 @@ export default function AssignInstructorsDialog({
                         >
                             {isAssigning ? (
                                 <>
-                                    <Loader2 className="mr-2 size-4 animate-spin" />
+                                    <Loader2 className="animate-spin" />
                                     Adding...
                                 </>
                             ) : (
                                 <>
-                                    <UserPlus className="mr-2 size-4" />
+                                    <UserPlus />
                                     Add{selected.length > 0 ? ` (${selected.length})` : ""}
                                 </>
                             )}

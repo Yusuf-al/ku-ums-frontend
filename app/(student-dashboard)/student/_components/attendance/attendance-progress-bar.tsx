@@ -10,7 +10,7 @@ export default function AttendanceProgressBar({ value }: { value: number }) {
             aria-valuenow={percentage}
             aria-valuemin={0}
             aria-valuemax={100}
-            className="relative h-2.5 w-full overflow-hidden rounded-full bg-slate-100"
+            className="relative h-2.5 w-full overflow-hidden rounded-full bg-muted"
         >
             <div
                 className={`h-full rounded-full transition-all duration-500 ${colors.bar}`}

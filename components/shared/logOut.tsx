@@ -12,7 +12,7 @@ import ConfirmSubmitDialog from "./ConfirmSubmitDialog";
 import { createPortal } from "react-dom";
 
 interface LogoutButtonProps {
-    variant?: "default" | "outline" | "ghost" | "destructive";
+    variant?: "default" | "outline" | "ghost" | "destructive" | "danger";
     size?: "default" | "sm" | "lg" | "icon";
     className?: string;
     showIcon?: boolean;
@@ -136,9 +136,9 @@ export default function LogoutButton({
                 aria-label={size === "icon" ? label : undefined}
             >
                 {isPending ? (
-                    <Loader2 className="size-4 animate-spin" />
+                    <Loader2 className="animate-spin" />
                 ) : (
-                    showIcon && <LogOut className="size-4" />
+                    showIcon && <LogOut />
                 )}
 
                 {size !== "icon" && (

@@ -49,7 +49,7 @@ export function TeacherSidebar({
         />
       )}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-[255px] flex-col border-r border-slate-200 bg-white transition-transform duration-300 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${open ? "translate-x-0" : "-translate-x-full"
+        className={`fixed inset-y-0 left-0 z-50 flex w-[255px] flex-col border-r border-border bg-card transition-transform duration-300 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${open ? "translate-x-0" : "-translate-x-full"
           }`}
       >
         <div className="flex items-center justify-between px-5 py-5">
@@ -60,17 +60,17 @@ export function TeacherSidebar({
               className="h-12 w-10 object-contain"
             />
             <span>
-              <span className="block text-sm font-bold text-[#123B59]">Khulna University</span>
-              <span className="mt-1 block text-[10px] text-slate-500">Teacher Portal</span>
+              <span className="block text-sm font-bold text-foreground">Khulna University</span>
+              <span className="mt-1 block text-[10px] text-muted-foreground">Teacher Portal</span>
             </span>
           </Link>
-          <button aria-label="Close navigation" onClick={onClose} className="rounded-md p-1 lg:hidden">
+          <button aria-label="Close navigation" onClick={onClose} className="rounded-lg p-1 lg:hidden">
             <X size={18} />
           </button>
         </div>
 
         <div className="px-5 pb-3 pt-5">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">
+          <p className="text-[10px] font-semibold text-muted-foreground/70">
             Teaching workspace
           </p>
         </div>
@@ -104,13 +104,13 @@ export function TeacherSidebar({
                 onClick={onClose}
                 aria-current={active ? "page" : undefined}
                 className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm transition ${active
-                  ? "bg-[#E8F7FD] font-semibold text-[#007FAE]"
-                  : "text-slate-600 hover:bg-slate-50 hover:text-[#007FAE]"
+                  ? "bg-secondary font-semibold text-primary"
+                  : "text-muted-foreground hover:bg-muted/50 hover:text-primary"
                   }`}
               >
                 <Icon size={19} />
                 <span className="flex-1">{label}</span>
-                {active && <span className="h-5 w-1 rounded-full bg-[#00AEEF]" />}
+                {active && <span className="h-5 w-1 rounded-full bg-brand" />}
               </Link>
             );
           })}
@@ -118,22 +118,22 @@ export function TeacherSidebar({
           <Link
             href="/teacher/help"
             onClick={onClose}
-            className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-slate-600 hover:bg-slate-50"
+            className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-muted-foreground hover:bg-muted/50"
           >
             <CircleHelp size={19} />
             Help &amp; Support
           </Link>
         </nav>
 
-        <div className="m-3 rounded-2xl bg-[#F2F9FC] p-4">
+        <div className="m-3 rounded-xl bg-secondary p-4">
           <div className="flex items-center gap-2">
-            <div className="rounded-lg bg-white p-2 text-[#00AEEF]"><GraduationCap size={20} /></div>
+            <div className="rounded-lg bg-card p-2 text-primary"><GraduationCap size={20} /></div>
             <div>
-              <p className="text-xs font-semibold text-[#123B59]">Faculty assistance</p>
-              <p className="mt-1 text-[10px] text-slate-500">Academic support center</p>
+              <p className="text-xs font-semibold text-foreground">Faculty assistance</p>
+              <p className="mt-1 text-[10px] text-muted-foreground">Academic support center</p>
             </div>
           </div>
-          <p className="mt-3 text-xs leading-5 text-slate-500">
+          <p className="mt-3 text-xs leading-5 text-muted-foreground">
             Find help with teaching and academic services.
           </p>
         </div>
@@ -141,10 +141,10 @@ export function TeacherSidebar({
         <Separator />
         <div className="space-y-3 p-4">
           {/* User info */}
-          <div className="flex items-center gap-3 rounded-xl bg-slate-50 p-3">
+          <div className="flex items-center gap-3 rounded-xl bg-muted/50 p-3">
             <div className="relative">
               <Avatar className="size-10">
-                <AvatarFallback className="bg-[#DFF4FC] font-semibold text-[#007FAE]">
+                <AvatarFallback className="bg-secondary font-semibold text-primary">
                   SA
                 </AvatarFallback>
               </Avatar>
@@ -153,8 +153,8 @@ export function TeacherSidebar({
             </div>
           </div>
           <LogoutButton
-            variant="ghost"
-            className="h-10 w-full justify-center gap-2 rounded-xl border border-red-100 bg-red-50 text-sm font-medium text-red-600 transition hover:bg-red-100 hover:text-red-700 focus-visible:ring-2 focus-visible:ring-red-300"
+            variant="danger"
+            className="w-full"
           />
         </div>
       </aside>

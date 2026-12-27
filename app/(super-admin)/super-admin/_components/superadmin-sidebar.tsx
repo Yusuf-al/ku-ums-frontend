@@ -154,25 +154,25 @@ export function SuperAdminSidebar({
             )}
 
             <aside
-                className={`fixed inset-y-0 left-0 z-50 flex w-[270px] flex-col border-r border-slate-200 bg-white transition-transform duration-300 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${open ? "translate-x-0" : "-translate-x-full"
+                className={`fixed inset-y-0 left-0 z-50 flex w-[270px] flex-col border-r border-border bg-card transition-transform duration-300 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${open ? "translate-x-0" : "-translate-x-full"
                     }`}
             >
                 {/* Logo */}
-                <div className="flex h-[76px] items-center justify-between border-b border-slate-100 px-5">
+                <div className="flex h-[76px] items-center justify-between border-b border-border px-5">
                     <Link
-                        href="/superadmin/dashboard"
+                        href="/super-admin/dashboard"
                         onClick={onClose}
                         className="flex items-center gap-3"
                     >
-                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#E5F7FD] text-[#007FAE]">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-secondary text-primary">
                             <Building2 size={23} />
                         </div>
 
                         <div>
-                            <h1 className="text-base font-bold text-[#123B59]">
+                            <h1 className="text-base font-bold text-foreground">
                                 KU UMS
                             </h1>
-                            <p className="text-[10px] font-medium uppercase tracking-wider text-slate-400">
+                            <p className="text-[10px] font-medium text-muted-foreground/70">
                                 Super Admin Portal
                             </p>
                         </div>
@@ -181,7 +181,7 @@ export function SuperAdminSidebar({
                     <button
                         type="button"
                         onClick={onClose}
-                        className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 lg:hidden"
+                        className="rounded-lg p-2 text-muted-foreground hover:bg-muted lg:hidden"
                         aria-label="Close menu"
                     >
                         <X size={19} />
@@ -190,7 +190,7 @@ export function SuperAdminSidebar({
 
                 {/* Navigation */}
                 <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-5">
-                    <p className="mb-3 px-3 text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400">
+                    <p className="mb-3 px-3 text-[10px] font-bold text-muted-foreground/70">
                         Main Menu
                     </p>
 
@@ -208,8 +208,8 @@ export function SuperAdminSidebar({
                                         type="button"
                                         onClick={() => toggleGroup(item.label)}
                                         className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition ${groupActive
-                                            ? "bg-[#E8F7FD] text-[#007FAE]"
-                                            : "text-slate-600 hover:bg-slate-50"
+                                            ? "bg-secondary text-primary"
+                                            : "text-muted-foreground hover:bg-muted/50"
                                             }`}
                                     >
                                         <Icon size={19} />
@@ -226,7 +226,7 @@ export function SuperAdminSidebar({
                                     </button>
 
                                     {isExpanded && (
-                                        <div className="ml-5 mt-1 space-y-1 border-l border-slate-200 pl-3">
+                                        <div className="ml-5 mt-1 space-y-1 border-l border-border pl-3">
                                             {item.children.map((child) => {
                                                 const ChildIcon = child.icon;
                                                 const active = isActive(child.href);
@@ -237,8 +237,8 @@ export function SuperAdminSidebar({
                                                         href={child.href}
                                                         onClick={onClose}
                                                         className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-xs font-medium transition ${active
-                                                            ? "bg-[#E8F7FD] text-[#007FAE]"
-                                                            : "text-slate-500 hover:bg-slate-50 hover:text-[#007FAE]"
+                                                            ? "bg-secondary text-primary"
+                                                            : "text-muted-foreground hover:bg-muted/50 hover:text-primary"
                                                             }`}
                                                     >
                                                         <ChildIcon size={16} />
@@ -260,8 +260,8 @@ export function SuperAdminSidebar({
                                 href={item.href!}
                                 onClick={onClose}
                                 className={`flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition ${active
-                                    ? "bg-[#E8F7FD] text-[#007FAE]"
-                                    : "text-slate-600 hover:bg-slate-50 hover:text-[#007FAE]"
+                                    ? "bg-secondary text-primary"
+                                    : "text-muted-foreground hover:bg-muted/50 hover:text-primary"
                                     }`}
                             >
                                 <Icon size={19} />
@@ -272,29 +272,29 @@ export function SuperAdminSidebar({
                 </nav>
 
                 {/* Profile */}
-                <div className="border-t border-slate-100 p-4">
-                    <div className="flex items-center gap-3 rounded-xl bg-slate-50 p-3">
+                <div className="border-t border-border p-4">
+                    <div className="flex items-center gap-3 rounded-xl bg-muted/50 p-3">
                         <Avatar className="h-10 w-10">
-                            <AvatarFallback className="bg-[#DFF4FC] text-sm font-bold text-[#007FAE]">
+                            <AvatarFallback className="bg-secondary text-sm font-bold text-primary">
                                 SA
                             </AvatarFallback>
                         </Avatar>
 
                         <div className="min-w-0 flex-1">
-                            <p className="truncate text-sm font-semibold text-[#123B59]">
+                            <p className="truncate text-sm font-semibold text-foreground">
                                 Super Admin
                             </p>
-                            <p className="text-[11px] text-slate-500">
+                            <p className="text-[11px] text-muted-foreground">
                                 System Administrator
                             </p>
                         </div>
 
-                        <LogOut size={17} className="text-slate-400" />
+                        <LogOut size={17} className="text-muted-foreground/70" />
                     </div>
 
                     <Separator className="my-4" />
 
-                    <p className="text-center text-[10px] text-slate-400">
+                    <p className="text-center text-[10px] text-muted-foreground/70">
                         © {new Date().getFullYear()} Khulna University
                     </p>
                 </div>

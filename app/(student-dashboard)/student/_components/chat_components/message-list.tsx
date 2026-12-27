@@ -276,10 +276,10 @@ export function MessageList({
     if (!element) return;
 
     element.scrollIntoView({ behavior: "smooth", block: "center" });
-    element.classList.add("rounded-xl", "bg-[#E8F7FD]");
+    element.classList.add("rounded-xl", "bg-secondary");
 
     setTimeout(() => {
-      element.classList.remove("rounded-xl", "bg-[#E8F7FD]");
+      element.classList.remove("rounded-xl", "bg-secondary");
     }, 1200);
   }, []);
 
@@ -320,18 +320,18 @@ export function MessageList({
       <div
         ref={scrollRef}
         onScroll={handleScroll}
-        className="h-full overflow-y-auto bg-[#F7FBFD] px-3 py-4 sm:px-5"
+        className="h-full overflow-y-auto bg-secondary px-3 py-4 sm:px-5"
         aria-live="polite"
         aria-label="Messages"
       >
         {isFetchingOlder && (
-          <div className="flex justify-center py-2 text-slate-400">
+          <div className="flex justify-center py-2 text-muted-foreground/70">
             <Loader2 size={16} className="animate-spin" />
           </div>
         )}
 
         {!hasOlder && uniqueMessages.length > 0 && (
-          <p className="pb-2 text-center text-[11px] text-slate-400">
+          <p className="pb-2 text-center text-[11px] text-muted-foreground/70">
             Beginning of the conversation
           </p>
         )}
@@ -343,7 +343,7 @@ export function MessageList({
                 key={`skeleton-${item}`}
                 className={`flex ${item % 2 ? "justify-end" : ""}`}
               >
-                <div className="h-12 w-2/3 max-w-xs animate-pulse rounded-2xl bg-slate-100" />
+                <div className="h-12 w-2/3 max-w-xs animate-pulse rounded-2xl bg-muted" />
               </div>
             ))}
           </div>
@@ -351,8 +351,8 @@ export function MessageList({
 
         {!isLoading && uniqueMessages.length === 0 && (
           <div className="flex h-full flex-col items-center justify-center text-center">
-            <p className="text-sm font-semibold text-[#123B59]">No messages yet</p>
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="text-sm font-semibold text-foreground">No messages yet</p>
+            <p className="mt-1 text-xs text-muted-foreground">
               Be the first to start the conversation.
             </p>
           </div>
@@ -362,7 +362,7 @@ export function MessageList({
           <Fragment key={message.id}>
             {newDay && (
               <div className="my-4 flex justify-center first:mt-0">
-                <span className="rounded-full bg-white px-3 py-1 text-[11px] font-medium text-slate-500 shadow-sm ring-1 ring-slate-200">
+                <span className="rounded-full bg-card px-3 py-1 text-[11px] font-medium text-muted-foreground shadow-sm ring-1 ring-border">
                   {formatDay(message.createdAt)}
                 </span>
               </div>
@@ -386,7 +386,7 @@ export function MessageList({
 
         {typingLabel && (
           <div className="mt-3 flex items-center gap-2 pl-10">
-            <span className="flex items-center gap-1 rounded-2xl rounded-bl-md border border-slate-200 bg-white px-3 py-2.5 shadow-sm">
+            <span className="flex items-center gap-1 rounded-2xl rounded-bl-md border border-border bg-card px-3 py-2.5 shadow-sm">
               {[0, 1, 2].map((dot) => (
                 <span
                   key={dot}
@@ -395,7 +395,7 @@ export function MessageList({
                 />
               ))}
             </span>
-            <span className="text-xs text-slate-400">{typingLabel}</span>
+            <span className="text-xs text-muted-foreground/70">{typingLabel}</span>
           </div>
         )}
       </div>
@@ -405,7 +405,7 @@ export function MessageList({
           type="button"
           onClick={() => scrollToBottom(true)}
           aria-label="Scroll to latest message"
-          className="absolute bottom-3 right-4 rounded-full bg-white p-2 text-[#007FAE] shadow-md ring-1 ring-slate-200 hover:bg-[#E8F7FD]"
+          className="absolute bottom-3 right-4 rounded-full bg-card p-2 text-primary shadow-md ring-1 ring-border hover:bg-secondary"
         >
           <ArrowDown size={18} />
         </button>

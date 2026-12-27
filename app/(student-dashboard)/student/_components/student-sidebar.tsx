@@ -61,7 +61,7 @@ function ChatGroupsNav({ pathname, courses, isLoading, onNavigate }: ChatGroupsN
         type="button"
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
-        className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm transition ${sectionActive ? "bg-[#E8F7FD] font-semibold text-[#007FAE]" : "text-slate-600 hover:bg-slate-50 hover:text-[#007FAE]"}`}
+        className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm transition ${sectionActive ? "bg-secondary font-semibold text-primary" : "text-muted-foreground hover:bg-muted/50 hover:text-primary"}`}
       >
         <MessagesSquare size={19} />
         <span className="flex-1 text-left">Chat Groups</span>
@@ -70,11 +70,11 @@ function ChatGroupsNav({ pathname, courses, isLoading, onNavigate }: ChatGroupsN
       </button>
 
       {open && (
-        <div className="ml-5 mt-1 space-y-0.5 border-l border-slate-200 pl-3">
-          {isLoading && [0, 1, 2].map((i) => <div key={i} className="h-8 animate-pulse rounded-lg bg-slate-100" />)}
+        <div className="ml-5 mt-1 space-y-0.5 border-l border-border pl-3">
+          {isLoading && [0, 1, 2].map((i) => <div key={i} className="h-8 animate-pulse rounded-lg bg-muted" />)}
 
           {!isLoading && chatCourses.length === 0 && (
-            <p className="px-2 py-2 text-xs text-slate-400">No chat groups yet.</p>
+            <p className="px-2 py-2 text-xs text-muted-foreground/70">No chat groups yet.</p>
           )}
 
           {chatCourses.map((item) => {
@@ -88,11 +88,11 @@ function ChatGroupsNav({ pathname, courses, isLoading, onNavigate }: ChatGroupsN
                 onClick={onNavigate}
                 aria-current={active ? "page" : undefined}
                 title={item.course.title}
-                className={`flex items-center gap-2 rounded-lg px-2 py-2 text-xs transition ${active ? "bg-[#E8F7FD] font-semibold text-[#007FAE]" : "text-slate-600 hover:bg-slate-50 hover:text-[#007FAE]"}`}
+                className={`flex items-center gap-2 rounded-lg px-2 py-2 text-xs transition ${active ? "bg-secondary font-semibold text-primary" : "text-muted-foreground hover:bg-muted/50 hover:text-primary"}`}
               >
                 <span className="min-w-0 flex-1">
                   <span className="block font-semibold">{item.course.courseCode}</span>
-                  <span className="block truncate text-[11px] font-normal text-slate-500">{item.course.title}</span>
+                  <span className="block truncate text-[11px] font-normal text-muted-foreground">{item.course.title}</span>
                 </span>
                 <UnreadBadge count={unread.byCourse[item.id]} />
               </Link>
@@ -113,16 +113,16 @@ export function StudentSidebar({ open, onClose }: { open: boolean; onClose: () =
   return (
     <>
       {open && <button aria-label="Close navigation overlay" onClick={onClose} className="fixed inset-0 z-40 bg-slate-950/40 lg:hidden" />}
-      <aside className={`fixed inset-y-0 left-0 z-50 flex w-[260px] flex-col border-r border-slate-200 bg-white transition-transform duration-300 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${open ? "translate-x-0" : "-translate-x-full"}`}>
+      <aside className={`fixed inset-y-0 left-0 z-50 flex w-[260px] flex-col border-r border-border bg-card transition-transform duration-300 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${open ? "translate-x-0" : "-translate-x-full"}`}>
         <Link href="/student" onClick={onClose} className="flex items-center gap-3 px-5 py-5">
           <img src="https://upload.wikimedia.org/wikipedia/en/1/13/Khulna_University_Logo.svg" alt="Khulna University" className="h-12 w-10 object-contain" />
           <span>
-            <span className="block text-sm font-bold leading-tight text-[#123B59]">Khulna University</span>
-            <span className="mt-1 block text-[10px] text-slate-500">Student Portal</span>
+            <span className="block text-sm font-bold leading-tight text-foreground">Khulna University</span>
+            <span className="mt-1 block text-[10px] text-muted-foreground">Student Portal</span>
           </span>
-          <button aria-label="Close navigation" onClick={(event) => { event.preventDefault(); onClose(); }} className="ml-auto rounded-md p-1 lg:hidden"><X size={18} /></button>
+          <button aria-label="Close navigation" onClick={(event) => { event.preventDefault(); onClose(); }} className="ml-auto rounded-lg p-1 lg:hidden"><X size={18} /></button>
         </Link>
-        <div className="px-5 pb-3 pt-5"><p className="text-[10px] font-semibold uppercase tracking-[0.17em] text-slate-400">Student workspace</p></div>
+        <div className="px-5 pb-3 pt-5"><p className="text-[10px] font-semibold text-muted-foreground/70">Student workspace</p></div>
         <nav aria-label="Student navigation" className="flex-1 space-y-1 overflow-y-auto px-3">
           {navigation.map(({ label, href, icon: Icon }) => {
             if (href === chatsRoute) {
@@ -131,24 +131,24 @@ export function StudentSidebar({ open, onClose }: { open: boolean; onClose: () =
 
             // The dashboard link must match exactly, otherwise it would stay active on every page.
             const active = href === rootRoute ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
-            return <Link key={href} href={href} onClick={onClose} aria-current={active ? "page" : undefined} className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm transition ${active ? "bg-[#E8F7FD] font-semibold text-[#007FAE]" : "text-slate-600 hover:bg-slate-50 hover:text-[#007FAE]"}`}>
-              <Icon size={19} /><span className="flex-1">{label}</span>{active && <span className="h-5 w-1 rounded-full bg-[#00AEEF]" />}
+            return <Link key={href} href={href} onClick={onClose} aria-current={active ? "page" : undefined} className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm transition ${active ? "bg-secondary font-semibold text-primary" : "text-muted-foreground hover:bg-muted/50 hover:text-primary"}`}>
+              <Icon size={19} /><span className="flex-1">{label}</span>{active && <span className="h-5 w-1 rounded-full bg-brand" />}
             </Link>;
           })}
           <Separator className="my-4" />
-          <Link href="/student/help" onClick={onClose} className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-slate-600 hover:bg-slate-50"><CircleHelp size={19} />Help &amp; Support</Link>
+          <Link href="/student/help" onClick={onClose} className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-muted-foreground hover:bg-muted/50"><CircleHelp size={19} />Help &amp; Support</Link>
         </nav>
-        <div className="m-3 rounded-2xl bg-[#F2F9FC] p-4">
-          <div className="flex items-center gap-2"><div className="rounded-lg bg-white p-2 text-[#00AEEF]"><GraduationCap size={20} /></div><div><p className="text-xs font-semibold text-[#123B59]">Academic support</p><p className="mt-1 text-[10px] text-slate-500">Student services center</p></div></div>
-          <p className="mt-3 text-xs leading-5 text-slate-500">Find help with courses, assessments, and university services.</p>
+        <div className="m-3 rounded-xl bg-secondary p-4">
+          <div className="flex items-center gap-2"><div className="rounded-lg bg-card p-2 text-primary"><GraduationCap size={20} /></div><div><p className="text-xs font-semibold text-foreground">Academic support</p><p className="mt-1 text-[10px] text-muted-foreground">Student services center</p></div></div>
+          <p className="mt-3 text-xs leading-5 text-muted-foreground">Find help with courses, assessments, and university services.</p>
         </div>
         <Separator />
         <div className="space-y-3 p-4">
           {/* User info */}
-          <div className="flex items-center gap-3 rounded-xl bg-slate-50 p-3">
+          <div className="flex items-center gap-3 rounded-xl bg-muted/50 p-3">
             <div className="relative">
               <Avatar className="size-10">
-                <AvatarFallback className="bg-[#DFF4FC] font-semibold text-[#007FAE]">
+                <AvatarFallback className="bg-secondary font-semibold text-primary">
                   SA
                 </AvatarFallback>
               </Avatar>
@@ -157,8 +157,8 @@ export function StudentSidebar({ open, onClose }: { open: boolean; onClose: () =
             </div>
           </div>
           <LogoutButton
-            variant="ghost"
-            className="h-10 w-full justify-center gap-2 rounded-xl border border-red-100 bg-red-50 text-sm font-medium text-red-600 transition hover:bg-red-100 hover:text-red-700 focus-visible:ring-2 focus-visible:ring-red-300"
+            variant="danger"
+            className="w-full"
           />
         </div>
       </aside>

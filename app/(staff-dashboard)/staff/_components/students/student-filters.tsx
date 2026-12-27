@@ -79,9 +79,9 @@ function FilterSelect({
         >
             <SelectTrigger
                 aria-label={label}
-                className={`h-10 rounded-xl text-sm shadow-none transition-all duration-200 focus:ring-4 focus:ring-[#00AEEF]/10 ${active
-                    ? "border-[#00AEEF]/40 bg-[#E5F7FD]/70 font-medium text-[#007FAE] hover:bg-[#E5F7FD]"
-                    : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50"
+                className={`h-10 rounded-lg text-sm shadow-none transition-all duration-200 focus:ring-4 focus:ring-brand/10 ${active
+                    ? "border-primary/40 bg-secondary/70 font-medium text-primary hover:bg-secondary"
+                    : "border-border bg-card text-muted-foreground hover:border-border hover:bg-muted/50"
                     } ${className ?? ""}`}
             >
                 <SelectValue />
@@ -148,13 +148,13 @@ export function StudentFilters() {
 
     return (
         <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-            <div className="flex items-center gap-2.5 pr-1 text-sm font-medium text-slate-600">
-                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-100 text-slate-500">
+            <div className="flex items-center gap-2.5 pr-1 text-sm font-medium text-muted-foreground">
+                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-muted text-muted-foreground">
                     <SlidersHorizontal className="h-4 w-4" />
                 </span>
                 Filters
                 {activeCount > 0 && (
-                    <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-[#00AEEF] px-1.5 text-[11px] font-semibold text-white shadow-sm">
+                    <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-[11px] font-semibold text-white shadow-sm">
                         {activeCount}
                     </span>
                 )}
@@ -188,9 +188,9 @@ export function StudentFilters() {
                     type="button"
                     variant="ghost"
                     onClick={resetFilters}
-                    className="h-10 gap-2 rounded-xl px-3 text-slate-500 hover:bg-slate-100 hover:text-slate-800 sm:ml-auto"
+                    className="sm:ml-auto"
                 >
-                    <RotateCcw className="h-4 w-4" />
+                    <RotateCcw />
                     Reset
                 </Button>
             )}

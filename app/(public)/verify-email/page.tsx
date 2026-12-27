@@ -6,12 +6,13 @@ import { useRouter } from "next/navigation";
 import { useForm } from "@tanstack/react-form";
 import { z } from "zod";
 import { toast } from "sonner";
-import { ArrowLeft, ArrowRight, Loader2, Mail } from "lucide-react";
+import { ArrowRight, Loader2, Mail } from "lucide-react";
 
 import { useEmailVerifyOTP } from "@/hooks/auth.hooks";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import BackButton from "@/components/shared/BackButton";
 
 export const KU_LOGO =
     "https://upload.wikimedia.org/wikipedia/en/1/13/Khulna_University_Logo.svg";
@@ -55,8 +56,8 @@ function VerifyEmailPage() {
     });
 
     return (
-        <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-8">
-            <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+        <div className="flex min-h-screen items-center justify-center bg-muted/50 px-4 py-8">
+            <div className="w-full max-w-md rounded-xl border border-border bg-card p-6 shadow-sm sm:p-8">
                 {/* Logo */}
                 <div className="mb-8 flex flex-col items-center text-center">
                     <Image
@@ -68,26 +69,26 @@ function VerifyEmailPage() {
                         unoptimized
                     />
 
-                    <h1 className="mt-4 text-xl font-bold text-[#17364D]">
+                    <h1 className="mt-4 text-xl font-bold text-foreground">
                         Khulna University
                     </h1>
 
-                    <p className="mt-1 text-sm text-slate-500">
+                    <p className="mt-1 text-sm text-muted-foreground">
                         University Management System
                     </p>
                 </div>
 
                 {/* Heading */}
                 <div className="mb-7">
-                    <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-sky-50 text-[#00AEEF]">
+                    <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-lg bg-secondary text-primary">
                         <Mail size={22} />
                     </div>
 
-                    <h2 className="text-2xl font-bold text-[#17364D]">
+                    <h2 className="text-2xl font-bold text-foreground">
                         Verify Your Email
                     </h2>
 
-                    <p className="mt-2 text-sm leading-6 text-slate-500">
+                    <p className="mt-2 text-sm leading-6 text-muted-foreground">
                         Enter your registered email address. We'll send you a
                         verification code to verify your account.
                     </p>
@@ -116,7 +117,6 @@ function VerifyEmailPage() {
                                     onChange={(event) =>
                                         field.handleChange(event.target.value)
                                     }
-                                    className="h-11 focus-visible:border-[#00AEEF] focus-visible:ring-[#00AEEF]/20"
                                 />
 
                                 {field.state.meta.errors.length > 0 && (
@@ -135,31 +135,24 @@ function VerifyEmailPage() {
                     <Button
                         type="submit"
                         isDisabled={isPending}
-                        className="h-11 w-full bg-[#00AEEF] font-semibold hover:bg-[#0098D1]"
+                        className="w-full"
                     >
                         {isPending ? (
                             <>
-                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                <Loader2 className="animate-spin" />
                                 Sending OTP...
                             </>
                         ) : (
                             <>
                                 Send Verification OTP
-                                <ArrowRight className="ml-2 h-4 w-4" />
+                                <ArrowRight />
                             </>
                         )}
                     </Button>
                 </form>
 
-                <div className="mt-7 border-t border-slate-100 pt-5">
-                    <button
-                        type="button"
-                        onClick={() => router.push("/login")}
-                        className="flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-[#00AEEF]"
-                    >
-                        <ArrowLeft size={16} />
-                        Back to Login
-                    </button>
+                <div className="mt-7 border-t border-border pt-5">
+                    <BackButton href="/login">Back to login</BackButton>
                 </div>
             </div>
         </div>

@@ -22,7 +22,7 @@ export default function InstructorList({
 }: InstructorListProps) {
     return (
         <div>
-            <p className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+            <p className="mb-2 flex items-center gap-1.5 text-[11px] font-bold text-muted-foreground">
                 <Users className="size-3.5" />
                 {instructors.length > 1 ? "Instructors" : "Instructor"}
             </p>
@@ -32,18 +32,18 @@ export default function InstructorList({
                     {instructors.map((instructor) => (
                         <li
                             key={instructor.id}
-                            className="flex items-center gap-3 rounded-lg bg-slate-50 px-3 py-2"
+                            className="flex items-center gap-3 rounded-lg bg-muted/50 px-3 py-2"
                         >
-                            <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#075477] text-xs font-bold text-white">
+                            <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-white">
                                 {getInitials(instructor.name) || <UserRound className="size-4" />}
                             </span>
 
                             <div className="min-w-0">
-                                <p className="truncate text-sm font-bold text-slate-800">
+                                <p className="truncate text-sm font-bold text-foreground">
                                     {instructor.name}
                                 </p>
                                 {(instructor.designation || instructor.email) && (
-                                    <p className="truncate text-xs text-slate-500">
+                                    <p className="truncate text-xs text-muted-foreground">
                                         {instructor.designation ?? instructor.email}
                                     </p>
                                 )}
@@ -52,7 +52,7 @@ export default function InstructorList({
                     ))}
                 </ul>
             ) : (
-                <p className="rounded-lg border border-dashed border-slate-300 px-3 py-2.5 text-xs text-slate-500">
+                <p className="rounded-lg border border-dashed border-border px-3 py-2.5 text-xs text-muted-foreground">
                     {instructorIds.length > 0
                         ? `${instructorIds.length} instructor(s) assigned`
                         : "No instructor assigned yet"}

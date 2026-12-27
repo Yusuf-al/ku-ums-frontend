@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { CheckCircle2, ListPlus, Lock, Send } from "lucide-react";
 
 
@@ -9,6 +8,8 @@ import { useCloseQuiz, usePublishQuiz } from "@/hooks/quiz.hook";
 
 import CreateQuizDialog from "./create-quiz-dialog";
 import { Quiz } from "@/types/quiz.types";
+import ButtonLink from "@/components/shared/ButtonLink";
+import { formatStatus } from "@/lib/formatStatus";
 
 interface Props {
     assessmentId: string;
@@ -19,7 +20,7 @@ interface Props {
 const statusStyle: Record<string, string> = {
     DRAFT: "bg-amber-100 text-amber-800",
     PUBLISHED: "bg-emerald-100 text-emerald-800",
-    CLOSED: "bg-slate-200 text-slate-700",
+    CLOSED: "bg-slate-200 text-foreground",
 };
 
 export default function QuizPanel({
@@ -28,10 +29,10 @@ export default function QuizPanel({
     quiz,
 }: Props) {
     return (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card p-4">
             <div>
-                <h2 className="font-semibold text-slate-900">Quiz</h2>
-                <p className="text-sm text-slate-500">
+                <h2 className="font-semibold text-foreground">Quiz</h2>
+                <p className="text-sm text-muted-foreground">
                     {quiz
                         ? quiz.title
                         : "No quiz has been created for this assessment yet."}
@@ -65,23 +66,18 @@ function QuizActions({
             <span
                 className={`rounded-full px-2.5 py-1 text-xs font-medium ${statusStyle[quiz.status]}`}
             >
-                {quiz.status}
+                {formatStatus(quiz.status)}
             </span>
 
-            <Button variant="outline" className="rounded-lg">
-                <Link href={`/teacher/dashboard/quiz/${quiz.id}/questions`}>
-                    <ListPlus className="mr-2 h-4 w-4" />
-                    Create Questions
-                </Link>
-            </Button>
+            <ButtonLink href={`/teacher/dashboard/quiz/${quiz.id}/questions`} variant="outline"><ListPlus />Create questions
+                </ButtonLink>
 
             {quiz.status === "DRAFT" && (
                 <Button
-                    className="rounded-lg"
                     onClick={() => publish.mutate()}
                     isDisabled={publish.isPending}
                 >
-                    <Send className="mr-2 h-4 w-4" />
+                    <Send />
                     {publish.isPending ? "Publishing..." : "Publish"}
                 </Button>
             )}
@@ -89,17 +85,16 @@ function QuizActions({
             {quiz.status !== "CLOSED" && (
                 <Button
                     variant="outline"
-                    className="rounded-lg"
                     onClick={() => close.mutate()}
                     isDisabled={close.isPending}
                 >
-                    <Lock className="mr-2 h-4 w-4" />
+                    <Lock />
                     {close.isPending ? "Closing..." : "Close"}
                 </Button>
             )}
 
             {quiz.status === "CLOSED" && (
-                <span className="flex items-center text-sm text-slate-500">
+                <span className="flex items-center text-sm text-muted-foreground">
                     <CheckCircle2 className="mr-1 h-4 w-4" />
                     Closed
                 </span>

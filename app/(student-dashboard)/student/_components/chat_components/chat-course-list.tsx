@@ -23,20 +23,20 @@ export function ChatCourseList({ items, isLoading, emptyText = "No courses avail
   const unread = useUnreadCounts();
 
   return (
-    <div>
+    <div className="mx-auto w-full max-w-7xl p-4 md:p-6">
       <div className="mb-5">
-        <h1 className="text-xl font-bold text-[#123B59]">Chat Groups</h1>
-        <p className="mt-1 text-sm text-slate-500">One group per course for the current term. Pick a course to open its conversation.</p>
+        <h1 className="text-2xl font-bold tracking-tight text-foreground">Chat Groups</h1>
+        <p className="mt-1 text-sm text-muted-foreground">One group per course for the current term. Pick a course to open its conversation.</p>
       </div>
 
       {isLoading && (
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          {[0, 1, 2].map((i) => <div key={i} className="h-24 animate-pulse rounded-2xl bg-slate-100" />)}
+          {[0, 1, 2].map((i) => <div key={i} className="h-24 animate-pulse rounded-xl bg-muted" />)}
         </div>
       )}
 
       {!isLoading && items.length === 0 && (
-        <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-500">
+        <div className="rounded-xl border border-dashed border-border bg-card p-10 text-center text-sm text-muted-foreground">
           {emptyText}
         </div>
       )}
@@ -46,15 +46,15 @@ export function ChatCourseList({ items, isLoading, emptyText = "No courses avail
           <Link
             key={item.id}
             href={item.href}
-            className="group flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-[#00AEEF] hover:shadow-sm"
+            className="group flex items-center gap-3 rounded-xl border border-border bg-card p-4 transition hover:border-primary hover:shadow-sm"
           >
-            <span className="rounded-xl bg-[#E8F7FD] p-2.5 text-[#007FAE]"><MessagesSquare size={20} /></span>
+            <span className="rounded-xl bg-secondary p-2.5 text-primary"><MessagesSquare size={20} /></span>
             <span className="min-w-0 flex-1">
-              <span className="block text-sm font-bold text-[#123B59]">{item.code}</span>
-              <span className="block truncate text-xs text-slate-500">{item.title}</span>
+              <span className="block text-sm font-bold text-foreground">{item.code}</span>
+              <span className="block truncate text-xs text-muted-foreground">{item.title}</span>
             </span>
             <UnreadBadge count={unread.byCourse[item.id]} />
-            <ChevronRight size={18} className="text-slate-300 transition group-hover:text-[#007FAE]" />
+            <ChevronRight size={18} className="text-slate-300 transition group-hover:text-primary" />
           </Link>
         ))}
       </div>

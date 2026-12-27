@@ -15,7 +15,8 @@ import {
   IExamScheduleOptions,
 } from "@/types/exam-schedule.types"
 import { toast } from "sonner"
-import { Field, inputClass, Panel, primaryButtonClass } from "./field"
+import { Field, inputClass, Panel } from "./field"
+import { Button } from "@/components/ui/button"
 
 const DAY_TYPES: Record<CalendarDayType, string> = {
   EXAM_DAY: "Exam day",
@@ -97,13 +98,13 @@ export function ExamCalendarPanel({
             ))}
           </select>
         </Field>
-        <button
+        <Button
           type="submit"
-          disabled={save.isPending}
-          className={`${primaryButtonClass} self-end`}
+          isDisabled={save.isPending}
+          className="self-end"
         >
           {save.isPending ? "Saving..." : "Save days"}
-        </button>
+        </Button>
       </form>
 
       {calendar.isError && (

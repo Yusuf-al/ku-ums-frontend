@@ -45,17 +45,17 @@ function MyStudentsLoading() {
         <div className="w-full space-y-6 p-4 sm:p-5 lg:p-6 xl:p-8">
             <div className="space-y-2">
                 <div className="h-8 w-48 animate-pulse rounded-lg bg-slate-200" />
-                <div className="h-4 w-72 animate-pulse rounded-lg bg-slate-100" />
+                <div className="h-4 w-72 animate-pulse rounded-lg bg-muted" />
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
-                <div className="h-28 animate-pulse rounded-2xl bg-slate-100" />
-                <div className="h-28 animate-pulse rounded-2xl bg-slate-100" />
+                <div className="h-28 animate-pulse rounded-xl bg-muted" />
+                <div className="h-28 animate-pulse rounded-xl bg-muted" />
             </div>
 
-            <div className="h-16 animate-pulse rounded-2xl bg-slate-100" />
+            <div className="h-16 animate-pulse rounded-xl bg-muted" />
 
-            <div className="h-72 animate-pulse rounded-2xl bg-slate-100" />
+            <div className="h-72 animate-pulse rounded-xl bg-muted" />
         </div>
     );
 }
@@ -128,16 +128,16 @@ function MyStudentPageContent() {
             {/* Page heading */}
             <div>
                 <div className="flex items-center gap-2">
-                    <div className="flex size-10 items-center justify-center rounded-xl bg-cyan-50 text-cyan-700">
+                    <div className="flex size-10 items-center justify-center rounded-lg bg-secondary text-primary">
                         <Users className="size-5" />
                     </div>
 
-                    <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+                    <h1 className="text-2xl font-bold tracking-tight text-foreground">
                         My Students
                     </h1>
                 </div>
 
-                <p className="mt-2 text-sm text-slate-500">
+                <p className="mt-2 text-sm text-muted-foreground">
                     View students enrolled in your assigned courses.
                 </p>
             </div>
@@ -146,18 +146,18 @@ function MyStudentPageContent() {
             <div className="grid gap-4 sm:grid-cols-2">
 
                 {/* Total unique students */}
-                <Card className="rounded-2xl border-slate-200 shadow-sm">
+                <Card className="gap-0 py-0">
                     <CardContent className="flex items-center gap-4 p-5">
-                        <div className="flex size-11 items-center justify-center rounded-xl bg-cyan-50 text-cyan-700">
+                        <div className="flex size-11 items-center justify-center rounded-lg bg-secondary text-primary">
                             <Users className="size-5" />
                         </div>
 
                         <div>
-                            <p className="text-sm text-slate-500">
+                            <p className="text-sm text-muted-foreground">
                                 Total unique students
                             </p>
 
-                            <p className="mt-1 text-2xl font-bold text-slate-900">
+                            <p className="mt-1 text-2xl font-bold text-foreground">
                                 {studentsQuery.isLoading
                                     ? "—"
                                     : (meta?.total ?? 0).toLocaleString()}
@@ -167,18 +167,18 @@ function MyStudentPageContent() {
                 </Card>
 
                 {/* Assigned courses */}
-                <Card className="rounded-2xl border-slate-200 shadow-sm">
+                <Card className="gap-0 py-0">
                     <CardContent className="flex items-center gap-4 p-5">
-                        <div className="flex size-11 items-center justify-center rounded-xl bg-orange-50 text-orange-600">
+                        <div className="flex size-11 items-center justify-center rounded-lg bg-orange-50 text-orange-600">
                             <BookOpen className="size-5" />
                         </div>
 
                         <div>
-                            <p className="text-sm text-slate-500">
+                            <p className="text-sm text-muted-foreground">
                                 Assigned courses
                             </p>
 
-                            <p className="mt-1 text-2xl font-bold text-slate-900">
+                            <p className="mt-1 text-2xl font-bold text-foreground">
                                 {coursesLoading
                                     ? "—"
                                     : assignedCourses.length}
@@ -193,13 +193,13 @@ function MyStudentPageContent() {
 
             {/* Student table */}
             {studentsQuery.isError ? (
-                <Card className="rounded-2xl border-red-200 shadow-sm">
+                <Card className="gap-0 py-0 border-red-200">
                     <CardContent className="p-8 text-center">
                         <p className="font-semibold text-red-600">
                             Failed to load students
                         </p>
 
-                        <p className="mt-1 text-sm text-slate-500">
+                        <p className="mt-1 text-sm text-muted-foreground">
                             {studentsQuery.error instanceof Error
                                 ? studentsQuery.error.message
                                 : "Please try refreshing the page."}

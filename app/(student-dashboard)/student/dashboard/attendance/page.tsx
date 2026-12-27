@@ -73,8 +73,8 @@ export default function StudentAttendancePage() {
     return (
         <main className="mx-auto max-w-[1600px] space-y-6 p-4 sm:p-6 lg:p-8">
             <div>
-                <h1 className="text-2xl font-bold text-[#17364D]">My Attendance</h1>
-                <p className="mt-1 text-sm text-slate-500">Course-wise attendance for your registered courses</p>
+                <h1 className="text-2xl font-bold tracking-tight text-foreground">My Attendance</h1>
+                <p className="mt-1 text-sm text-muted-foreground">Course-wise attendance for your registered courses</p>
             </div>
 
             <AttendanceOverviewCard

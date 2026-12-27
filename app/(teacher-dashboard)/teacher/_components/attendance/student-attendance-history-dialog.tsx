@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { X } from "lucide-react";
 
 import { useStudentAttendanceHistory } from "@/hooks/attendance.hook";
+import { Button } from "@/components/ui/button";
 
 interface Props {
     offeredCourseId: string;
@@ -71,15 +72,14 @@ export default function StudentAttendanceHistoryDialog({
                             </p>
                         )}
                     </div>
-                    <button
+                    <Button variant="ghost" size="icon-sm"
                         type="button"
                         autoFocus
                         onClick={onClose}
                         aria-label="Close"
-                        className="rounded-md p-1 hover:bg-muted"
                     >
-                        <X className="h-5 w-5" />
-                    </button>
+                        <X />
+                    </Button>
                 </div>
 
                 <div className="overflow-y-auto p-5">

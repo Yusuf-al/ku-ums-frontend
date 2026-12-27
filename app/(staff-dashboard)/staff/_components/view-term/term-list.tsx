@@ -13,7 +13,7 @@ export default function TermList({
     isSuperAdmin = false,
 }: {
     terms: ITerm[];
-    /** Super admins can also cancel and complete terms */
+    /** Only super admins can update, cancel and complete terms */
     isSuperAdmin?: boolean;
 }) {
     const [updatingId, setUpdatingId] = useState<string | null>(null);
@@ -37,10 +37,12 @@ export default function TermList({
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                     <h1 className="text-2xl font-bold tracking-tight">
-                        Term Management
+                        {isSuperAdmin ? "Term Management" : "Academic Terms"}
                     </h1>
                     <p className="mt-1 text-sm text-muted-foreground">
-                        View academic terms and manage their schedules.
+                        {isSuperAdmin
+                            ? "View academic terms and manage their schedules."
+                            : "View academic terms and their schedules."}
                     </p>
                 </div>
 
@@ -78,7 +80,11 @@ export default function TermList({
                         <TermCard
                             key={term.id}
                             term={term}
-                            onUpdate={(item) => setUpdatingId(item.id)}
+                            onUpdate={
+                                isSuperAdmin
+                                    ? (item) => setUpdatingId(item.id)
+                                    : undefined
+                            }
                             onComplete={
                                 isSuperAdmin
                                     ? (item) => setCompletingId(item.id)

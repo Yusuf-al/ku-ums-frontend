@@ -67,15 +67,14 @@ export default function AttendanceConfirmDialog({
                         </div>
                     </div>
 
-                    <button
+                    <Button variant="ghost" size="icon-sm"
                         type="button"
-                        disabled={isLoading}
+                        isDisabled={isLoading}
                         onClick={() => onOpenChange(false)}
-                        className="rounded-md p-1 text-muted-foreground hover:bg-muted disabled:opacity-50"
                         aria-label="Close dialog"
                     >
-                        <X className="h-5 w-5" />
-                    </button>
+                        <X />
+                    </Button>
                 </div>
 
                 <div className="mt-6 space-y-3">
@@ -141,7 +140,7 @@ export default function AttendanceConfirmDialog({
                     >
                         {isLoading
                             ? "Submitting..."
-                            : "Confirm & Submit"}
+                            : "Confirm & submit"}
                     </Button>
                 </div>
             </div>

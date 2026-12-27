@@ -35,8 +35,8 @@ export default function SectionFilter({ assessments, value, onChange }: Props) {
                         aria-pressed={active}
                         onClick={() => onChange(option.value)}
                         className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${active
-                            ? "border-[#075477] bg-[#075477] text-white"
-                            : "border-slate-200 bg-white text-slate-600 hover:border-cyan-300 hover:bg-cyan-50"
+                            ? "border-primary bg-primary text-white"
+                            : "border-border bg-card text-muted-foreground hover:border-primary/30 hover:bg-secondary"
                             }`}
                     >
                         {option.label} ({count})

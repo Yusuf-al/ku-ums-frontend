@@ -11,6 +11,8 @@ import {
     TERM_TRANSITIONS,
     TermStatus,
 } from "@/types/term.types";
+import { Button } from "@/components/ui/button";
+import { formatStatus } from "@/lib/formatStatus";
 
 interface UpdateTermDialogProps {
     term: ITerm;
@@ -188,15 +190,14 @@ export default function UpdateTermDialog({
                         </p>
                     </div>
 
-                    <button
+                    <Button variant="ghost" size="icon-sm"
                         type="button"
                         aria-label="Close dialog"
-                        disabled={isLoading}
+                        isDisabled={isLoading}
                         onClick={() => onOpenChange(false)}
-                        className="rounded-md p-2 hover:bg-muted disabled:opacity-50"
                     >
-                        <X className="size-4" />
-                    </button>
+                        <X />
+                    </Button>
                 </div>
 
                 <form onSubmit={handleSubmit} className="space-y-5">
@@ -252,11 +253,11 @@ export default function UpdateTermDialog({
                                     event.target.value as TermStatus,
                                 )
                             }
-                            className="w-full rounded-md border bg-background px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary"
+                            className="w-full rounded-lg border bg-background px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary"
                         >
                             {statuses.map((status) => (
                                 <option key={status} value={status}>
-                                    {status.replaceAll("_", " ")}
+                                    {formatStatus(status)}
                                 </option>
                             ))}
                         </select>
@@ -269,25 +270,23 @@ export default function UpdateTermDialog({
                     )}
 
                     <div className="flex justify-end gap-3 border-t pt-4">
-                        <button
+                        <Button variant="outline"
                             type="button"
-                            disabled={isLoading}
+                            isDisabled={isLoading}
                             onClick={() => onOpenChange(false)}
-                            className="rounded-md border px-4 py-2 text-sm hover:bg-muted disabled:opacity-50"
                         >
                             Cancel
-                        </button>
+                        </Button>
 
-                        <button
+                        <Button
                             type="submit"
-                            disabled={isLoading}
-                            className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
+                            isDisabled={isLoading}
                         >
                             {isLoading && (
-                                <Loader2 className="size-4 animate-spin" />
+                                <Loader2 className="animate-spin" />
                             )}
-                            {isLoading ? "Saving..." : "Save Changes"}
-                        </button>
+                            {isLoading ? "Saving..." : "Save changes"}
+                        </Button>
                     </div>
                 </form>
             </div>
@@ -318,7 +317,7 @@ function DateField({
                 required={required}
                 value={value}
                 onChange={(event) => onChange(event.target.value)}
-                className="w-full rounded-md border bg-background px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary"
+                className="w-full rounded-lg border bg-background px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-primary"
             />
         </div>
     );

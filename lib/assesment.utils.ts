@@ -85,9 +85,7 @@ export function getAssessmentTypeLabel(value?: string | null) {
   )
 }
 
-export function formatStatus(value?: string | null) {
-  return value ? value.replaceAll("_", " ") : "Unknown"
-}
+export { formatStatus } from "./formatStatus"
 
 /** Decimal strings like "20.00" -> 20 */
 export function toNumber(value: number | string | null | undefined) {

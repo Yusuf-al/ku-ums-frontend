@@ -101,11 +101,10 @@ export default function ImportJsonDialog({ onImported, disabled }: Props) {
             <Button
                 type="button"
                 variant="outline"
-                className="rounded-lg"
                 onClick={() => setOpen(true)}
                 isDisabled={disabled}
             >
-                <FileJson className="mr-2 h-4 w-4" />
+                <FileJson />
                 Import from JSON
             </Button>
 
@@ -121,7 +120,7 @@ export default function ImportJsonDialog({ onImported, disabled }: Props) {
                             Cancel
                         </Button>
                         <Button type="button" onClick={convert} isDisabled={!canConvert}>
-                            <Wand2 className="mr-2 h-4 w-4" />
+                            <Wand2 />
                             {canConvert
                                 ? `Convert / Load ${result.questions.length} question${result.questions.length > 1 ? "s" : ""}`
                                 : "Convert / Load Questions"}
@@ -132,7 +131,7 @@ export default function ImportJsonDialog({ onImported, disabled }: Props) {
                 <div className="space-y-4">
                     {/* Toolbar */}
                     <div className="flex flex-wrap items-center gap-2">
-                        <label className="inline-flex cursor-pointer items-center rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50">
+                        <label className="inline-flex cursor-pointer items-center rounded-lg border border-border bg-card px-3 py-1.5 text-sm font-medium text-foreground hover:bg-muted/50">
                             <Upload className="mr-2 h-4 w-4" />
                             Upload .json file
                             <input
@@ -150,7 +149,6 @@ export default function ImportJsonDialog({ onImported, disabled }: Props) {
                             type="button"
                             variant="outline"
                             size="sm"
-                            className="rounded-lg"
                             onClick={prettify}
                             isDisabled={result.status === "syntax" || result.status === "empty"}
                         >
@@ -161,7 +159,6 @@ export default function ImportJsonDialog({ onImported, disabled }: Props) {
                             type="button"
                             variant="outline"
                             size="sm"
-                            className="rounded-lg"
                             onClick={() => setText(SAMPLE_JSON)}
                         >
                             Load sample
@@ -171,10 +168,9 @@ export default function ImportJsonDialog({ onImported, disabled }: Props) {
                             type="button"
                             variant="outline"
                             size="sm"
-                            className="rounded-lg"
                             onClick={copyTemplate}
                         >
-                            <ClipboardCopy className="mr-1.5 h-4 w-4" />
+                            <ClipboardCopy />
                             {copied ? "Copied!" : "Copy template"}
                         </Button>
                     </div>
@@ -205,7 +201,7 @@ export default function ImportJsonDialog({ onImported, disabled }: Props) {
 
                     {/* Live status */}
                     {result.status === "empty" && (
-                        <p className="text-sm text-slate-500">
+                        <p className="text-sm text-muted-foreground">
                             Waiting for JSON. Paste it above or upload a file.
                         </p>
                     )}
@@ -239,12 +235,12 @@ export default function ImportJsonDialog({ onImported, disabled }: Props) {
                         )}
 
                     {/* Format help */}
-                    <details className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm">
-                        <summary className="cursor-pointer font-medium text-slate-700">
+                    <details className="rounded-lg border border-border bg-muted/50 p-3 text-sm">
+                        <summary className="cursor-pointer font-medium text-foreground">
                             Expected format
                         </summary>
 
-                        <ul className="mt-3 list-disc space-y-1 pl-5 text-slate-600">
+                        <ul className="mt-3 list-disc space-y-1 pl-5 text-muted-foreground">
                             <li>
                                 The JSON is an array of questions, and each one has{" "}
                                 <code>questionText</code> and <code>options</code>.

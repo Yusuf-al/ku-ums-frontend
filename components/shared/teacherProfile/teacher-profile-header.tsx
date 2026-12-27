@@ -38,7 +38,7 @@ const STATUS_STYLES: Record<string, { badge: string; dot: string }> = {
         dot: "bg-red-500",
     },
     RESIGNED: {
-        badge: "border-slate-200 bg-slate-100 text-slate-600",
+        badge: "border-border bg-muted text-muted-foreground",
         dot: "bg-slate-400",
     },
 };
@@ -50,13 +50,13 @@ export default function TeacherProfileHeader({ teacher }: Props) {
     const statusStyle = STATUS_STYLES[statusKey] ?? STATUS_STYLES.RESIGNED;
 
     return (
-        <Card className="overflow-hidden rounded-2xl border-slate-200 shadow-sm">
-            <div className="h-28 bg-gradient-to-r from-cyan-700 via-cyan-600 to-teal-500 sm:h-36" />
+        <Card className="gap-0 py-0">
+            <div className="h-28 bg-hero sm:h-36" />
 
             <div className="px-5 pb-6 sm:px-8">
-                <div className="-mt-12 flex flex-col gap-4 sm:-mt-14 sm:flex-row sm:items-end sm:justify-between">
-                    <div className="flex min-w-0 items-end gap-4">
-                        <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl border-4 border-white bg-cyan-50 shadow-md sm:h-28 sm:w-28">
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="flex min-w-0 items-start gap-4">
+                        <div className="-mt-12 flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-xl border-4 border-card bg-secondary shadow-md sm:h-28 sm:w-28">
                             {teacher.user.profileImage && !imageFailed ? (
                                 // eslint-disable-next-line @next/next/no-img-element
                                 <img
@@ -66,16 +66,16 @@ export default function TeacherProfileHeader({ teacher }: Props) {
                                     onError={() => setImageFailed(true)}
                                 />
                             ) : (
-                                <UserRound className="h-12 w-12 text-cyan-700" />
+                                <UserRound className="h-12 w-12 text-primary" />
                             )}
                         </div>
 
-                        <div className="min-w-0 pb-1">
-                            <h1 className="break-words text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
+                        <div className="min-w-0 pt-4">
+                            <h1 className="text-2xl font-bold tracking-tight text-foreground">
                                 {teacher.user.name}
                             </h1>
 
-                            <p className="mt-1 font-mono text-sm font-medium text-slate-500">
+                            <p className="mt-1 font-mono text-sm font-medium text-muted-foreground">
                                 Employee ID: {teacher.employeeOId}
                             </p>
 
@@ -91,18 +91,18 @@ export default function TeacherProfileHeader({ teacher }: Props) {
                         </div>
                     </div>
 
-                    <div className="flex items-center gap-2 rounded-xl border border-cyan-100 bg-cyan-50/70 px-3 py-2.5">
-                        <Briefcase className="h-5 w-5 shrink-0 text-cyan-700" />
+                    <div className="flex items-center gap-2 rounded-xl border border-primary/30 bg-secondary px-3 py-2.5">
+                        <Briefcase className="h-5 w-5 shrink-0 text-primary" />
                         <div className="min-w-0">
-                            <p className="text-xs text-slate-500">Designation</p>
-                            <p className="font-semibold text-slate-800">
+                            <p className="text-xs text-muted-foreground">Designation</p>
+                            <p className="font-semibold text-foreground">
                                 {getDesignationLabel(teacher.designation) || "Not provided"}
                             </p>
                         </div>
                     </div>
                 </div>
 
-                <div className="mt-6 grid gap-4 border-t border-slate-100 pt-5 sm:grid-cols-2 xl:grid-cols-4">
+                <div className="mt-6 grid gap-4 border-t border-border pt-5 sm:grid-cols-2 xl:grid-cols-4">
                     <ContactItem
                         icon={<Mail className="h-4 w-4" />}
                         label="Email address"
@@ -130,25 +130,25 @@ export default function TeacherProfileHeader({ teacher }: Props) {
                 </div>
 
                 <div className="mt-5 grid gap-3 sm:grid-cols-2">
-                    <div className="rounded-xl bg-slate-50 px-4 py-3">
-                        <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
+                    <div className="rounded-xl bg-muted/50 px-4 py-3">
+                        <p className="text-xs font-medium text-muted-foreground">
                             Discipline
                         </p>
-                        <p className="mt-1 font-semibold text-slate-800">
+                        <p className="mt-1 font-semibold text-foreground">
                             {cleanDisciplineName(teacher.discipline?.name) || "Not provided"}
                         </p>
                         {teacher.discipline?.code && (
-                            <p className="mt-1 text-xs text-slate-500">
+                            <p className="mt-1 text-xs text-muted-foreground">
                                 Discipline code: {teacher.discipline.code}
                             </p>
                         )}
                     </div>
 
-                    <div className="rounded-xl bg-slate-50 px-4 py-3">
-                        <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
+                    <div className="rounded-xl bg-muted/50 px-4 py-3">
+                        <p className="text-xs font-medium text-muted-foreground">
                             School
                         </p>
-                        <p className="mt-1 font-semibold text-slate-800">
+                        <p className="mt-1 font-semibold text-foreground">
                             {teacher.school?.name || "Not provided"}
                         </p>
                     </div>
@@ -171,18 +171,18 @@ function ContactItem({
 }) {
     return (
         <div className="flex min-w-0 items-start gap-3">
-            <div className="rounded-lg bg-slate-100 p-2 text-slate-500">
+            <div className="rounded-lg bg-muted p-2 text-muted-foreground">
                 {icon}
             </div>
 
             <div className="min-w-0">
-                <p className="text-xs text-slate-500">{label}</p>
+                <p className="text-xs text-muted-foreground">{label}</p>
                 <p
                     className={`mt-1 break-words text-sm font-medium ${verified === true
                         ? "text-emerald-700"
                         : verified === false
                             ? "text-amber-700"
-                            : "text-slate-800"
+                            : "text-foreground"
                         }`}
                 >
                     {value || "Not provided"}

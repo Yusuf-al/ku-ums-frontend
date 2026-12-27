@@ -42,8 +42,8 @@ export function ChatGroupsNav({
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
         className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm transition ${sectionActive
-          ? "bg-[#E8F7FD] font-semibold text-[#007FAE]"
-          : "text-slate-600 hover:bg-slate-50 hover:text-[#007FAE]"
+          ? "bg-secondary font-semibold text-primary"
+          : "text-muted-foreground hover:bg-muted/50 hover:text-primary"
           }`}
       >
         <MessagesSquare size={19} />
@@ -53,14 +53,14 @@ export function ChatGroupsNav({
       </button>
 
       {open && (
-        <div className="ml-5 mt-1 space-y-0.5 border-l border-slate-200 pl-3">
+        <div className="ml-5 mt-1 space-y-0.5 border-l border-border pl-3">
           {isLoading &&
             [0, 1, 2].map((i) => (
-              <div key={i} className="h-8 animate-pulse rounded-lg bg-slate-100" />
+              <div key={i} className="h-8 animate-pulse rounded-lg bg-muted" />
             ))}
 
           {!isLoading && items.length === 0 && (
-            <p className="px-2 py-2 text-xs text-slate-400">{emptyText}</p>
+            <p className="px-2 py-2 text-xs text-muted-foreground/70">{emptyText}</p>
           )}
 
           {items.map((item) => {
@@ -74,13 +74,13 @@ export function ChatGroupsNav({
                 aria-current={active ? "page" : undefined}
                 title={item.title}
                 className={`flex items-center gap-2 rounded-lg px-2 py-2 text-xs transition ${active
-                  ? "bg-[#E8F7FD] font-semibold text-[#007FAE]"
-                  : "text-slate-600 hover:bg-slate-50 hover:text-[#007FAE]"
+                  ? "bg-secondary font-semibold text-primary"
+                  : "text-muted-foreground hover:bg-muted/50 hover:text-primary"
                   }`}
               >
                 <span className="min-w-0 flex-1">
                   <span className="block font-semibold">{item.code}</span>
-                  <span className="block truncate text-[11px] font-normal text-slate-500">
+                  <span className="block truncate text-[11px] font-normal text-muted-foreground">
                     {item.title}
                   </span>
                 </span>

@@ -14,6 +14,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ITeacherAssessment } from "@/types/assesment.types";
 import SectionBadge from "./section-badge";
+import { formatStatus } from "@/lib/formatStatus";
 
 
 interface AssessmentCardProps {
@@ -23,7 +24,7 @@ interface AssessmentCardProps {
 const getStatusStyles = (status: string) => {
     switch (status) {
         case "IN_PROGRESS":
-            return "bg-blue-50 text-blue-700 border-blue-200";
+            return "bg-secondary text-primary border-primary/30";
 
         case "COMPLETED":
             return "bg-emerald-50 text-emerald-700 border-emerald-200";
@@ -32,7 +33,7 @@ const getStatusStyles = (status: string) => {
             return "bg-amber-50 text-amber-700 border-amber-200";
 
         default:
-            return "bg-slate-50 text-slate-700 border-slate-200";
+            return "bg-muted/50 text-foreground border-border";
     }
 };
 
@@ -45,7 +46,7 @@ const getTypeStyles = (type: string) => {
             return "bg-orange-50 text-orange-700";
 
         case "PRESENTATION":
-            return "bg-cyan-50 text-cyan-700";
+            return "bg-secondary text-primary";
 
         case "VIVA":
             return "bg-pink-50 text-pink-700";
@@ -54,7 +55,7 @@ const getTypeStyles = (type: string) => {
             return "bg-indigo-50 text-indigo-700";
 
         default:
-            return "bg-slate-100 text-slate-700";
+            return "bg-muted text-foreground";
     }
 };
 
@@ -83,15 +84,15 @@ export default function AssessmentCard({
 
     return (
         <Card
-            className="group overflow-hidden border-slate-200 bg-white transition-all duration-300 hover:-translate-y-1 hover:border-[#00AEEF]/40 hover:shadow-lg"
+            className="gap-0 py-0 group transition-all duration-300 hover:border-primary/40 hover:shadow-md"
         >
             {/* Top accent */}
-            <div className="h-1.5 bg-gradient-to-r from-[#00AEEF] to-[#F58220]" />
+            <div className="h-1.5 bg-primary" />
 
             <CardContent className="space-y-5 p-5 sm:p-6">
                 {/* Header */}
                 <div className="flex items-start justify-between gap-3">
-                    <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#00AEEF]/10 text-[#00AEEF]">
+                    <div className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
                         <ClipboardList className="size-5" />
                     </div>
 
@@ -99,7 +100,7 @@ export default function AssessmentCard({
                         <Badge
                             className={`border-0 ${getTypeStyles(assessment.type)}`}
                         >
-                            {assessment.type.replaceAll("_", " ")}
+                            {formatStatus(assessment.type)}
                         </Badge>
 
                         <SectionBadge type={assessment.type} section={assessment.section} />
@@ -108,64 +109,64 @@ export default function AssessmentCard({
                             variant="outline"
                             className={getStatusStyles(assessment.status)}
                         >
-                            {assessment.status.replaceAll("_", " ")}
+                            {formatStatus(assessment.status)}
                         </Badge>
                     </div>
                 </div>
 
                 {/* Assessment title */}
                 <div>
-                    <h3 className="line-clamp-2 text-lg font-semibold text-slate-800 transition-colors group-hover:text-[#00AEEF]">
+                    <h3 className="line-clamp-2 text-lg font-semibold text-foreground transition-colors group-hover:text-primary">
                         {assessment.name}
                     </h3>
 
-                    <div className="mt-2 flex items-center gap-2 text-sm text-slate-500">
+                    <div className="mt-2 flex items-center gap-2 text-sm text-muted-foreground">
                         <BookOpen className="size-4 shrink-0" />
-                        <span className="font-medium text-[#00AEEF]">
+                        <span className="font-medium text-primary">
                             {course?.courseCode}
                         </span>
                     </div>
 
-                    <p className="mt-1 line-clamp-2 text-sm text-slate-600">
+                    <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">
                         {course?.title}
                     </p>
                 </div>
 
                 {/* Information */}
                 <div className="grid grid-cols-2 gap-3">
-                    <div className="rounded-xl border border-slate-100 bg-slate-50 p-3">
-                        <p className="text-xs font-medium text-slate-500">
+                    <div className="rounded-xl border border-border bg-muted/50 p-3">
+                        <p className="text-xs font-medium text-muted-foreground">
                             Maximum Marks
                         </p>
 
-                        <p className="mt-1 text-xl font-bold text-slate-800">
+                        <p className="mt-1 text-xl font-bold text-foreground">
                             {assessment.maxMarks}
                         </p>
                     </div>
 
-                    <div className="rounded-xl border border-slate-100 bg-slate-50 p-3">
-                        <p className="text-xs font-medium text-slate-500">
+                    <div className="rounded-xl border border-border bg-muted/50 p-3">
+                        <p className="text-xs font-medium text-muted-foreground">
                             Academic Year
                         </p>
 
-                        <p className="mt-1 text-sm font-semibold text-slate-800">
+                        <p className="mt-1 text-sm font-semibold text-foreground">
                             {assessment.offeredCourse?.academicYear}
                         </p>
                     </div>
                 </div>
 
                 {/* Academic details */}
-                <div className="space-y-2 border-t border-slate-100 pt-4">
-                    <div className="flex items-center gap-2 text-sm text-slate-600">
-                        <GraduationCap className="size-4 shrink-0 text-[#F58220]" />
+                <div className="space-y-2 border-t border-border pt-4">
+                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                        <GraduationCap className="size-4 shrink-0 text-highlight" />
 
                         <span className="line-clamp-1">
                             {discipline?.name}
                         </span>
                     </div>
 
-                    <div className="flex items-center gap-2 text-sm text-slate-600">
-                        <FileText className="size-4 shrink-0 text-[#00AEEF]" />
+                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                        <FileText className="size-4 shrink-0 text-primary" />
 
                         <span>
                             {assessment.offeredCourse?.academicTerm}
@@ -178,14 +179,14 @@ export default function AssessmentCard({
                     type="button"
                     onClick={handleClick}
                     isDisabled={isQuizOrAssignment}
-                    className="w-full bg-[#00AEEF] text-white transition-all hover:bg-[#008fc5] disabled:cursor-not-allowed disabled:opacity-50"
+                    className="w-full"
                 >
                     {isQuizOrAssignment
-                        ? "Route Coming Soon"
-                        : "View Assessment"}
+                        ? "Route coming soon"
+                        : "View assessment"}
 
                     {!isQuizOrAssignment && (
-                        <ArrowRight className="ml-2 size-4 transition-transform group-hover:translate-x-1" />
+                        <ArrowRight className="transition-transform group-hover:translate-x-1" />
                     )}
                 </Button>
             </CardContent>

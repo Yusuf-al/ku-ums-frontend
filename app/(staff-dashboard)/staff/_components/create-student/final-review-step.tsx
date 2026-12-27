@@ -18,7 +18,7 @@ function ReviewItem({ label, value }: { label: string; value?: string | number }
     return (
         <div className="min-w-0 py-2">
             <p className="text-xs font-medium text-muted-foreground">{label}</p>
-            <p className="mt-1 break-words text-sm font-medium text-slate-900">
+            <p className="mt-1 break-words text-sm font-medium text-foreground">
                 {value === undefined || value === "" ? "Not provided" : value}
             </p>
         </div>
@@ -39,14 +39,14 @@ function ReviewSection({
     children: React.ReactNode;
 }) {
     return (
-        <section className="overflow-hidden rounded-xl border border-slate-200">
-            <div className="flex items-center justify-between gap-2 border-b border-slate-100 bg-slate-50 px-4 py-3">
+        <section className="overflow-hidden rounded-xl border border-border">
+            <div className="flex items-center justify-between gap-2 border-b border-border bg-muted/50 px-4 py-3">
                 <div className="flex items-center gap-2">
                     {icon}
-                    <h3 className="font-semibold text-slate-900">{title}</h3>
+                    <h3 className="font-semibold text-foreground">{title}</h3>
                 </div>
-                <Button type="button" variant="outline" size="sm" onClick={onEdit} className="gap-2">
-                    <Pencil className="h-3.5 w-3.5" />
+                <Button type="button" variant="outline" size="sm" onClick={onEdit}>
+                    <Pencil />
                     {editLabel}
                 </Button>
             </div>
@@ -83,7 +83,7 @@ export default function FinalReviewStep({
             <div>
                 <div className="mb-2 flex items-center gap-2">
                     <CheckCircle2 className="h-6 w-6 text-emerald-600" />
-                    <h2 className="text-xl font-semibold text-slate-900">
+                    <h2 className="text-xl font-semibold text-foreground">
                         Review Student Information
                     </h2>
                 </div>
@@ -92,8 +92,8 @@ export default function FinalReviewStep({
                 </p>
             </div>
 
-            <div className="flex items-center gap-4 rounded-xl border border-cyan-100 bg-cyan-50/60 p-4">
-                <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white text-cyan-800">
+            <div className="flex items-center gap-4 rounded-xl border border-primary/30 bg-secondary p-4">
+                <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-card text-primary">
                     {user.profileImage ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={user.profileImage} alt="Profile" className="h-full w-full object-cover" />
@@ -102,14 +102,14 @@ export default function FinalReviewStep({
                     )}
                 </div>
                 <div className="min-w-0 flex-1">
-                    <h3 className="truncate font-semibold text-slate-900">{user.name}</h3>
+                    <h3 className="truncate font-semibold text-foreground">{user.name}</h3>
                     <p className="truncate text-sm text-muted-foreground">{user.email}</p>
                 </div>
             </div>
 
             <ReviewSection
                 title="User Account"
-                icon={<UserRound className="h-4 w-4 text-cyan-700" />}
+                icon={<UserRound className="h-4 w-4 text-primary" />}
                 onEdit={onEditUser}
                 editLabel="Edit account"
             >
@@ -125,7 +125,7 @@ export default function FinalReviewStep({
 
             <ReviewSection
                 title="Student Profile"
-                icon={<FileText className="h-4 w-4 text-cyan-700" />}
+                icon={<FileText className="h-4 w-4 text-primary" />}
                 onEdit={onEditProfile}
                 editLabel="Edit student profile"
             >
@@ -142,7 +142,7 @@ export default function FinalReviewStep({
 
             <ReviewSection
                 title="Previous Academic Records"
-                icon={<FileText className="h-4 w-4 text-cyan-700" />}
+                icon={<FileText className="h-4 w-4 text-primary" />}
                 onEdit={onEditProfile}
                 editLabel="Edit student profile"
             >

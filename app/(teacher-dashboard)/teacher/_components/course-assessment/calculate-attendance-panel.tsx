@@ -117,7 +117,7 @@ export default function CalculateAttendancePanel({
 
     return (
         <>
-            <Card className="rounded-2xl border-slate-200 shadow-sm">
+            <Card className="gap-0 py-0">
                 <CardContent className="flex flex-wrap items-center justify-between gap-4 p-5 sm:px-6">
                     <div className="flex items-center gap-3">
                         <div className="rounded-xl bg-emerald-50 p-2.5 text-emerald-700">
@@ -125,8 +125,8 @@ export default function CalculateAttendancePanel({
                         </div>
 
                         <div>
-                            <h2 className="font-bold text-slate-900">Attendance marks</h2>
-                            <p className="mt-0.5 text-xs text-slate-500">
+                            <h2 className="font-bold text-foreground">Attendance marks</h2>
+                            <p className="mt-0.5 text-xs text-muted-foreground">
                                 Calculate marks for every student from this course&apos;s attendance
                                 records, review them, then apply to the table below.
                             </p>
@@ -144,14 +144,13 @@ export default function CalculateAttendancePanel({
                         <Button
                             onClick={handleCalculate}
                             isDisabled={!isEditable || isCalculating}
-                            className="bg-[#075477] hover:bg-[#0088C2]"
                         >
                             {isCalculating ? (
-                                <Loader2 className="mr-2 size-4 animate-spin" />
+                                <Loader2 className="animate-spin" />
                             ) : (
-                                <CalendarCheck className="mr-2 size-4" />
+                                <CalendarCheck />
                             )}
-                            Calculate Attendance
+                            Calculate attendance
                         </Button>
                     </div>
                 </CardContent>

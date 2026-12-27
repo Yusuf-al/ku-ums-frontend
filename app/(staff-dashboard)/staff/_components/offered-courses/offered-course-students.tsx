@@ -38,25 +38,25 @@ export default function OfferedCourseStudents({ students }: Props) {
     }, [students, search]);
 
     return (
-        <Card className="rounded-2xl border-slate-200 shadow-sm">
+        <Card className="gap-0 py-0">
             <CardContent className="p-5 sm:p-6">
                 <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
-                        <div className="rounded-xl bg-[#E5F7FD] p-2.5 text-[#007FAE]">
+                        <div className="rounded-xl bg-secondary p-2.5 text-primary">
                             <GraduationCap className="size-5" />
                         </div>
 
                         <div>
-                            <h2 className="font-bold text-[#17364D]">
+                            <h2 className="font-bold text-foreground">
                                 Registered Students
                             </h2>
-                            <p className="mt-0.5 text-xs text-slate-500">
+                            <p className="mt-0.5 text-xs text-muted-foreground">
                                 {students.length} students enrolled in this course
                             </p>
                         </div>
                     </div>
 
-                    <Badge className="border-0 bg-[#E5F7FD] text-[#007FAE] hover:bg-[#E5F7FD]">
+                    <Badge className="border-0 bg-secondary text-primary hover:bg-secondary">
                         <UsersRound className="mr-1 size-3.5" />
                         {students.length} Students
                     </Badge>
@@ -66,7 +66,7 @@ export default function OfferedCourseStudents({ students }: Props) {
                     value={search}
                     onChange={(event) => setSearch(event.target.value)}
                     placeholder="Search by student ID, name, email..."
-                    className="mb-4 h-10 rounded-lg"
+                    className="mb-4"
                 />
 
                 {filteredStudents.length > 0 ? (
@@ -74,9 +74,9 @@ export default function OfferedCourseStudents({ students }: Props) {
                         {filteredStudents.map(({ id, registration }) => (
                             <div
                                 key={id}
-                                className="flex flex-col gap-3 rounded-xl border border-slate-100 p-3 transition-colors hover:border-[#00AEEF]/30 hover:bg-[#E5F7FD]/20 sm:flex-row sm:items-center"
+                                className="flex flex-col gap-3 rounded-xl border border-border p-3 transition-colors hover:border-primary/30 hover:bg-secondary/20 sm:flex-row sm:items-center"
                             >
-                                <div className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#E5F7FD] font-bold text-[#007FAE]">
+                                <div className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-secondary font-bold text-primary">
                                     {registration.student.user.profileImage ? (
                                         <img
                                             src={registration.student.user.profileImage}
@@ -94,21 +94,21 @@ export default function OfferedCourseStudents({ students }: Props) {
                                 </div>
 
                                 <div className="min-w-0 flex-1">
-                                    <p className="truncate text-sm font-semibold text-slate-800">
+                                    <p className="truncate text-sm font-semibold text-foreground">
                                         {registration.student.user.name}
                                     </p>
 
-                                    <p className="mt-0.5 font-mono text-xs text-[#007FAE]">
+                                    <p className="mt-0.5 font-mono text-xs text-primary">
                                         {registration.student.studentId}
                                     </p>
 
-                                    <p className="mt-1 text-xs text-slate-500">
+                                    <p className="mt-1 text-xs text-muted-foreground">
                                         {registration.student.discipline.name} ·{" "}
                                         {registration.student.admissionSession}
                                     </p>
                                 </div>
 
-                                <div className="space-y-1 text-xs text-slate-500 sm:min-w-48">
+                                <div className="space-y-1 text-xs text-muted-foreground sm:min-w-48">
                                     <p className="flex items-center gap-2">
                                         <Mail className="size-3.5 shrink-0" />
                                         <span className="truncate">
@@ -127,14 +127,14 @@ export default function OfferedCourseStudents({ students }: Props) {
                         ))}
                     </div>
                 ) : (
-                    <div className="rounded-xl border border-dashed border-slate-200 p-8 text-center">
+                    <div className="rounded-xl border border-dashed border-border p-8 text-center">
                         <UsersRound className="mx-auto size-8 text-slate-300" />
 
-                        <p className="mt-3 text-sm font-semibold text-slate-700">
+                        <p className="mt-3 text-sm font-semibold text-foreground">
                             No students found
                         </p>
 
-                        <p className="mt-1 text-xs text-slate-500">
+                        <p className="mt-1 text-xs text-muted-foreground">
                             {search
                                 ? "Try another search term."
                                 : "No students are registered in this course yet."}

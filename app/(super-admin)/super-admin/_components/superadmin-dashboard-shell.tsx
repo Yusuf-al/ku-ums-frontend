@@ -12,7 +12,7 @@ interface Props {
 }
 
 function getPageTitle(pathname: string) {
-    if (pathname === "/superadmin/dashboard") return "Dashboard";
+    if (pathname === "/super-admin/dashboard") return "Dashboard";
 
     if (pathname.includes("/exam-routine")) return "Exam Routine";
 
@@ -52,7 +52,7 @@ export function SuperAdminDashboardShell({ children }: Props) {
     const pathname = usePathname();
 
     return (
-        <div className="min-h-screen bg-[#F7FAFC] lg:flex">
+        <div className="min-h-screen bg-canvas lg:flex">
             <SuperAdminSidebar
                 open={sidebarOpen}
                 onClose={() => setSidebarOpen(false)}

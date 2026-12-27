@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import type { LucideIcon } from "lucide-react";
 import { Award, CheckCircle2, ClipboardList, Layers, Pencil, Users } from "lucide-react";
 
@@ -33,7 +34,7 @@ function HeroStat({
                 <Icon className="size-5" />
             </div>
             <div className="min-w-0">
-                <p className="truncate text-lg font-extrabold leading-none">{value}</p>
+                <p className="truncate text-lg font-bold leading-none">{value}</p>
                 <p className="mt-1 truncate text-xs font-medium text-white/80">{label}</p>
             </div>
         </div>
@@ -55,22 +56,22 @@ export default function AssessmentHero({
     onEdit,
 }: AssessmentHeroProps) {
     return (
-        <section className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#075477] via-[#0088C2] to-[#00AEEF] p-6 text-white shadow-sm sm:p-8">
+        <section className="relative overflow-hidden rounded-xl bg-hero p-6 text-white shadow-sm sm:p-8">
             <div className="pointer-events-none absolute -right-10 -top-24 h-72 w-72 rounded-full border-[38px] border-white/[0.08]" />
 
             <div className="relative space-y-6">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                     <div className="min-w-0">
-                        <p className="font-mono text-sm font-semibold tracking-wide text-white/85">
+                        <p className="font-mono text-sm font-semibold text-white/85">
                             {courseCode} · {courseTitle}
                         </p>
 
-                        <h1 className="mt-1 break-words text-2xl font-extrabold tracking-tight sm:text-3xl">
+                        <h1 className="mt-1 break-words text-2xl font-bold tracking-tight sm:text-3xl">
                             {name}
                         </h1>
 
                         <div className="mt-4 flex flex-wrap items-center gap-2">
-                            <Badge variant="outline" className={`rounded-full px-2 py-1 bg-white ${statusStyle.badge}`}>
+                            <Badge variant="outline" className={`rounded-full px-2 py-1 bg-card ${statusStyle.badge}`}>
                                 <span className={`mr-1.5 h-1.5 w-1.5 rounded-full ${statusStyle.dot}`} />
                                 {statusLabel}
                             </Badge>
@@ -84,14 +85,10 @@ export default function AssessmentHero({
                         </div>
                     </div>
 
-                    <button
-                        type="button"
-                        onClick={onEdit}
-                        className="inline-flex items-center gap-2 rounded-lg border border-white/30 bg-white/15 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-white/25"
-                    >
-                        <Pencil className="size-4" />
+                    <Button type="button" variant="inverse" onClick={onEdit}>
+                        <Pencil />
                         Update assessment
-                    </button>
+                    </Button>
                 </div>
 
                 <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">

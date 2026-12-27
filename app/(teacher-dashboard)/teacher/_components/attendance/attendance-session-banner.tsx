@@ -28,7 +28,7 @@ function HeroStat({
                 <Icon className="size-5" />
             </div>
             <div className="min-w-0">
-                <p className="break-words text-sm font-extrabold leading-tight">{value}</p>
+                <p className="break-words text-sm font-bold leading-tight">{value}</p>
                 <p className="mt-1 text-xs font-medium text-white/80">{label}</p>
             </div>
         </div>
@@ -42,18 +42,18 @@ export default function AttendanceSessionBanner({
     isScheduledToday,
 }: AttendanceSessionBannerProps) {
     return (
-        <section className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#075477] via-[#0088C2] to-[#00AEEF] p-4 text-white shadow-sm sm:p-6">
+        <section className="relative overflow-hidden rounded-xl bg-hero p-4 text-white shadow-sm sm:p-6">
             <div className="pointer-events-none absolute -right-10 -top-24 h-72 w-72 rounded-full border-[38px] border-white/[0.08]" />
 
             <div className="relative space-y-5">
                 {/* Course */}
                 <div className="flex flex-wrap items-start justify-between gap-4">
                     <div className="min-w-0">
-                        <p className="font-mono text-sm font-semibold tracking-wide text-white/85">
+                        <p className="font-mono text-sm font-semibold text-white/85">
                             {course.course.courseCode}
                         </p>
 
-                        <h1 className="mt-1 break-words text-xl font-extrabold tracking-tight sm:text-2xl">
+                        <h1 className="mt-1 break-words text-xl font-bold tracking-tight sm:text-2xl">
                             {course.course.title}
                         </h1>
 
@@ -61,8 +61,8 @@ export default function AttendanceSessionBanner({
                     </div>
 
                     <div className="rounded-xl bg-white/15 px-4 py-2 text-center ring-1 ring-white/20">
-                        <p className="text-2xl font-extrabold leading-none">{course.course.credit}</p>
-                        <p className="mt-1 text-[10px] font-bold uppercase tracking-wider text-white/85">
+                        <p className="text-2xl font-bold leading-none">{course.course.credit}</p>
+                        <p className="mt-1 text-[10px] font-bold text-white/85">
                             Credits
                         </p>
                     </div>

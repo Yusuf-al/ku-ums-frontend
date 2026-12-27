@@ -5,7 +5,7 @@ export function ProgressBar({ value, color }: { value: number; color: string }) 
     <div
       role="img"
       aria-label={`${safeValue}% syllabus progress`}
-      className="h-2 flex-1 overflow-hidden rounded-full bg-slate-100"
+      className="h-2 flex-1 overflow-hidden rounded-full bg-muted"
     >
       <div className="h-full rounded-full" style={{ width: `${safeValue}%`, backgroundColor: color }} />
     </div>

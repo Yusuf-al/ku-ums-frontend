@@ -1,11 +1,9 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import {
-    ArrowLeft,
     BookOpen,
     Building2,
     CalendarDays,
@@ -46,6 +44,8 @@ import {
 } from "../../dashboard/offered-courses/offered-course-utils";
 import { useCreateChatGroup } from "@/hooks/chat.hooks";
 import CourseHero from "./offered-course-hero";
+import BackButton from "@/components/shared/BackButton";
+import { formatStatus } from "@/lib/formatStatus";
 
 interface Props {
     offeredCourse: OfferedCourseDetails;
@@ -152,22 +152,24 @@ export default function OfferedCourseView({
     };
 
     return (
-        <main className="min-h-screen bg-slate-50/70">
+        <main className="min-h-screen">
             <div className="mx-auto max-w-[1440px] space-y-6 px-4 py-6 sm:px-6 lg:px-8">
 
                 {/* Page heading */}
+                {backHref && <BackButton href={backHref}>{backLabel}</BackButton>}
+
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
-                        <div className="rounded-xl bg-cyan-100 p-2.5 text-cyan-800">
+                        <div className="rounded-xl bg-secondary p-2.5 text-primary">
                             <BookOpen className="h-5 w-5" />
                         </div>
 
                         <div>
-                            <h2 className="text-lg font-bold text-slate-900">
+                            <h1 className="text-2xl font-bold tracking-tight text-foreground">
                                 Offered Course
-                            </h2>
+                            </h1>
 
-                            <p className="text-sm text-slate-500">
+                            <p className="text-sm text-muted-foreground">
                                 Course details, instructors and students
                             </p>
                         </div>
@@ -178,26 +180,13 @@ export default function OfferedCourseView({
                             !offeredCourse.chatGroup && <Button
                                 type="button"
                                 onClick={() => setChatModalOpen(true)}
-                                className="bg-[#00AEEF] text-white hover:bg-[#0095CC]"
                             >
-                                <MessageCircle className="mr-2 h-4 w-4" />
-                                Create Chat Group
+                                <MessageCircle />
+                                Create chat group
                             </Button>
                         }
 
 
-                        {backHref && (
-                            <Button
-                                variant="outline"
-                            >
-                                <Link href={backHref} className="flex justify-between gap-1">
-                                    <ArrowLeft className="mr-2 h-4 w-4" />
-                                    <span>
-                                        {backLabel}
-                                    </span>
-                                </Link>
-                            </Button>
-                        )}
                     </div>
                 </div>
 
@@ -219,8 +208,8 @@ export default function OfferedCourseView({
                             >
                                 <span
                                     className={`mr-1.5 h-1.5 w-1.5 rounded-full ${statusStyle.dot}`}
-                                />
-                                {offeredCourse.status.replaceAll("_", " ")}
+ />
+                                {formatStatus(offeredCourse.status)}
                             </Badge>
 
                             <Badge
@@ -239,25 +228,25 @@ export default function OfferedCourseView({
                             icon={<GraduationCap className="h-4 w-4" />}
                             label="Credit"
                             value={`${course.credit} credits`}
-                        />
+ />
 
                         <InfoItem
                             icon={<Layers className="h-4 w-4" />}
                             label="Academic year"
                             value={offeredCourse.academicYear}
-                        />
+ />
 
                         <InfoItem
                             icon={<CalendarDays className="h-4 w-4" />}
                             label="Term"
                             value={`${offeredCourse.academicTerm} · ${term.year}`}
-                        />
+ />
 
                         <InfoItem
                             icon={<CalendarDays className="h-4 w-4" />}
                             label="Academic session"
                             value={term.academicSession}
-                        />
+ />
                     </CardContent>
                 </Card> */}
                 <CourseHero
@@ -277,20 +266,20 @@ export default function OfferedCourseView({
                 <div className="grid items-stretch gap-6 xl:grid-cols-3">
 
                     {/* Instructors */}
-                    <Card className="flex flex-col rounded-2xl border-slate-200 shadow-sm xl:col-span-2">
+                    <Card className="gap-0 py-0 flex flex-col xl:col-span-2">
                         <CardContent className="flex flex-1 flex-col p-5 sm:p-6">
                             <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
                                 <div className="flex items-center gap-3">
-                                    <div className="rounded-xl bg-cyan-50 p-2.5 text-cyan-700">
+                                    <div className="rounded-xl bg-secondary p-2.5 text-primary">
                                         <UsersRound className="h-5 w-5" />
                                     </div>
 
                                     <div>
-                                        <h2 className="font-bold text-slate-900">
+                                        <h2 className="font-bold text-foreground">
                                             Instructors
                                         </h2>
 
-                                        <p className="mt-0.5 text-xs text-slate-500">
+                                        <p className="mt-0.5 text-xs text-muted-foreground">
                                             {instructors.length} assigned to this course
                                         </p>
                                     </div>
@@ -298,10 +287,9 @@ export default function OfferedCourseView({
 
                                 <Button
                                     type="button"
-                                    className="bg-[#00AEEF] hover:bg-[#0095CC]"
                                     onClick={() => setAssignOpen(true)}
                                 >
-                                    <UserPlus className="mr-2 h-4 w-4" />
+                                    <UserPlus />
                                     Add instructors
                                 </Button>
                             </div>
@@ -311,22 +299,22 @@ export default function OfferedCourseView({
                                     {instructors.map(({ teacher }) => (
                                         <li
                                             key={teacher.id}
-                                            className="group flex items-center gap-3 rounded-xl border border-slate-200 p-4 transition-colors hover:border-cyan-200 hover:bg-cyan-50/30"
+                                            className="group flex items-center gap-3 rounded-xl border border-border p-4 transition-colors hover:border-primary/30 hover:bg-secondary"
                                         >
-                                            <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-[#E5F7FD] text-sm font-bold text-[#007FAE]">
+                                            <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-secondary text-sm font-bold text-primary">
                                                 {getInitials(teacher.user.name)}
                                             </span>
 
                                             <div className="min-w-0 flex-1">
-                                                <p className="truncate font-semibold text-slate-800">
+                                                <p className="truncate font-semibold text-foreground">
                                                     {teacher.user.name}
                                                 </p>
 
-                                                <p className="truncate text-xs font-semibold text-[#007FAE]">
+                                                <p className="truncate text-xs font-semibold text-primary">
                                                     {getDesignationLabel(teacher.designation)}
                                                 </p>
 
-                                                <p className="mt-0.5 font-mono text-[11px] text-slate-400">
+                                                <p className="mt-0.5 font-mono text-[11px] text-muted-foreground/70">
                                                     ID: {teacher.employeeOId}
                                                 </p>
                                             </div>
@@ -341,7 +329,7 @@ export default function OfferedCourseView({
                                                 }
                                                 aria-label={`Remove ${teacher.user.name} from this course`}
                                                 title="Remove instructor"
-                                                className="shrink-0 rounded-lg p-2 text-slate-400 transition-colors hover:bg-red-50 hover:text-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500/40"
+                                                className="shrink-0 rounded-lg p-2 text-muted-foreground/70 transition-colors hover:bg-red-50 hover:text-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500/40"
                                             >
                                                 <Trash2 className="size-4" />
                                             </button>
@@ -361,41 +349,41 @@ export default function OfferedCourseView({
                     </Card>
 
                     {/* Discipline */}
-                    <Card className="flex flex-col rounded-2xl border-slate-200 shadow-sm">
+                    <Card className="gap-0 py-0 flex flex-col">
                         <CardContent className="flex flex-1 flex-col p-5 sm:p-6">
                             <div className="mb-5 flex items-center gap-3">
-                                <div className="rounded-xl bg-cyan-50 p-2.5 text-cyan-700">
+                                <div className="rounded-xl bg-secondary p-2.5 text-primary">
                                     <Building2 className="h-5 w-5" />
                                 </div>
 
                                 <div>
-                                    <h2 className="font-bold text-slate-900">
+                                    <h2 className="font-bold text-foreground">
                                         Discipline
                                     </h2>
 
-                                    <p className="mt-0.5 text-xs text-slate-500">
+                                    <p className="mt-0.5 text-xs text-muted-foreground">
                                         Offering department
                                     </p>
                                 </div>
                             </div>
 
                             <div className="space-y-3">
-                                <div className="rounded-lg bg-slate-50 p-3.5">
-                                    <p className="text-xs font-medium text-slate-500">
+                                <div className="rounded-lg bg-muted/50 p-3.5">
+                                    <p className="text-xs font-medium text-muted-foreground">
                                         Name
                                     </p>
 
-                                    <p className="mt-1.5 text-sm font-semibold text-slate-800">
+                                    <p className="mt-1.5 text-sm font-semibold text-foreground">
                                         {cleanDisciplineName(discipline.name)}
                                     </p>
                                 </div>
 
-                                <div className="rounded-lg bg-slate-50 p-3.5">
-                                    <p className="text-xs font-medium text-slate-500">
+                                <div className="rounded-lg bg-muted/50 p-3.5">
+                                    <p className="text-xs font-medium text-muted-foreground">
                                         Code
                                     </p>
 
-                                    <p className="mt-1.5 text-sm font-semibold text-slate-800">
+                                    <p className="mt-1.5 text-sm font-semibold text-foreground">
                                         {discipline.code}
                                     </p>
                                 </div>
@@ -405,27 +393,27 @@ export default function OfferedCourseView({
                 </div>
 
                 {/* Registered students */}
-                <Card className="rounded-2xl border-slate-200 shadow-sm">
+                <Card className="gap-0 py-0">
                     <CardContent className="p-5 sm:p-6">
                         <div className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                             <div className="flex items-center gap-3">
-                                <div className="rounded-xl bg-orange-50 p-2.5 text-[#F58220]">
+                                <div className="rounded-xl bg-orange-50 p-2.5 text-highlight">
                                     <GraduationCap className="h-5 w-5" />
                                 </div>
 
                                 <div>
-                                    <h2 className="font-bold text-slate-900">
+                                    <h2 className="font-bold text-foreground">
                                         Registered Students
                                     </h2>
 
-                                    <p className="mt-0.5 text-xs text-slate-500">
+                                    <p className="mt-0.5 text-xs text-muted-foreground">
                                         {students.length} students registered for this course
                                     </p>
                                 </div>
                             </div>
 
                             <div className="relative w-full sm:max-w-xs">
-                                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/70" />
 
                                 <Input
                                     value={studentSearch}
@@ -433,15 +421,15 @@ export default function OfferedCourseView({
                                         setStudentSearch(event.target.value)
                                     }
                                     placeholder="Search students..."
-                                    className="rounded-lg pl-9"
+                                    className="pl-9"
                                 />
                             </div>
                         </div>
 
                         {filteredStudents.length > 0 ? (
-                            <div className="overflow-x-auto rounded-xl border border-slate-200">
+                            <div className="overflow-x-auto rounded-xl border border-border">
                                 <table className="w-full min-w-[750px] text-left text-sm">
-                                    <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+                                    <thead className="bg-muted/50 text-xs text-muted-foreground">
                                         <tr>
                                             <th className="px-4 py-3 font-semibold">
                                                 Student
@@ -465,11 +453,11 @@ export default function OfferedCourseView({
                                         </tr>
                                     </thead>
 
-                                    <tbody className="divide-y divide-slate-100">
+                                    <tbody className="divide-y divide-border">
                                         {filteredStudents.map(({ id, registration }) => (
                                             <tr
                                                 key={id}
-                                                className="transition-colors hover:bg-slate-50/70"
+                                                className="transition-colors hover:bg-muted/50"
                                             >
                                                 <td className="px-4 py-3">
                                                     <div className="flex items-center gap-3">
@@ -482,22 +470,22 @@ export default function OfferedCourseView({
                                                                 alt={registration.student.user.name}
                                                             />
 
-                                                            <AvatarFallback className="bg-cyan-50 text-xs font-semibold text-cyan-700">
+                                                            <AvatarFallback className="bg-secondary text-xs font-semibold text-primary">
                                                                 {getInitials(registration.student.user.name)}
                                                             </AvatarFallback>
                                                         </Avatar>
 
-                                                        <span className="font-medium text-slate-800">
+                                                        <span className="font-medium text-foreground">
                                                             {registration.student.user.name}
                                                         </span>
                                                     </div>
                                                 </td>
 
-                                                <td className="px-4 py-3 font-mono text-xs font-semibold text-[#007FAE]">
+                                                <td className="px-4 py-3 font-mono text-xs font-semibold text-primary">
                                                     {registration.student.studentId}
                                                 </td>
 
-                                                <td className="px-4 py-3 text-slate-600">
+                                                <td className="px-4 py-3 text-muted-foreground">
                                                     {registration.student.discipline?.name
                                                         ? cleanDisciplineName(
                                                             registration.student.discipline.name,
@@ -505,11 +493,11 @@ export default function OfferedCourseView({
                                                         : "—"}
                                                 </td>
 
-                                                <td className="px-4 py-3 text-slate-600">
+                                                <td className="px-4 py-3 text-muted-foreground">
                                                     {registration.student.admissionSession ?? "—"}
                                                 </td>
 
-                                                <td className="px-4 py-3 text-slate-600">
+                                                <td className="px-4 py-3 text-muted-foreground">
                                                     {registration.student.user.email}
                                                 </td>
                                             </tr>
@@ -579,46 +567,45 @@ export default function OfferedCourseView({
                         role="dialog"
                         aria-modal="true"
                         aria-labelledby="create-chat-title"
-                        className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl"
+                        className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl bg-card shadow-2xl"
                     >
                         {/* Modal header */}
-                        <div className="flex items-start justify-between border-b border-slate-100 px-5 py-4 sm:px-6">
+                        <div className="flex items-start justify-between border-b border-border px-5 py-4 sm:px-6">
                             <div className="flex items-start gap-3">
-                                <div className="rounded-xl bg-cyan-50 p-3 text-[#00AEEF]">
+                                <div className="rounded-xl bg-secondary p-3 text-primary">
                                     <MessageCircle className="h-5 w-5" />
                                 </div>
 
                                 <div>
                                     <h2
                                         id="create-chat-title"
-                                        className="text-lg font-bold text-slate-900"
+                                        className="text-lg font-bold text-foreground"
                                     >
                                         Create Course Chat Group
                                     </h2>
 
-                                    <p className="mt-1 text-sm text-slate-500">
+                                    <p className="mt-1 text-sm text-muted-foreground">
                                         Review the course members before creating the group.
                                     </p>
                                 </div>
                             </div>
 
-                            <button
+                            <Button variant="ghost" size="icon-sm"
                                 type="button"
-                                disabled={isCreatingChatGroup}
+                                isDisabled={isCreatingChatGroup}
                                 onClick={() => setChatModalOpen(false)}
-                                className="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
                                 aria-label="Close modal"
                             >
-                                <X className="h-5 w-5" />
-                            </button>
+                                <X />
+                            </Button>
                         </div>
 
                         {/* Modal body */}
                         <div className="flex-1 space-y-5 overflow-y-auto p-5 sm:p-6">
 
                             {/* Course information */}
-                            <div className="rounded-xl border border-cyan-100 bg-cyan-50/60 p-4">
-                                <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-[#007FAE]">
+                            <div className="rounded-xl border border-primary/30 bg-secondary p-4">
+                                <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-primary">
                                     <BookOpen className="h-4 w-4" />
                                     Course Information
                                 </div>
@@ -651,12 +638,12 @@ export default function OfferedCourseView({
                             {/* Instructors preview */}
                             <section>
                                 <div className="mb-3 flex items-center justify-between">
-                                    <h3 className="flex items-center gap-2 text-sm font-bold text-slate-800">
-                                        <UsersRound className="h-4 w-4 text-[#00AEEF]" />
+                                    <h3 className="flex items-center gap-2 text-sm font-bold text-foreground">
+                                        <UsersRound className="h-4 w-4 text-primary" />
                                         Assigned Instructors
                                     </h3>
 
-                                    <Badge className="bg-cyan-50 text-[#007FAE] hover:bg-cyan-50">
+                                    <Badge className="bg-secondary text-primary hover:bg-secondary">
                                         {instructors.length} instructors
                                     </Badge>
                                 </div>
@@ -666,10 +653,10 @@ export default function OfferedCourseView({
                                         {instructors.map(({ teacher }) => (
                                             <div
                                                 key={teacher.id}
-                                                className="flex items-center gap-3 rounded-xl border border-slate-200 p-3"
+                                                className="flex items-center gap-3 rounded-xl border border-border p-3"
                                             >
                                                 <Avatar className="h-10 w-10">
-                                                    <AvatarFallback className="bg-cyan-50 text-xs font-semibold text-cyan-700">
+                                                    <AvatarFallback className="bg-secondary text-xs font-semibold text-primary">
                                                         {getInitials(
                                                             teacher.user.name,
                                                         )}
@@ -677,18 +664,18 @@ export default function OfferedCourseView({
                                                 </Avatar>
 
                                                 <div className="min-w-0 flex-1">
-                                                    <p className="truncate text-sm font-semibold text-slate-800">
+                                                    <p className="truncate text-sm font-semibold text-foreground">
                                                         {teacher.user.name}
                                                     </p>
 
-                                                    <p className="truncate text-xs text-slate-500">
+                                                    <p className="truncate text-xs text-muted-foreground">
                                                         {getDesignationLabel(
                                                             teacher.designation,
                                                         )}
                                                     </p>
                                                 </div>
 
-                                                <Badge className="shrink-0 bg-orange-50 text-[#C66A12] hover:bg-orange-50">
+                                                <Badge className="shrink-0 bg-orange-50 text-accent-foreground hover:bg-orange-50">
                                                     <ShieldCheck className="mr-1 h-3 w-3" />
                                                     Admin
                                                 </Badge>
@@ -696,7 +683,7 @@ export default function OfferedCourseView({
                                         ))}
                                     </div>
                                 ) : (
-                                    <p className="rounded-lg border border-dashed p-4 text-center text-sm text-slate-500">
+                                    <p className="rounded-lg border border-dashed p-4 text-center text-sm text-muted-foreground">
                                         No instructors are assigned to this course.
                                     </p>
                                 )}
@@ -705,12 +692,12 @@ export default function OfferedCourseView({
                             {/* Students preview */}
                             <section>
                                 <div className="mb-3 flex items-center justify-between">
-                                    <h3 className="flex items-center gap-2 text-sm font-bold text-slate-800">
-                                        <GraduationCap className="h-4 w-4 text-[#F58220]" />
+                                    <h3 className="flex items-center gap-2 text-sm font-bold text-foreground">
+                                        <GraduationCap className="h-4 w-4 text-highlight" />
                                         Registered Students
                                     </h3>
 
-                                    <Badge className="bg-orange-50 text-[#C66A12] hover:bg-orange-50">
+                                    <Badge className="bg-orange-50 text-accent-foreground hover:bg-orange-50">
                                         {students.length} students
                                     </Badge>
                                 </div>
@@ -720,7 +707,7 @@ export default function OfferedCourseView({
                                         {students.map(({ id, registration }) => (
                                             <div
                                                 key={id}
-                                                className="flex items-center gap-3 rounded-xl border border-slate-200 p-3"
+                                                className="flex items-center gap-3 rounded-xl border border-border p-3"
                                             >
                                                 <Avatar className="h-9 w-9">
                                                     <AvatarImage
@@ -739,18 +726,18 @@ export default function OfferedCourseView({
                                                 </Avatar>
 
                                                 <div className="min-w-0 flex-1">
-                                                    <p className="truncate text-sm font-semibold text-slate-800">
+                                                    <p className="truncate text-sm font-semibold text-foreground">
                                                         {registration.student.user.name}
                                                     </p>
 
-                                                    <p className="mt-0.5 font-mono text-xs text-slate-500">
+                                                    <p className="mt-0.5 font-mono text-xs text-muted-foreground">
                                                         {registration.student.studentId}
                                                     </p>
                                                 </div>
 
                                                 <Badge
                                                     variant="outline"
-                                                    className="shrink-0 border-slate-200 text-slate-500"
+                                                    className="shrink-0 border-border text-muted-foreground"
                                                 >
                                                     Member
                                                 </Badge>
@@ -758,7 +745,7 @@ export default function OfferedCourseView({
                                         ))}
                                     </div>
                                 ) : (
-                                    <p className="rounded-lg border border-dashed p-4 text-center text-sm text-slate-500">
+                                    <p className="rounded-lg border border-dashed p-4 text-center text-sm text-muted-foreground">
                                         No registered students were found.
                                     </p>
                                 )}
@@ -783,13 +770,12 @@ export default function OfferedCourseView({
                         </div>
 
                         {/* Modal footer */}
-                        <div className="flex flex-col-reverse gap-2 border-t border-slate-100 bg-slate-50/80 px-5 py-4 sm:flex-row sm:justify-end sm:px-6">
+                        <div className="flex flex-col-reverse gap-2 border-t border-border bg-muted/50 px-5 py-4 sm:flex-row sm:justify-end sm:px-6">
                             <Button
                                 type="button"
                                 variant="outline"
                                 isDisabled={isCreatingChatGroup}
                                 onClick={() => setChatModalOpen(false)}
-                                className="rounded-lg"
                             >
                                 Cancel
                             </Button>
@@ -798,17 +784,16 @@ export default function OfferedCourseView({
                                 type="button"
                                 isDisabled={isCreatingChatGroup}
                                 onClick={handleCreateChatGroup}
-                                className="rounded-lg bg-[#00AEEF] text-white hover:bg-[#0095CC]"
                             >
                                 {isCreatingChatGroup ? (
                                     <>
-                                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                        <Loader2 className="animate-spin" />
                                         Creating group...
                                     </>
                                 ) : (
                                     <>
-                                        <MessageCircle className="mr-2 h-4 w-4" />
-                                        Confirm & Create Group
+                                        <MessageCircle />
+                                        Confirm & create group
                                     </>
                                 )}
                             </Button>
@@ -835,14 +820,14 @@ function InfoItem({
 }) {
     return (
         <div className="flex min-w-0 items-start gap-3">
-            <div className="rounded-lg bg-slate-100 p-2 text-slate-500">
+            <div className="rounded-lg bg-muted p-2 text-muted-foreground">
                 {icon}
             </div>
 
             <div className="min-w-0">
-                <p className="text-xs text-slate-500">{label}</p>
+                <p className="text-xs text-muted-foreground">{label}</p>
 
-                <p className="mt-1 break-words text-sm font-semibold text-slate-800">
+                <p className="mt-1 break-words text-sm font-semibold text-foreground">
                     {value}
                 </p>
             </div>
@@ -864,16 +849,16 @@ function EmptyState({
     description: string;
 }) {
     return (
-        <div className="rounded-xl border border-dashed border-slate-200 p-8 text-center">
-            <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-slate-100 text-slate-400">
+        <div className="rounded-xl border border-dashed border-border p-8 text-center">
+            <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground/70">
                 {icon}
             </div>
 
-            <p className="mt-3 text-sm font-semibold text-slate-700">
+            <p className="mt-3 text-sm font-semibold text-foreground">
                 {title}
             </p>
 
-            <p className="mt-1 text-sm text-slate-500">
+            <p className="mt-1 text-sm text-muted-foreground">
                 {description}
             </p>
         </div>
@@ -893,9 +878,9 @@ function ModalInfo({
 }) {
     return (
         <div>
-            <p className="text-xs text-slate-500">{label}</p>
+            <p className="text-xs text-muted-foreground">{label}</p>
 
-            <p className="mt-1 text-sm font-semibold text-slate-800">
+            <p className="mt-1 text-sm font-semibold text-foreground">
                 {value}
             </p>
         </div>

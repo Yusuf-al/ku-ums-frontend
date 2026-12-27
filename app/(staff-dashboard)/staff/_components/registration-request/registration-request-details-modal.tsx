@@ -21,6 +21,7 @@ import {
     IRegistrationRequest,
     TermRegistrationStatus,
 } from "@/types/term.types";
+import { formatStatus } from "@/lib/formatStatus";
 
 interface RegistrationDetailsModalProps {
     open: boolean;
@@ -43,13 +44,13 @@ const getStatusStyle = (status: string) => {
         case "REJECTED":
             return "bg-red-100 text-red-700 border-red-200";
         case "CANCELLED":
-            return "bg-gray-100 text-gray-700 border-gray-200";
+            return "bg-muted text-foreground border-border";
         case "PENDING":
             return "bg-yellow-100 text-yellow-700 border-yellow-200";
         case "DRAFT":
-            return "bg-blue-100 text-blue-700 border-blue-200";
+            return "bg-secondary text-primary border-primary/30";
         default:
-            return "bg-gray-100 text-gray-700";
+            return "bg-muted text-foreground";
     }
 };
 
@@ -119,9 +120,9 @@ export function RegistrationDetailsModal({
                 }
             }}
         >
-            <div className="relative flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
+            <div className="relative flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl bg-card shadow-2xl">
                 {/* Header */}
-                <div className="flex items-center justify-between border-b bg-[#075477] px-5 py-4 text-white sm:px-7">
+                <div className="flex items-center justify-between border-b bg-primary px-5 py-4 text-white sm:px-7">
                     <div>
                         <h2 className="text-lg font-bold sm:text-xl">
                             Registration Details
@@ -150,7 +151,7 @@ export function RegistrationDetailsModal({
                             title="Student Information"
                         />
 
-                        <div className="grid gap-4 rounded-xl bg-gray-50 p-4 sm:grid-cols-2">
+                        <div className="grid gap-4 rounded-xl bg-muted/50 p-4 sm:grid-cols-2">
                             <InfoItem
                                 label="Student Name"
                                 value={request.student.user.name}
@@ -182,7 +183,7 @@ export function RegistrationDetailsModal({
                             title="Academic Information"
                         />
 
-                        <div className="grid gap-4 rounded-xl bg-gray-50 p-4 sm:grid-cols-2">
+                        <div className="grid gap-4 rounded-xl bg-muted/50 p-4 sm:grid-cols-2">
                             <InfoItem
                                 label="Academic Session"
                                 value={request.academicTerm.academicSession}
@@ -225,7 +226,7 @@ export function RegistrationDetailsModal({
 
                         <div className="overflow-hidden rounded-lg border">
                             {/* Table Header */}
-                            <div className="grid grid-cols-[1fr_90px] gap-4 bg-gray-50 px-4 py-3 text-xs font-semibold uppercase tracking-wide text-gray-500">
+                            <div className="grid grid-cols-[1fr_90px] gap-4 bg-muted/50 px-4 py-3 text-xs font-semibold text-muted-foreground">
                                 <span>Course Information</span>
                                 <span className="text-right">Credit</span>
                             </div>
@@ -242,20 +243,20 @@ export function RegistrationDetailsModal({
                                                 className="grid grid-cols-[1fr_90px] items-center gap-4 px-4 py-4"
                                             >
                                                 <div className="min-w-0">
-                                                    <p className="text-sm font-semibold text-gray-900">
+                                                    <p className="text-sm font-semibold text-foreground">
                                                         {course.courseCode}
                                                     </p>
 
-                                                    <p className="mt-1 text-sm text-gray-600">
+                                                    <p className="mt-1 text-sm text-muted-foreground">
                                                         {course.title}
                                                     </p>
                                                 </div>
 
                                                 <div className="text-right">
-                                                    <p className="text-base font-semibold text-gray-900">
+                                                    <p className="text-base font-semibold text-foreground">
                                                         {Number(course.credit || 0).toFixed(1)}
                                                     </p>
-                                                    <p className="text-xs text-gray-500">
+                                                    <p className="text-xs text-muted-foreground">
                                                         Credit
                                                     </p>
                                                 </div>
@@ -263,7 +264,7 @@ export function RegistrationDetailsModal({
                                         );
                                     })
                                 ) : (
-                                    <div className="px-4 py-8 text-center text-sm text-gray-500">
+                                    <div className="px-4 py-8 text-center text-sm text-muted-foreground">
                                         No courses registered.
                                     </div>
                                 )}
@@ -272,19 +273,19 @@ export function RegistrationDetailsModal({
                             {/* Total Credit */}
                             <div className="flex items-center justify-between border-t bg-[#F0F9FD] px-4 py-4">
                                 <div>
-                                    <p className="text-sm font-bold text-gray-800">
+                                    <p className="text-sm font-bold text-foreground">
                                         Total Registered Credit
                                     </p>
-                                    <p className="mt-1 text-xs text-gray-500">
+                                    <p className="mt-1 text-xs text-muted-foreground">
                                         {request.courses.length} registered course(s)
                                     </p>
                                 </div>
 
                                 <div className="text-right">
-                                    <p className="text-2xl font-bold text-[#00AEEF]">
+                                    <p className="text-2xl font-bold text-primary">
                                         {totalCredit.toFixed(1)}
                                     </p>
-                                    <p className="text-xs font-medium text-gray-500">
+                                    <p className="text-xs font-medium text-muted-foreground">
                                         Total Credits
                                     </p>
                                 </div>
@@ -310,12 +311,12 @@ export function RegistrationDetailsModal({
                                 variant="outline"
                                 className={getStatusStyle(request.status)}
                             >
-                                {request.status}
+                                {formatStatus(request.status)}
                             </Badge>
                         </div>
 
                         <div className="space-y-2">
-                            <label className="text-sm font-medium text-gray-700">
+                            <label className="text-sm font-medium text-foreground">
                                 Change Status
                             </label>
 
@@ -327,11 +328,11 @@ export function RegistrationDetailsModal({
                                     )
                                 }
                                 disabled={isPending}
-                                className="h-10 w-full rounded-md border border-input bg-white px-3 text-sm outline-none focus:ring-2 focus:ring-[#00AEEF] disabled:cursor-not-allowed disabled:opacity-50"
+                                className="h-10 w-full rounded-lg border border-input bg-card px-3 text-sm outline-none focus:ring-2 focus:ring-brand disabled:cursor-not-allowed disabled:opacity-50"
                             >
                                 {registrationStatuses.map((status) => (
                                     <option key={status} value={status}>
-                                        {status}
+                                        {formatStatus(status)}
                                     </option>
                                 ))}
                             </select>
@@ -340,7 +341,7 @@ export function RegistrationDetailsModal({
                 </div>
 
                 {/* Footer */}
-                <div className="flex flex-col-reverse gap-3 border-t bg-gray-50 px-5 py-4 sm:flex-row sm:justify-end sm:px-7">
+                <div className="flex flex-col-reverse gap-3 border-t bg-muted/50 px-5 py-4 sm:flex-row sm:justify-end sm:px-7">
                     <Button
                         variant="outline"
                         onClick={onClose}
@@ -354,15 +355,14 @@ export function RegistrationDetailsModal({
                         isDisabled={
                             isPending || selectedStatus === request.status
                         }
-                        className="bg-[#00AEEF] text-white hover:bg-[#0098CE]"
                     >
                         {isPending ? (
                             <>
-                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                <Loader2 className="animate-spin" />
                                 Updating...
                             </>
                         ) : (
-                            "Update Status"
+                            "Update status"
                         )}
                     </Button>
                 </div>
@@ -379,7 +379,7 @@ function SectionHeading({
     title: string;
 }) {
     return (
-        <div className="flex items-center gap-2 text-[#075477]">
+        <div className="flex items-center gap-2 text-secondary-foreground">
             {icon}
             <h3 className="font-semibold">{title}</h3>
         </div>
@@ -399,7 +399,7 @@ function InfoItem({
                 {label}
             </p>
 
-            <p className="break-words text-sm font-semibold text-gray-800">
+            <p className="break-words text-sm font-semibold text-foreground">
                 {value}
             </p>
         </div>

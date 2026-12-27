@@ -1,13 +1,14 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { AlertCircle, ArrowLeft, ListChecks } from "lucide-react";
+import { AlertCircle, ListChecks } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { useQuizWithQuestions } from "@/hooks/quiz.hook";
 
 import QuestionBuilder from "./question-builder";
 import QuestionCard from "./question-card";
+import BackButton from "@/components/shared/BackButton";
 
 export default function QuizQuestionsView({ quizId }: { quizId: string }) {
     const router = useRouter();
@@ -21,52 +22,46 @@ export default function QuizQuestionsView({ quizId }: { quizId: string }) {
     const isDraft = quiz?.status === "DRAFT";
 
     return (
-        <main className="min-h-screen bg-slate-50/70">
+        <main className="min-h-screen">
             <div className="mx-auto w-full max-w-[1000px] space-y-5 px-[clamp(0.5rem,1.5vw,1.5rem)] py-4">
                 {/* Page heading */}
+                <BackButton onClick={() => router.back()} />
+
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
-                        <div className="rounded-xl bg-cyan-100 p-2.5 text-cyan-800">
+                        <div className="rounded-xl bg-secondary p-2.5 text-primary">
                             <ListChecks className="h-5 w-5" />
                         </div>
                         <div>
-                            <h1 className="text-lg font-bold text-slate-900">
+                            <h1 className="text-2xl font-bold tracking-tight text-foreground">
                                 Quiz questions
                             </h1>
-                            <p className="text-sm text-slate-500">
+                            <p className="text-sm text-muted-foreground">
                                 {quiz ? quiz.title : "Create and manage quiz questions"}
                             </p>
                         </div>
                     </div>
 
-                    <Button
-                        variant="outline"
-                        className="rounded-lg"
-                        onClick={() => router.back()}
-                    >
-                        <ArrowLeft className="mr-2 h-4 w-4" />
-                        Back
-                    </Button>
                 </div>
 
                 {/* Loading */}
                 {isPending && (
                     <div className="space-y-4">
-                        <div className="h-40 animate-pulse rounded-2xl border border-slate-200 bg-white" />
-                        <div className="h-40 animate-pulse rounded-2xl border border-slate-200 bg-white" />
+                        <div className="h-40 animate-pulse rounded-xl border border-border bg-card" />
+                        <div className="h-40 animate-pulse rounded-xl border border-border bg-card" />
                     </div>
                 )}
 
                 {/* Error */}
                 {isError && (
-                    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white py-16 text-center">
+                    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-card py-16 text-center">
                         <div className="rounded-full bg-red-50 p-3 text-red-600">
                             <AlertCircle className="h-7 w-7" />
                         </div>
-                        <h3 className="mt-4 font-semibold text-slate-900">
+                        <h3 className="mt-4 font-semibold text-foreground">
                             Failed to load quiz
                         </h3>
-                        <p className="mt-1 max-w-sm text-sm text-slate-500">
+                        <p className="mt-1 max-w-sm text-sm text-muted-foreground">
                             The quiz could not be loaded. It may not exist, or you may not
                             have access to it.
                         </p>
@@ -93,13 +88,13 @@ export default function QuizQuestionsView({ quizId }: { quizId: string }) {
                             isDraft ? (
                                 <QuestionBuilder quizId={quizId} />
                             ) : (
-                                <div className="rounded-2xl border border-dashed border-slate-300 bg-white py-12 text-center text-sm text-slate-500">
+                                <div className="rounded-xl border border-dashed border-border bg-card py-12 text-center text-sm text-muted-foreground">
                                     No questions were added to this quiz.
                                 </div>
                             )
                         ) : (
                             <>
-                                <p className="text-sm text-slate-500">
+                                <p className="text-sm text-muted-foreground">
                                     {questions.length} question
                                     {questions.length > 1 ? "s" : ""} · {totalMarks} total marks
                                 </p>

@@ -34,15 +34,15 @@ export default function CourseResultTable({
     disabled,
 }: Props) {
     return (
-        <Card className="rounded-2xl border-slate-200 shadow-sm">
+        <Card className="gap-0 py-0">
             <CardContent className="p-0">
-                <div className="flex items-center gap-3 border-b border-slate-100 px-5 py-4 sm:px-6">
-                    <div className="rounded-xl bg-cyan-50 p-2.5 text-cyan-700">
+                <div className="flex items-center gap-3 border-b border-border px-5 py-4 sm:px-6">
+                    <div className="rounded-xl bg-secondary p-2.5 text-primary">
                         <UsersRound className="h-5 w-5" />
                     </div>
                     <div>
-                        <h2 className="font-bold text-slate-900">Student results</h2>
-                        <p className="mt-0.5 text-xs text-slate-500">
+                        <h2 className="font-bold text-foreground">Student results</h2>
+                        <p className="mt-0.5 text-xs text-muted-foreground">
                             Final exam /{WEIGHTS.FINAL_EXAM} · Attendance /{WEIGHTS.ATTENDANCE} ·
                             Assessments (average of each section&apos;s best) /{WEIGHTS.ASSESSMENT} · Total /{WEIGHTS.TOTAL}
                         </p>
@@ -51,7 +51,7 @@ export default function CourseResultTable({
 
                 <div className="overflow-x-auto">
                     <table className="w-full min-w-[980px] border-collapse text-sm">
-                        <thead className="border-b border-slate-100 bg-slate-50/80">
+                        <thead className="border-b border-border bg-muted/50">
                             <tr>
                                 <th className={headCell}>#</th>
                                 <th className={headCell}>Student</th>
@@ -65,7 +65,7 @@ export default function CourseResultTable({
                             </tr>
                         </thead>
 
-                        <tbody className="divide-y divide-slate-100">
+                        <tbody className="divide-y divide-border">
                             {rows.map((row, index) => {
                                 const warnings = readableWarnings(row);
                                 const failed = row.gradePoint <= 0;
@@ -73,24 +73,24 @@ export default function CourseResultTable({
                                 return (
                                     <tr
                                         key={row.studentId}
-                                        className="align-top transition-colors hover:bg-slate-50/70"
+                                        className="align-top transition-colors hover:bg-muted/50"
                                     >
-                                        <td className="px-5 py-3 text-xs font-semibold text-slate-400">
+                                        <td className="px-5 py-3 text-xs font-semibold text-muted-foreground/70">
                                             {index + 1}
                                         </td>
 
                                         <td className="px-5 py-3">
                                             <div className="flex items-center gap-3">
-                                                <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#E5F7FD] text-xs font-bold text-[#007FAE]">
+                                                <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-secondary text-xs font-bold text-primary">
                                                     {getInitials(row.studentName)}
                                                 </span>
-                                                <span className="font-semibold text-slate-800">
+                                                <span className="font-semibold text-foreground">
                                                     {row.studentName}
                                                 </span>
                                             </div>
                                         </td>
 
-                                        <td className="px-5 py-3 font-mono text-xs text-slate-500">
+                                        <td className="px-5 py-3 font-mono text-xs text-muted-foreground">
                                             {row.studentUID}
                                         </td>
 
@@ -113,10 +113,10 @@ export default function CourseResultTable({
                                         </td>
 
                                         <td className="px-5 py-3">
-                                            <span className="font-semibold text-slate-800">
+                                            <span className="font-semibold text-foreground">
                                                 {row.assessmentMarks.toFixed(2)}
                                             </span>
-                                            <div className="mt-0.5 space-y-0.5 text-xs text-slate-500">
+                                            <div className="mt-0.5 space-y-0.5 text-xs text-muted-foreground">
                                                 {row.sectionScores.map((score) => {
                                                     const item = row.assessments.find(
                                                         (a) => a.componentId === score.componentId
@@ -137,17 +137,17 @@ export default function CourseResultTable({
                                             </div>
                                         </td>
 
-                                        <td className="px-5 py-3 text-base font-bold text-slate-900">
+                                        <td className="px-5 py-3 text-base font-bold text-foreground">
                                             {row.totalMarks.toFixed(2)}
                                         </td>
 
                                         <td className="px-5 py-3">
                                             <span
-                                                className={`font-bold ${failed ? "text-red-600" : "text-slate-900"}`}
+                                                className={`font-bold ${failed ? "text-red-600" : "text-foreground"}`}
                                             >
                                                 {row.letterGrade}
                                             </span>
-                                            <p className="mt-0.5 text-xs text-slate-500">
+                                            <p className="mt-0.5 text-xs text-muted-foreground">
                                                 GP {row.gradePoint.toFixed(2)} · {row.creditsEarned} cr
                                             </p>
                                         </td>
@@ -155,14 +155,14 @@ export default function CourseResultTable({
                                         <td className="px-5 py-3">
                                             <StatusBadge row={row} />
                                             {row.returnRemarks && (
-                                                <p className="mt-1.5 max-w-[200px] rounded-md bg-amber-50 px-2 py-1.5 text-[11px] leading-4 text-amber-800">
+                                                <p className="mt-1.5 max-w-[200px] rounded-lg bg-amber-50 px-2 py-1.5 text-[11px] leading-4 text-amber-800">
                                                     <span className="font-semibold">Returned by staff:</span>{" "}
                                                     {row.returnRemarks}
                                                 </p>
                                             )}
                                             {warnings.length > 0 && (
                                                 <p
-                                                    className="mt-1.5 flex max-w-[180px] items-start gap-1 text-[11px] text-slate-500"
+                                                    className="mt-1.5 flex max-w-[180px] items-start gap-1 text-[11px] text-muted-foreground"
                                                     title={warnings.join("\n")}
                                                 >
                                                     <AlertTriangle className="mt-0.5 size-3 shrink-0 text-amber-500" />
@@ -216,9 +216,9 @@ function MarkInput({
                 disabled={disabled}
                 value={value}
                 onChange={(event) => onChange(event.target.value)}
-                className="h-8 w-16 font-semibold text-slate-800"
+                className="h-8 w-16 font-semibold"
             />
-            <span className="text-xs text-slate-400">/ {max}</span>
+            <span className="text-xs text-muted-foreground/70">/ {max}</span>
         </>
     );
 }
@@ -228,7 +228,7 @@ function FinalExamCell({ row, value, disabled, onChange }: CellProps) {
 
     if (row.isFinalized) {
         return (
-            <span className="font-semibold text-slate-800">
+            <span className="font-semibold text-foreground">
                 {row.finalExamMarks?.toFixed(2) ?? "—"}
             </span>
         );
@@ -267,7 +267,7 @@ function AttendanceCell({ row, value, disabled, onChange }: CellProps) {
     return (
         <div className="min-w-[150px]">
             {row.isFinalized ? (
-                <span className="font-semibold text-slate-800">{attendance.marks}</span>
+                <span className="font-semibold text-foreground">{attendance.marks}</span>
             ) : (
                 <div className="flex items-center gap-2">
                     <MarkInput
@@ -286,7 +286,7 @@ function AttendanceCell({ row, value, disabled, onChange }: CellProps) {
                             onClick={() => onChange(String(attendance.autoMarks))}
                             aria-label={`Use the automatic attendance mark for ${row.studentName}`}
                             title={`Use the automatic mark (${attendance.autoMarks})`}
-                            className="rounded p-1 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 disabled:opacity-50"
+                            className="rounded p-1 text-muted-foreground/70 transition-colors hover:bg-muted hover:text-foreground disabled:opacity-50"
                         >
                             <RotateCcw className="size-3.5" />
                         </button>
@@ -296,14 +296,14 @@ function AttendanceCell({ row, value, disabled, onChange }: CellProps) {
 
             {error && <p className="mt-1 text-xs font-medium text-destructive">{error}</p>}
 
-            <p className="mt-0.5 text-xs text-slate-500">
+            <p className="mt-0.5 text-xs text-muted-foreground">
                 {attendance.totalCounted === 0
                     ? "No marked sessions"
                     : `${attendance.percentage}% (${attendance.attended}/${attendance.totalCounted})`}
             </p>
 
             {isOverridden && (
-                <p className="mt-0.5 text-xs font-medium text-cyan-700">
+                <p className="mt-0.5 text-xs font-medium text-primary">
                     Auto {attendance.autoMarks} ·{" "}
                     {isEdited || !attendance.overriddenAt
                         ? "edited, not saved"
@@ -317,7 +317,7 @@ function AttendanceCell({ row, value, disabled, onChange }: CellProps) {
 function StatusBadge({ row }: { row: ICourseResultRow }) {
     if (row.isFinalized) {
         return (
-            <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-slate-600 ring-1 ring-inset ring-slate-500/25">
+            <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-muted px-2.5 py-1 text-[11px] font-bold text-muted-foreground ring-1 ring-inset ring-slate-500/25">
                 <Lock className="size-3" />
                 Finalized
             </span>
@@ -325,17 +325,17 @@ function StatusBadge({ row }: { row: ICourseResultRow }) {
     }
     if (isFinalizeBlocked(row)) {
         return (
-            <span className="inline-flex whitespace-nowrap rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-amber-700 ring-1 ring-inset ring-amber-600/25">
+            <span className="inline-flex whitespace-nowrap rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-bold text-amber-700 ring-1 ring-inset ring-amber-600/25">
                 Incomplete
             </span>
         );
     }
     return (
-        <span className="inline-flex whitespace-nowrap rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-emerald-700 ring-1 ring-inset ring-emerald-600/25">
+        <span className="inline-flex whitespace-nowrap rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-700 ring-1 ring-inset ring-emerald-600/25">
             Ready
         </span>
     );
 }
 
 const headCell =
-    "px-5 py-3.5 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500";
+    "px-5 py-3.5 text-left text-[11px] font-bold text-muted-foreground";

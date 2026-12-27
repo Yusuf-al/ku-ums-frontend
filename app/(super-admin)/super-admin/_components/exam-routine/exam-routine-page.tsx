@@ -19,8 +19,8 @@ export function ExamRoutinePage() {
     <div className="space-y-6 p-4 lg:p-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-[#123B59]">Exam Routine</h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <h1 className="text-2xl font-bold tracking-tight text-foreground">Exam Routine</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
             {data
               ? `${data.term.name}: ${data.term.startDate} to ${data.term.endDate}`
               : "Schedule examinations for the current term."}
@@ -41,11 +41,11 @@ export function ExamRoutinePage() {
       </div>
 
       {options.isPending && (
-        <div className="h-64 animate-pulse rounded-2xl bg-slate-100" />
+        <div className="h-64 animate-pulse rounded-xl bg-muted" />
       )}
 
       {options.isError && (
-        <p className="rounded-2xl bg-red-50 p-4 text-sm text-red-600">
+        <p className="rounded-xl bg-red-50 p-4 text-sm text-red-600">
           {getApiErrorMessage(options.error)}
         </p>
       )}

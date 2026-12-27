@@ -4,6 +4,7 @@ import {
   getAllStudentApi,
   getStudentAssessments,
   getStudentClassScheduleApi,
+  getStudentProfileApi,
   getStudentRegisteredCourseApi,
   getStudentSelfProfileApi,
 } from "@/api/student.api"
@@ -21,6 +22,16 @@ export function useStudents(query?: IStudentQuery | null) {
 export function useCreateStudent() {
   return useMutation({
     mutationFn: createStudentApi,
+  })
+}
+
+/** Any student's profile. For teachers, staff and super admins. */
+export function useStudentProfileById(studentId: string) {
+  return useQuery({
+    queryKey: ["student-profile", studentId],
+    queryFn: () => getStudentProfileApi(studentId),
+    enabled: !!studentId,
+    retry: false,
   })
 }
 

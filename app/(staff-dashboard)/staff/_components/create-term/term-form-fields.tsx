@@ -33,7 +33,7 @@ interface TermFormFieldsProps {
 // A new term starts in one of these. The rest follows in Term Management.
 const statuses = [
     { label: "Planned", value: "PLANNED", hint: "Not started yet", dot: "bg-slate-400" },
-    { label: "Registration Open", value: "REGISTRATION_OPEN", hint: "Students can register", dot: "bg-[#00AEEF]" },
+    { label: "Registration Open", value: "REGISTRATION_OPEN", hint: "Students can register", dot: "bg-brand" },
 ];
 
 const termNames = [
@@ -53,19 +53,19 @@ const termNameToNo: Record<string, string> = {
     "2nd Term": "2",
 };
 
-const labelClass = "text-[13px] font-medium text-slate-700";
+const labelClass = "text-[13px] font-medium text-foreground";
 const controlClass =
-    "h-10 rounded-lg border-slate-200 bg-white px-3 text-sm shadow-none transition focus-visible:border-[#00AEEF] focus-visible:ring-2 focus-visible:ring-[#00AEEF]/20";
+    "h-10 rounded-lg border-border bg-card px-3 text-sm shadow-none transition focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-brand/20";
 function RequiredMark() {
-    return <span className="ml-0.5 text-[#F58220]">*</span>;
+    return <span className="ml-0.5 text-highlight">*</span>;
 }
 
 function Optional() {
-    return <span className="font-normal text-slate-400">(optional)</span>;
+    return <span className="font-normal text-muted-foreground/70">(optional)</span>;
 }
 
 function Hint({ children }: { children: ReactNode }) {
-    return <p className="text-xs leading-4 text-slate-400">{children}</p>;
+    return <p className="text-xs leading-4 text-muted-foreground/70">{children}</p>;
 }
 
 function Section({
@@ -80,14 +80,14 @@ function Section({
     children: ReactNode;
 }) {
     return (
-        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-            <div className="mb-5 flex items-start gap-3 border-b border-slate-100 pb-4">
-                <div className="rounded-xl bg-[#E8F7FD] p-2.5 text-[#007FAE]">
+        <section className="rounded-xl border border-border bg-card p-5 shadow-sm sm:p-6">
+            <div className="mb-5 flex items-start gap-3 border-b border-border pb-4">
+                <div className="rounded-xl bg-secondary p-2.5 text-primary">
                     <Icon size={18} />
                 </div>
                 <div>
-                    <h3 className="text-sm font-semibold text-[#123B59]">{title}</h3>
-                    <p className="mt-0.5 text-xs text-slate-500">{description}</p>
+                    <h3 className="text-sm font-semibold text-foreground">{title}</h3>
+                    <p className="mt-0.5 text-xs text-muted-foreground">{description}</p>
                 </div>
             </div>
             <FieldGroup className="grid gap-5 sm:grid-cols-2">{children}</FieldGroup>
@@ -108,20 +108,20 @@ function StatusPicker({ value, onChange }: { value: string; onChange: (v: string
                         role="radio"
                         aria-checked={checked}
                         onClick={() => onChange(status.value)}
-                        className={`group flex items-center gap-3 rounded-xl border px-3.5 py-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00AEEF]/40 ${checked
-                            ? "border-[#00AEEF] bg-[#F2F9FC] shadow-sm"
-                            : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50"
+                        className={`group flex items-center gap-3 rounded-xl border px-3.5 py-3 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 ${checked
+                            ? "border-primary bg-secondary shadow-sm"
+                            : "border-border bg-card hover:border-border hover:bg-muted/50"
                             }`}
                     >
                         <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${status.dot}`} />
                         <span className="min-w-0 flex-1">
-                            <span className={`block text-sm ${checked ? "font-semibold text-[#123B59]" : "font-medium text-slate-700"}`}>
+                            <span className={`block text-sm ${checked ? "font-semibold text-foreground" : "font-medium text-foreground"}`}>
                                 {status.label}
                             </span>
-                            <span className="block truncate text-[11px] text-slate-400">{status.hint}</span>
+                            <span className="block truncate text-[11px] text-muted-foreground/70">{status.hint}</span>
                         </span>
                         <span
-                            className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition ${checked ? "border-[#00AEEF] bg-[#00AEEF] text-white" : "border-slate-300 text-transparent"
+                            className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition ${checked ? "border-primary bg-primary text-white" : "border-border text-transparent"
                                 }`}
                         >
                             <Check size={12} strokeWidth={3} />

@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { IRegistrationRequest } from "@/types/term.types";
+import { formatStatus } from "@/lib/formatStatus";
 
 
 
@@ -27,16 +28,16 @@ const getStatusStyle = (status: string) => {
             return "bg-red-100 text-red-700 p-1 border-red-200";
 
         case "CANCELLED":
-            return "bg-gray-100 text-gray-700 p-1 border-gray-200";
+            return "bg-muted text-foreground p-1 border-border";
 
         case "PENDING":
             return "bg-yellow-100 text-yellow-700 p-1 border-yellow-200";
 
         case "DRAFT":
-            return "bg-blue-100 text-blue-700 p-1 border-blue-200";
+            return "bg-secondary text-primary p-1 border-primary/30";
 
         default:
-            return "bg-gray-100 text-gray-700 p-1";
+            return "bg-muted text-foreground p-1";
     }
 };
 
@@ -48,7 +49,7 @@ export function RegistrationRequestTable({
         <div className="space-y-4">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                    <h2 className="text-lg font-semibold text-gray-800">
+                    <h2 className="text-lg font-semibold text-foreground">
                         All Registration Requests
                     </h2>
                     <p className="text-sm text-muted-foreground">
@@ -57,17 +58,17 @@ export function RegistrationRequestTable({
                 </div>
 
                 <div className="flex items-center gap-2 rounded-lg border px-3 py-2 text-sm">
-                    <GraduationCap className="h-4 w-4 text-[#00AEEF]" />
+                    <GraduationCap className="h-4 w-4 text-primary" />
                     <span className="font-medium">
                         {requests.length} Requests
                     </span>
                 </div>
             </div>
 
-            <div className="overflow-hidden rounded-xl border bg-white">
+            <div className="overflow-hidden rounded-xl border bg-card">
                 <div className="overflow-x-auto">
                     <table className="w-full text-sm">
-                        <thead className="bg-gray-50 text-left text-gray-600">
+                        <thead className="bg-muted/50 text-left text-muted-foreground">
                             <tr>
                                 <th className="px-5 py-4 font-semibold">Student</th>
                                 <th className="px-5 py-4 font-semibold">Student ID</th>
@@ -86,9 +87,9 @@ export function RegistrationRequestTable({
                             {requests.map((request) => (
                                 <tr
                                     key={request.id}
-                                    className="transition-colors hover:bg-gray-50"
+                                    className="transition-colors hover:bg-muted/50"
                                 >
-                                    <td className="whitespace-nowrap px-5 py-4 font-medium text-gray-800">
+                                    <td className="whitespace-nowrap px-5 py-4 font-medium text-foreground">
                                         {request.student.user.name}
                                     </td>
 
@@ -122,7 +123,7 @@ export function RegistrationRequestTable({
                                             variant="outline"
                                             className={getStatusStyle(request.status)}
                                         >
-                                            {request.status}
+                                            {formatStatus(request.status)}
                                         </Badge>
                                     </td>
 
@@ -131,9 +132,8 @@ export function RegistrationRequestTable({
                                             size="sm"
                                             variant="outline"
                                             onClick={() => onView(request)}
-                                            className="gap-2 border-[#00AEEF] text-[#008FC5] hover:bg-[#00AEEF]/10"
                                         >
-                                            <Eye className="h-4 w-4" />
+                                            <Eye />
                                             View
                                         </Button>
                                     </td>

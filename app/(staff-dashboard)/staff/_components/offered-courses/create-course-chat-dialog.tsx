@@ -43,11 +43,11 @@ export default function CreateCourseChatDialog({
         <Dialog onOpenChange={onOpenChange}>
 
             <DialogHeader>
-                <div className="mb-2 flex size-12 items-center justify-center rounded-xl bg-[#E5F7FD] text-[#007FAE]">
+                <div className="mb-2 flex size-12 items-center justify-center rounded-xl bg-secondary text-primary">
                     <MessageCircle className="size-6" />
                 </div>
 
-                <DialogTitle className="text-xl font-bold text-[#17364D]">
+                <DialogTitle className="text-xl font-bold text-foreground">
                     Create Course Chat Group
                 </DialogTitle>
 
@@ -58,16 +58,16 @@ export default function CreateCourseChatDialog({
             </DialogHeader>
 
             {/* Course information */}
-            <div className="rounded-xl border border-[#00AEEF]/20 bg-[#E5F7FD]/50 p-4">
-                <p className="font-mono text-xs font-bold text-[#007FAE]">
+            <div className="rounded-xl border border-primary/20 bg-secondary/50 p-4">
+                <p className="font-mono text-xs font-bold text-primary">
                     {course.courseCode}
                 </p>
 
-                <p className="mt-1 font-semibold text-[#17364D]">
+                <p className="mt-1 font-semibold text-foreground">
                     {course.title}
                 </p>
 
-                <p className="mt-1 text-xs text-slate-500">
+                <p className="mt-1 text-xs text-muted-foreground">
                     {offeredCourse.academicYear} ·{" "}
                     {offeredCourse.academicTerm}
                 </p>
@@ -76,25 +76,25 @@ export default function CreateCourseChatDialog({
             {/* Group summary */}
             <div className="grid grid-cols-2 gap-3">
                 <div className="rounded-xl border p-3">
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-muted-foreground">
                         Teachers
                     </p>
-                    <p className="mt-1 text-2xl font-bold text-[#17364D]">
+                    <p className="mt-1 text-2xl font-bold text-foreground">
                         {instructors.length}
                     </p>
-                    <Badge className="mt-2 border-0 bg-[#E5F7FD] text-[#007FAE] hover:bg-[#E5F7FD]">
+                    <Badge className="mt-2 border-0 bg-secondary text-primary hover:bg-secondary">
                         Group Admins
                     </Badge>
                 </div>
 
                 <div className="rounded-xl border p-3">
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-muted-foreground">
                         Students
                     </p>
-                    <p className="mt-1 text-2xl font-bold text-[#17364D]">
+                    <p className="mt-1 text-2xl font-bold text-foreground">
                         {studentRegistrations.length}
                     </p>
-                    <Badge className="mt-2 border-0 bg-orange-50 text-[#C66A13] hover:bg-orange-50">
+                    <Badge className="mt-2 border-0 bg-orange-50 text-accent-foreground hover:bg-orange-50">
                         Group Members
                     </Badge>
                 </div>
@@ -103,10 +103,10 @@ export default function CreateCourseChatDialog({
             {/* Assigned teachers */}
             <div>
                 <div className="mb-2 flex items-center justify-between">
-                    <h3 className="text-sm font-bold text-[#17364D]">
+                    <h3 className="text-sm font-bold text-foreground">
                         Assigned Teachers
                     </h3>
-                    <span className="text-xs text-slate-400">
+                    <span className="text-xs text-muted-foreground/70">
                         {instructors.length} assigned
                     </span>
                 </div>
@@ -118,20 +118,20 @@ export default function CreateCourseChatDialog({
                                 key={teacher.id}
                                 className="flex items-center gap-3 rounded-lg border p-2.5"
                             >
-                                <div className="flex size-9 items-center justify-center rounded-full bg-[#E5F7FD] text-xs font-bold text-[#007FAE]">
+                                <div className="flex size-9 items-center justify-center rounded-full bg-secondary text-xs font-bold text-primary">
                                     {getInitials(teacher.user.name)}
                                 </div>
 
                                 <div className="min-w-0 flex-1">
-                                    <p className="truncate text-sm font-semibold text-slate-800">
+                                    <p className="truncate text-sm font-semibold text-foreground">
                                         {teacher.user.name}
                                     </p>
-                                    <p className="text-xs text-slate-500">
+                                    <p className="text-xs text-muted-foreground">
                                         {getDesignationLabel(teacher.designation)}
                                     </p>
                                 </div>
 
-                                <Badge className="border-0 bg-[#E5F7FD] text-[#007FAE] hover:bg-[#E5F7FD]">
+                                <Badge className="border-0 bg-secondary text-primary hover:bg-secondary">
                                     Admin
                                 </Badge>
                             </div>
@@ -147,17 +147,17 @@ export default function CreateCourseChatDialog({
             {/* Student summary */}
             <div>
                 <div className="mb-2 flex items-center justify-between">
-                    <h3 className="text-sm font-bold text-[#17364D]">
+                    <h3 className="text-sm font-bold text-foreground">
                         Registered Students
                     </h3>
-                    <span className="text-xs text-slate-400">
+                    <span className="text-xs text-muted-foreground/70">
                         {studentRegistrations.length} registered
                     </span>
                 </div>
 
-                <div className="flex items-center gap-2 rounded-lg border border-slate-200 p-3">
-                    <UsersRound className="size-5 text-[#00AEEF]" />
-                    <p className="text-sm text-slate-600">
+                <div className="flex items-center gap-2 rounded-lg border border-border p-3">
+                    <UsersRound className="size-5 text-primary" />
+                    <p className="text-sm text-muted-foreground">
                         {studentRegistrations.length} students will be
                         added as group members.
                     </p>
@@ -190,14 +190,13 @@ export default function CreateCourseChatDialog({
                         studentRegistrations.length === 0
                     }
                     onClick={onConfirm}
-                    className="bg-[#00AEEF] text-white hover:bg-[#0098D1]"
                 >
                     {isLoading ? (
                         "Creating group..."
                     ) : (
                         <>
-                            <CheckCircle2 className="mr-2 size-4" />
-                            Confirm & Create Group
+                            <CheckCircle2 />
+                            Confirm & create group
                         </>
                     )}
                 </Button>

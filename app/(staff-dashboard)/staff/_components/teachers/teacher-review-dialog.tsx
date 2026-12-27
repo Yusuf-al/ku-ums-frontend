@@ -170,9 +170,9 @@ export default function TeacherReviewDialog({
                 className="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border bg-background shadow-2xl"
             >
                 {/* Header */}
-                <div className="flex items-center justify-between border-b bg-gradient-to-r from-primary/10 to-transparent px-6 py-4">
+                <div className="flex items-center justify-between border-b bg-secondary/60 px-6 py-4">
                     <div className="flex items-center gap-3">
-                        <div className="flex size-11 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm">
+                        <div className="flex size-11 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-sm">
                             <UserRound className="size-5" />
                         </div>
 
@@ -190,15 +190,14 @@ export default function TeacherReviewDialog({
                         </div>
                     </div>
 
-                    <button
+                    <Button variant="ghost" size="icon-sm"
                         type="button"
                         onClick={() => onOpenChange(false)}
-                        disabled={isLoading}
-                        className="rounded-md p-2 text-muted-foreground transition hover:bg-muted hover:text-foreground disabled:opacity-50"
+                        isDisabled={isLoading}
                         aria-label="Close dialog"
                     >
-                        <X className="size-5" />
-                    </button>
+                        <X />
+                    </Button>
                 </div>
 
                 {/* Content */}
@@ -206,7 +205,7 @@ export default function TeacherReviewDialog({
                     {sections.map((section) => (
                         <section key={section.title}>
                             <div className="mb-2 flex items-center gap-2 text-sm font-semibold">
-                                <span className="flex size-6 items-center justify-center rounded-md bg-primary/10 text-primary">
+                                <span className="flex size-6 items-center justify-center rounded-lg bg-primary/10 text-primary">
                                     {section.icon}
                                 </span>
                                 {section.title}
@@ -222,7 +221,7 @@ export default function TeacherReviewDialog({
                                                 : undefined
                                         }
                                     >
-                                        <dt className="text-xs uppercase tracking-wide text-muted-foreground">
+                                        <dt className="text-xs text-muted-foreground">
                                             {field.label}
                                         </dt>
 
@@ -249,8 +248,8 @@ export default function TeacherReviewDialog({
                         onClick={() => onOpenChange(false)}
                         isDisabled={isLoading}
                     >
-                        <ArrowLeft className="mr-2 size-4" />
-                        Go Back &amp; Edit
+                        <ArrowLeft />
+                        Go back &amp; edit
                     </Button>
 
                     <Button
@@ -260,13 +259,13 @@ export default function TeacherReviewDialog({
                     >
                         {isLoading ? (
                             <>
-                                <Loader2 className="mr-2 size-4 animate-spin" />
-                                Creating Teacher...
+                                <Loader2 className="animate-spin" />
+                                Creating teacher...
                             </>
                         ) : (
                             <>
-                                <Check className="mr-2 size-4" />
-                                Confirm &amp; Create
+                                <Check />
+                                Confirm &amp; create
                             </>
                         )}
                     </Button>

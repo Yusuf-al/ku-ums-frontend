@@ -18,9 +18,9 @@ export function CumulativeSummary({ data }: { data: ICumulativeResult }) {
     return (
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             {stats.map((s) => (
-                <div key={s.label} className="rounded-2xl border border-slate-200 bg-white p-4">
-                    <p className="text-xs font-medium uppercase tracking-wide text-slate-400">{s.label}</p>
-                    <p className="mt-2 text-2xl font-bold text-[#123B59]">{s.value}</p>
+                <div key={s.label} className="rounded-xl border border-border bg-card p-4">
+                    <p className="text-xs font-medium text-muted-foreground/70">{s.label}</p>
+                    <p className="mt-2 text-2xl font-bold text-foreground">{s.value}</p>
                 </div>
             ))}
         </div>

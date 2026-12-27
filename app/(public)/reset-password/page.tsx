@@ -5,7 +5,6 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "@tanstack/react-form";
 import { toast } from "sonner";
 import {
-    ArrowLeft,
     ArrowRight,
     CheckCircle2,
     Eye,
@@ -25,6 +24,7 @@ import { resetPassZodSchema } from "./reset-password.validation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import BackButton from "@/components/shared/BackButton";
 
 const OTP_LENGTH = 6;
 
@@ -143,9 +143,9 @@ function OtpInput({
                     onFocus={(event) => event.target.select()}
                     onBlur={onBlur}
                     className={[
-                        "h-12 w-full min-w-0 rounded-xl border bg-white text-center text-lg font-bold text-[#17364D] outline-none transition-all",
-                        "focus:border-[#00AEEF] focus:ring-4 focus:ring-[#00AEEF]/15",
-                        digit ? "border-[#00AEEF] bg-[#F0FAFE]" : "border-slate-200",
+                        "h-12 w-full min-w-0 rounded-xl border bg-card text-center text-lg font-bold text-foreground outline-none transition-shadow",
+                        "focus:border-primary focus:ring-4 focus:ring-brand/15",
+                        digit ? "border-primary bg-secondary" : "border-border",
                         hasError ? "border-red-400 bg-red-50/40" : "",
                     ].join(" ")}
                 />
@@ -269,16 +269,16 @@ function ResetPasswordContent() {
     };
 
     return (
-        <div className="h-dvh w-full overflow-hidden bg-white">
+        <div className="h-dvh w-full overflow-hidden bg-card">
             <div className="grid h-full w-full lg:grid-cols-[2fr_3fr]">
                 {/* ---------------- Left information section ---------------- */}
-                <aside className="relative hidden h-full flex-col justify-between overflow-hidden bg-gradient-to-br from-[#00AEEF] via-[#0A9CDC] to-[#0780B8] p-10 text-white lg:flex xl:p-14">
+                <aside className="relative hidden h-full flex-col justify-between overflow-hidden bg-gradient-to-br from-brand via-[#0A9CDC] to-[#0780B8] p-10 text-white lg:flex xl:p-14">
                     <div className="absolute -right-24 -top-24 h-80 w-80 rounded-full border-[35px] border-white/10" />
                     <div className="absolute -bottom-32 -left-20 h-96 w-96 rounded-full border-[45px] border-white/10" />
                     <div className="absolute right-10 top-1/2 h-24 w-24 rounded-full bg-white/5" />
 
                     <div className="relative z-10">
-                        <div className="mb-8 flex h-14 w-14 items-center justify-center rounded-2xl bg-white/20 ring-1 ring-white/30 backdrop-blur-sm">
+                        <div className="mb-8 flex h-14 w-14 items-center justify-center rounded-xl bg-white/20 ring-1 ring-white/30 backdrop-blur-sm">
                             <ShieldCheck size={30} />
                         </div>
 
@@ -309,7 +309,7 @@ function ResetPasswordContent() {
                         </ol>
                     </div>
 
-                    <div className="relative z-10 rounded-2xl border border-white/20 bg-white/10 p-5 backdrop-blur-sm">
+                    <div className="relative z-10 rounded-xl border border-white/20 bg-white/10 p-5 backdrop-blur-sm">
                         <div className="flex items-center gap-3">
                             <LockKeyhole size={22} />
                             <div>
@@ -323,35 +323,35 @@ function ResetPasswordContent() {
                 </aside>
 
                 {/* ------------------------ Form section ------------------------ */}
-                <main className="flex h-full items-center justify-center overflow-y-auto bg-slate-50/60 px-5 py-4 sm:px-10">
+                <main className="flex h-full items-center justify-center overflow-y-auto bg-muted/50 px-5 py-4 sm:px-10">
                     <div className="w-full max-w-md">
                         {/* Header */}
                         <div className="mb-4 flex items-center gap-4">
-                            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#E6F7FD] text-[#00AEEF]">
+                            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-secondary text-primary">
                                 <KeyRound size={24} />
                             </div>
 
                             <div>
-                                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#F58220]">
+                                <p className="text-[11px] font-semibold text-highlight">
                                     Account Recovery
                                 </p>
-                                <h2 className="text-2xl font-bold tracking-tight text-[#17364D]">
+                                <h2 className="text-2xl font-bold tracking-tight text-foreground">
                                     Reset Password
                                 </h2>
                             </div>
                         </div>
 
                         {/* Registered email */}
-                        <div className="mb-4 flex items-center gap-3 rounded-xl border border-[#BCEBFA] bg-[#F0FAFE] px-3.5 py-2.5">
-                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-[#00AEEF] shadow-sm">
+                        <div className="mb-4 flex items-center gap-3 rounded-xl border border-[#BCEBFA] bg-secondary px-3.5 py-2.5">
+                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-card text-primary shadow-sm">
                                 <Mail size={17} />
                             </div>
 
                             <div className="min-w-0">
-                                <p className="text-[11px] font-medium text-slate-500">
+                                <p className="text-[11px] font-medium text-muted-foreground">
                                     Verification code sent to
                                 </p>
-                                <p className="truncate text-sm font-semibold text-[#17364D]">
+                                <p className="truncate text-sm font-semibold text-foreground">
                                     {email || "No email provided"}
                                 </p>
                             </div>
@@ -373,7 +373,7 @@ function ResetPasswordContent() {
                                         <div className="relative">
                                             <IdCard
                                                 size={17}
-                                                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+                                                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground/70"
                                             />
                                             <Input
                                                 id={field.name}
@@ -383,7 +383,7 @@ function ResetPasswordContent() {
                                                 onChange={(event) =>
                                                     field.handleChange(event.target.value)
                                                 }
-                                                className="h-11 rounded-xl border-slate-200 bg-white pl-10 focus-visible:border-[#00AEEF]"
+                                                className="pl-10"
                                             />
                                         </div>
                                         <FieldErrors errors={field.state.meta.errors} />
@@ -401,9 +401,9 @@ function ResetPasswordContent() {
                                             </Label>
 
                                             {countdown > 0 ? (
-                                                <span className="text-xs font-medium tabular-nums text-slate-500">
+                                                <span className="text-xs font-medium tabular-nums text-muted-foreground">
                                                     Resend in{" "}
-                                                    <span className="text-[#00AEEF]">
+                                                    <span className="text-primary">
                                                         {formatTime(countdown)}
                                                     </span>
                                                 </span>
@@ -412,7 +412,7 @@ function ResetPasswordContent() {
                                                     type="button"
                                                     onClick={handleResendOtp}
                                                     disabled={isResending}
-                                                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#00AEEF] hover:text-[#007FAE] disabled:opacity-60"
+                                                    className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:text-primary disabled:opacity-60"
                                                 >
                                                     <RefreshCw
                                                         size={12}
@@ -444,7 +444,7 @@ function ResetPasswordContent() {
                                         <div className="relative">
                                             <LockKeyhole
                                                 size={17}
-                                                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+                                                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground/70"
                                             />
                                             <Input
                                                 id={field.name}
@@ -456,12 +456,12 @@ function ResetPasswordContent() {
                                                 onChange={(event) =>
                                                     field.handleChange(event.target.value)
                                                 }
-                                                className="h-11 rounded-xl border-slate-200 bg-white pl-10 pr-12 focus-visible:border-[#00AEEF]"
+                                                className="pl-10 pr-12"
                                             />
                                             <button
                                                 type="button"
                                                 onClick={() => setShowPassword((prev) => !prev)}
-                                                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#00AEEF]"
+                                                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted-foreground/70 hover:text-primary"
                                                 aria-label={
                                                     showPassword ? "Hide password" : "Show password"
                                                 }
@@ -486,7 +486,7 @@ function ResetPasswordContent() {
                                         <div className="relative">
                                             <LockKeyhole
                                                 size={17}
-                                                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+                                                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground/70"
                                             />
                                             <Input
                                                 id={field.name}
@@ -498,14 +498,14 @@ function ResetPasswordContent() {
                                                 onChange={(event) =>
                                                     field.handleChange(event.target.value)
                                                 }
-                                                className="h-11 rounded-xl border-slate-200 bg-white pl-10 pr-12 focus-visible:border-[#00AEEF]"
+                                                className="pl-10 pr-12"
                                             />
                                             <button
                                                 type="button"
                                                 onClick={() =>
                                                     setShowConfirmPassword((prev) => !prev)
                                                 }
-                                                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#00AEEF]"
+                                                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted-foreground/70 hover:text-primary"
                                                 aria-label={
                                                     showConfirmPassword
                                                         ? "Hide confirm password"
@@ -527,33 +527,26 @@ function ResetPasswordContent() {
                             <Button
                                 type="submit"
                                 isDisabled={isPending || !email}
-                                className="h-11 w-full rounded-xl bg-[#00AEEF] text-sm font-semibold text-white shadow-md shadow-[#00AEEF]/25 transition-all hover:bg-[#0098D1] disabled:opacity-70"
+                                className="w-full"
                             >
                                 {isPending ? (
                                     <>
-                                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                        Resetting Password...
+                                        <Loader2 className="animate-spin" />
+                                        Resetting password...
                                     </>
                                 ) : (
                                     <>
-                                        Reset Password
-                                        <ArrowRight className="ml-2 h-4 w-4" />
+                                        Reset password
+                                        <ArrowRight />
                                     </>
                                 )}
                             </Button>
                         </form>
 
-                        <div className="mt-4 flex items-center justify-between border-t border-slate-200 pt-3">
-                            <button
-                                type="button"
-                                onClick={() => router.push("/login")}
-                                className="inline-flex items-center gap-2 text-sm font-semibold text-slate-500 transition-colors hover:text-[#00AEEF]"
-                            >
-                                <ArrowLeft size={16} />
-                                Back to Login
-                            </button>
+                        <div className="mt-4 flex items-center justify-between border-t border-border pt-3">
+                            <BackButton href="/login">Back to login</BackButton>
 
-                            <div className="flex items-center gap-1.5 text-xs text-slate-400">
+                            <div className="flex items-center gap-1.5 text-xs text-muted-foreground/70">
                                 <CheckCircle2 size={14} className="text-emerald-500" />
                                 Securely protected
                             </div>
@@ -573,8 +566,8 @@ export default function ResetPasswordPage() {
     return (
         <Suspense
             fallback={
-                <div className="flex h-dvh w-full items-center justify-center bg-slate-50/60">
-                    <Loader2 className="h-6 w-6 animate-spin text-[#00AEEF]" />
+                <div className="flex h-dvh w-full items-center justify-center bg-muted/50">
+                    <Loader2 className="h-6 w-6 animate-spin text-primary" />
                 </div>
             }
         >

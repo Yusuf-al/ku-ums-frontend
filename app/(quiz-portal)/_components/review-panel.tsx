@@ -34,22 +34,22 @@ export default function ReviewPanel({
 
     return (
         <div className="space-y-5">
-            <Card className="border-slate-200 shadow-sm">
+            <Card className="gap-0 py-0">
                 <CardContent className="space-y-4 p-5 sm:p-6">
                     <div>
-                        <h2 className="text-lg font-semibold text-[#17364D]">
+                        <h2 className="text-lg font-semibold text-foreground">
                             Review your answers
                         </h2>
-                        <p className="mt-1 text-sm text-slate-500">
+                        <p className="mt-1 text-sm text-muted-foreground">
                             Check every question before you submit. You can go back and
                             change any answer.
                         </p>
                     </div>
 
                     <div className="grid grid-cols-3 gap-3">
-                        <div className="rounded-xl border border-slate-100 bg-slate-50 p-3">
-                            <p className="text-xs text-slate-500">Total</p>
-                            <p className="text-xl font-bold text-[#17364D]">
+                        <div className="rounded-xl border border-border bg-muted/50 p-3">
+                            <p className="text-xs text-muted-foreground">Total</p>
+                            <p className="text-xl font-bold text-foreground">
                                 {questions.length}
                             </p>
                         </div>
@@ -96,13 +96,13 @@ export default function ReviewPanel({
                     return (
                         <li key={q.id}>
                             <Card
-                                className={`shadow-sm ${answered ? "border-slate-200" : "border-amber-200"
+                                className={`shadow-sm ${answered ? "border-border" : "border-amber-200"
                                     }`}
                             >
                                 <CardContent className="flex items-start gap-3 p-4">
                                     <div
                                         className={`flex size-8 shrink-0 items-center justify-center rounded-lg text-sm font-semibold ${answered
-                                            ? "bg-[#00AEEF] text-white"
+                                            ? "bg-primary text-white"
                                             : "bg-amber-100 text-amber-800"
                                             }`}
                                     >
@@ -110,7 +110,7 @@ export default function ReviewPanel({
                                     </div>
 
                                     <div className="min-w-0 flex-1 space-y-2">
-                                        <p className="line-clamp-2 text-sm font-medium text-slate-900">
+                                        <p className="line-clamp-2 text-sm font-medium text-foreground">
                                             {q.questionText}
                                         </p>
 
@@ -119,7 +119,7 @@ export default function ReviewPanel({
                                                 {selected.map((o) => (
                                                     <li
                                                         key={o.id}
-                                                        className="flex items-start gap-2 text-sm text-slate-700"
+                                                        className="flex items-start gap-2 text-sm text-foreground"
                                                     >
                                                         <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-emerald-600" />
                                                         {o.optionText}
@@ -150,7 +150,7 @@ export default function ReviewPanel({
                                         onClick={() => onEdit(i)}
                                         isDisabled={submitting}
                                     >
-                                        <Pencil className="mr-1.5 size-3.5" />
+                                        <Pencil />
                                         {answered ? "Edit" : "Answer"}
                                     </Button>
                                 </CardContent>
@@ -172,10 +172,10 @@ export default function ReviewPanel({
                     type="button"
                     onClick={onSubmit}
                     isDisabled={submitting || requiredMissing > 0}
-                    className="w-full bg-[#F58220] text-white hover:bg-[#df7015] sm:w-auto"
+                    className="w-full sm:w-auto"
                 >
-                    <Send className="mr-2 size-4" />
-                    {submitting ? "Submitting..." : "Submit Quiz"}
+                    <Send />
+                    {submitting ? "Submitting..." : "Submit quiz"}
                 </Button>
             </div>
         </div>

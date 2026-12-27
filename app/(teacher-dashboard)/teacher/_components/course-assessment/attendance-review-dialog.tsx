@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { Info, Loader2, Lock, Save, X } from "lucide-react";
 import { ICourseAttendanceStudent } from "@/types/attendance.types";
+import { Button } from "@/components/ui/button";
 
 
 
@@ -78,34 +79,33 @@ export default function AttendanceReviewDialog({
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="attendance-review-title"
-                className="flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl"
+                className="flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl bg-card shadow-2xl"
             >
                 {/* Header */}
-                <div className="flex items-start justify-between gap-4 border-b border-slate-100 px-6 py-5">
+                <div className="flex items-start justify-between gap-4 border-b border-border px-6 py-5">
                     <div>
-                        <h2 id="attendance-review-title" className="text-lg font-bold text-slate-900">
+                        <h2 id="attendance-review-title" className="text-lg font-bold text-foreground">
                             Review attendance marks
                         </h2>
-                        <p className="mt-1 text-sm text-slate-500">
+                        <p className="mt-1 text-sm text-muted-foreground">
                             Calculated from PRESENT / ABSENT sessions only. Average attendance:{" "}
-                            <span className="font-semibold text-slate-700">{averageAttendance}%</span>.
+                            <span className="font-semibold text-foreground">{averageAttendance}%</span>.
                             Check the values, then apply them to the marks table.
                         </p>
                     </div>
 
-                    <button
+                    <Button variant="ghost" size="icon-sm"
                         type="button"
                         onClick={() => onOpenChange(false)}
-                        disabled={isSaving}
+                        isDisabled={isSaving}
                         aria-label="Close"
-                        className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600 disabled:opacity-50"
                     >
-                        <X className="size-5" />
-                    </button>
+                        <X />
+                    </Button>
                 </div>
 
                 {scaled && (
-                    <div className="flex items-start gap-2 border-b border-sky-200 bg-sky-50 px-6 py-2.5 text-xs font-medium text-sky-800">
+                    <div className="flex items-start gap-2 border-b border-primary/30 bg-secondary px-6 py-2.5 text-xs font-medium text-primary">
                         <Info className="mt-0.5 size-4 shrink-0" />
                         Attendance marks are calculated out of {attendanceMaxMarks} and scaled to this
                         assessment&apos;s maximum of {maxMarks}.
@@ -115,12 +115,12 @@ export default function AttendanceReviewDialog({
                 {/* Table */}
                 <div className="min-h-0 flex-1 overflow-auto">
                     <table className="w-full min-w-[720px] border-collapse text-sm">
-                        <thead className="sticky top-0 border-b border-slate-100 bg-slate-50">
+                        <thead className="sticky top-0 border-b border-border bg-muted/50">
                             <tr>
                                 {HEADERS.map((label, index) => (
                                     <th
                                         key={index}
-                                        className="px-4 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500"
+                                        className="px-4 py-3 text-left text-[11px] font-bold text-muted-foreground"
                                     >
                                         {label}
                                     </th>
@@ -128,13 +128,13 @@ export default function AttendanceReviewDialog({
                             </tr>
                         </thead>
 
-                        <tbody className="divide-y divide-slate-100">
+                        <tbody className="divide-y divide-border">
                             {rows.map(({ attendance, marks, currentMarks, skipReason, willApply }, index) => (
                                 <tr
                                     key={attendance.studentId}
-                                    className={skipReason ? "bg-slate-50/70 text-slate-400" : ""}
+                                    className={skipReason ? "bg-muted/50 text-muted-foreground/70" : ""}
                                 >
-                                    <td className="px-4 py-2.5 text-xs font-semibold text-slate-400">
+                                    <td className="px-4 py-2.5 text-xs font-semibold text-muted-foreground/70">
                                         {index + 1}
                                     </td>
                                     <td className="px-4 py-2.5 font-semibold">{attendance.name}</td>
@@ -152,8 +152,8 @@ export default function AttendanceReviewDialog({
                                         {attendance.attendancePercentage}%
                                     </td>
                                     <td className="px-4 py-2.5">
-                                        <span className="font-bold text-slate-900">{marks}</span>
-                                        <span className="text-xs text-slate-400"> / {maxMarks}</span>
+                                        <span className="font-bold text-foreground">{marks}</span>
+                                        <span className="text-xs text-muted-foreground/70"> / {maxMarks}</span>
                                         {willApply && currentMarks !== null && (
                                             <span className="ml-2 text-xs text-amber-600">
                                                 (was {currentMarks})
@@ -162,15 +162,15 @@ export default function AttendanceReviewDialog({
                                     </td>
                                     <td className="px-4 py-2.5">
                                         {skipReason === "FINALIZED" ? (
-                                            <span className="inline-flex items-center gap-1 whitespace-nowrap text-[11px] font-bold uppercase tracking-wide">
+                                            <span className="inline-flex items-center gap-1 whitespace-nowrap text-[11px] font-bold">
                                                 <Lock className="size-3" /> Finalized – skipped
                                             </span>
                                         ) : skipReason === "NOT_IN_ASSESSMENT" ? (
-                                            <span className="whitespace-nowrap text-[11px] font-bold uppercase tracking-wide">
+                                            <span className="whitespace-nowrap text-[11px] font-bold">
                                                 Not in list – skipped
                                             </span>
                                         ) : !willApply ? (
-                                            <span className="whitespace-nowrap text-[11px] font-bold uppercase tracking-wide text-slate-400">
+                                            <span className="whitespace-nowrap text-[11px] font-bold text-muted-foreground/70">
                                                 Unchanged
                                             </span>
                                         ) : null}
@@ -182,29 +182,27 @@ export default function AttendanceReviewDialog({
                 </div>
 
                 {/* Footer */}
-                <div className="flex flex-wrap items-center justify-end gap-3 border-t border-slate-100 px-6 py-4">
-                    <button
+                <div className="flex flex-wrap items-center justify-end gap-3 border-t border-border px-6 py-4">
+                    <Button variant="outline"
                         type="button"
                         onClick={() => onOpenChange(false)}
-                        disabled={isSaving}
-                        className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                        isDisabled={isSaving}
                     >
                         Cancel
-                    </button>
+                    </Button>
 
-                    <button
+                    <Button
                         type="button"
                         onClick={onConfirm}
-                        disabled={isSaving || applyCount === 0}
-                        className="inline-flex items-center gap-2 rounded-lg bg-[#075477] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#0088C2] disabled:cursor-not-allowed disabled:opacity-50"
+                        isDisabled={isSaving || applyCount === 0}
                     >
                         {isSaving ? (
-                            <Loader2 className="size-4 animate-spin" />
+                            <Loader2 className="animate-spin" />
                         ) : (
-                            <Save className="size-4" />
+                            <Save />
                         )}
                         {applyCount === 0 ? "Nothing to update" : `Apply marks (${applyCount})`}
-                    </button>
+                    </Button>
                 </div>
             </div>
         </div>,

@@ -22,7 +22,7 @@ const schedule = [
 export default function ProfileHero({ profile }: { profile: StudentProfile }) {
     const isActive = profile.status?.toUpperCase() === "ACTIVE";
     return (
-        <section className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#006D9E] via-[#00AEEF] to-[#32B9E9] p-6 text-white shadow-sm sm:p-8">
+        <section className="relative overflow-hidden rounded-xl bg-hero p-6 text-white shadow-sm sm:p-8">
             <div className="pointer-events-none absolute -right-10 -top-24 h-72 w-72 rounded-full border-[38px] border-white/[0.08]" />
             <div className="pointer-events-none absolute -bottom-24 left-1/3 h-56 w-56 rounded-full border-[28px] border-white/[0.06]" />
 
@@ -57,7 +57,7 @@ export default function ProfileHero({ profile }: { profile: StudentProfile }) {
                 </div>
 
                 {/* Today's classes */}
-                <div className="flex items-center gap-3 rounded-2xl border border-white/20 bg-white/10 p-4 backdrop-blur-sm lg:min-w-[170px] lg:flex-col lg:items-start">
+                <div className="flex items-center gap-3 rounded-xl border border-white/20 bg-white/10 p-4 backdrop-blur-sm lg:min-w-[170px] lg:flex-col lg:items-start">
                     <div className="rounded-xl bg-white/15 p-3"><CalendarDays size={24} /></div>
                     <div>
                         <p className="text-xs text-white/75">Today&apos;s classes</p>

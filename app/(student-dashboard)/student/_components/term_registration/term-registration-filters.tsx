@@ -42,7 +42,7 @@ const TRIGGER_CLASS =
 
 function FieldLabel({ children }: { children: React.ReactNode }) {
     return (
-        <p className="text-xs font-bold uppercase tracking-wider text-slate-600">
+        <p className="text-xs font-bold text-muted-foreground">
             {children} <span className="text-red-500">*</span>
         </p>
     );
@@ -100,7 +100,7 @@ function FilterSelect({
                         aria-label={`Clear ${ariaLabel}`}
                         title={`Clear ${ariaLabel}`}
                         onClick={() => onSelect("")}
-                        className="absolute right-9 top-1/2 z-10 -translate-y-1/2 rounded-full p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+                        className="absolute right-9 top-1/2 z-10 -translate-y-1/2 rounded-full p-1 text-muted-foreground/70 transition hover:bg-muted hover:text-foreground"
                     >
                         <X className="size-3.5" />
                     </button>
@@ -122,12 +122,12 @@ export default function TermRegistrationFilters({
         <div className="grid gap-5 md:grid-cols-2">
             {/* Discipline (read-only) */}
             <div className="space-y-2 md:col-span-2">
-                <p className="text-xs font-bold uppercase tracking-wider text-slate-600">
+                <p className="text-xs font-bold text-muted-foreground">
                     Discipline
                 </p>
-                <div className="flex items-center gap-3 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5">
-                    <Building2 className="size-4 shrink-0 text-[#00AEEF]" />
-                    <span className="break-words text-sm font-bold text-[#075477]">
+                <div className="flex items-center gap-3 rounded-lg border border-border bg-muted/50 px-3 py-2.5">
+                    <Building2 className="size-4 shrink-0 text-primary" />
+                    <span className="break-words text-sm font-bold text-secondary-foreground">
                         {discipline}
                     </span>
                 </div>
@@ -153,12 +153,12 @@ export default function TermRegistrationFilters({
 
             {/* Always the current term */}
             <div className="space-y-2 md:col-span-2">
-                <p className="text-xs font-bold uppercase tracking-wider text-slate-600">
+                <p className="text-xs font-bold text-muted-foreground">
                     Academic Session
                 </p>
-                <div className="flex items-center gap-3 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5">
-                    <CalendarDays className="size-4 shrink-0 text-[#00AEEF]" />
-                    <span className="break-words text-sm font-bold text-[#075477]">
+                <div className="flex items-center gap-3 rounded-lg border border-border bg-muted/50 px-3 py-2.5">
+                    <CalendarDays className="size-4 shrink-0 text-primary" />
+                    <span className="break-words text-sm font-bold text-secondary-foreground">
                         {isLoadingTerm
                             ? "Loading session..."
                             : term

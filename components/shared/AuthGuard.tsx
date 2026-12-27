@@ -97,13 +97,13 @@ function AuthGuard({ children }: { children: ReactNode }) {
         return (
             <div className="flex min-h-[70vh] items-center justify-center px-4">
                 <div className="max-w-sm text-center">
-                    <ShieldCheck className="mx-auto mb-4 h-10 w-10 text-[#F58220]" />
+                    <ShieldCheck className="mx-auto mb-4 h-10 w-10 text-highlight" />
 
-                    <h2 className="text-lg font-semibold text-slate-800">
+                    <h2 className="text-lg font-semibold text-foreground">
                         Unable to Verify Account
                     </h2>
 
-                    <p className="mt-2 text-sm text-slate-500">
+                    <p className="mt-2 text-sm text-muted-foreground">
                         We couldn't retrieve your account information. Please try again.
                     </p>
                 </div>

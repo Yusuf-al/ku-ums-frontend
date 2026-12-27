@@ -9,7 +9,8 @@ import {
   IExamShift,
 } from "@/types/exam-schedule.types"
 import { toast } from "sonner"
-import { Field, inputClass, Panel, primaryButtonClass } from "./field"
+import { Field, inputClass, Panel } from "./field"
+import { Button } from "@/components/ui/button"
 
 export function GenerateRoutinePanel({
   examType,
@@ -105,17 +106,16 @@ export function GenerateRoutinePanel({
           </div>
         ))}
 
-        <button
+        <Button
           type="submit"
-          disabled={generate.isPending}
-          className={primaryButtonClass}
+          isDisabled={generate.isPending}
         >
           {generate.isPending ? "Generating..." : "Generate draft routine"}
-        </button>
+        </Button>
       </form>
 
       {result && (
-        <div className="mt-4 rounded-xl bg-slate-50 p-4 text-sm text-slate-700">
+        <div className="mt-4 rounded-xl bg-muted/50 p-4 text-sm text-foreground">
           <p className="font-semibold">
             Scheduled {result.scheduledCount} course(s).{" "}
             {result.unscheduled.length} not scheduled.

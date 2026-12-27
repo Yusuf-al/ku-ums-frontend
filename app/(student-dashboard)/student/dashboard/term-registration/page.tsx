@@ -25,6 +25,7 @@ import { IRegistrationTerm, ITermRegistrationPayload } from "@/types/term.types"
 import TermRegistrationFilters from "../../_components/term_registration/term-registration-filters";
 import OfferedCourseList from "../../_components/term_registration/offered-course-list";
 import { IOfferedCourse } from "@/types/offered-course.types";
+import { Button } from "@/components/ui/button";
 
 const initialFilters = {
     academicYear: "",
@@ -86,7 +87,7 @@ function InfoChip({
                 <Icon size={18} />
             </div>
             <div className="min-w-0">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-white/70">
+                <p className="text-[11px] font-semibold text-white/70">
                     {label}
                 </p>
                 <p className="break-words text-sm font-bold leading-snug">{value}</p>
@@ -111,22 +112,22 @@ function SectionCard({
     children: React.ReactNode;
 }) {
     return (
-        <section className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
-            <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 bg-slate-50/70 px-5 py-4 sm:px-6">
+        <section className="overflow-hidden rounded-xl border border-border bg-card shadow-sm">
+            <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-muted/50 px-5 py-4 sm:px-6">
                 <div className="flex items-center gap-3">
                     <span
-                        className={`flex size-9 shrink-0 items-center justify-center rounded-full text-sm font-extrabold transition ${done
+                        className={`flex size-9 shrink-0 items-center justify-center rounded-full text-sm font-bold transition ${done
                             ? "bg-emerald-500 text-white"
-                            : "bg-[#00AEEF] text-white"
+                            : "bg-primary text-white"
                             }`}
                     >
                         {done ? <Check className="size-5" /> : step}
                     </span>
                     <div>
-                        <h2 className="text-base font-extrabold tracking-tight text-[#075477]">
+                        <h2 className="text-base font-bold tracking-tight text-secondary-foreground">
                             {title}
                         </h2>
-                        <p className="text-xs text-slate-500">{description}</p>
+                        <p className="text-xs text-muted-foreground">{description}</p>
                     </div>
                 </div>
                 {badge}
@@ -142,21 +143,21 @@ function Stepper({
     steps: { label: string; done: boolean; active: boolean }[];
 }) {
     return (
-        <ol className="flex items-center gap-2 overflow-x-auto rounded-2xl border border-slate-200/80 bg-white px-4 py-3 shadow-sm sm:px-6">
+        <ol className="flex items-center gap-2 overflow-x-auto rounded-xl border border-border bg-card px-4 py-3 shadow-sm sm:px-6">
             {steps.map((step, index) => (
                 <li key={step.label} className="flex flex-1 items-center gap-2">
                     <span
                         className={`flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ring-2 transition ${step.done
                             ? "bg-emerald-500 text-white ring-emerald-500/30"
                             : step.active
-                                ? "bg-[#00AEEF] text-white ring-[#00AEEF]/30"
-                                : "bg-slate-100 text-slate-400 ring-transparent"
+                                ? "bg-primary text-white ring-brand/30"
+                                : "bg-muted text-muted-foreground/70 ring-transparent"
                             }`}
                     >
                         {step.done ? <Check className="size-4" /> : index + 1}
                     </span>
                     <span
-                        className={`whitespace-nowrap text-xs font-bold sm:text-sm ${step.done || step.active ? "text-[#075477]" : "text-slate-400"
+                        className={`whitespace-nowrap text-xs font-bold sm:text-sm ${step.done || step.active ? "text-secondary-foreground" : "text-muted-foreground/70"
                             }`}
                     >
                         {step.label}
@@ -189,7 +190,7 @@ function StatusNotice({
     const styles =
         tone === "amber"
             ? "border-amber-200 bg-amber-50 text-amber-800"
-            : "border-slate-200 bg-slate-50 text-slate-700";
+            : "border-border bg-muted/50 text-foreground";
 
     return (
         <div className={`flex gap-3 rounded-xl border p-4 ${styles}`}>
@@ -215,10 +216,10 @@ function StatusNotice({
 function PageSkeleton() {
     return (
         <div className="animate-pulse space-y-6">
-            <div className="h-44 rounded-2xl bg-slate-200" />
-            <div className="h-14 rounded-2xl bg-slate-100" />
-            <div className="h-56 rounded-2xl bg-slate-100" />
-            <div className="h-72 rounded-2xl bg-slate-100" />
+            <div className="h-44 rounded-xl bg-slate-200" />
+            <div className="h-14 rounded-xl bg-muted" />
+            <div className="h-56 rounded-xl bg-muted" />
+            <div className="h-72 rounded-xl bg-muted" />
         </div>
     );
 }
@@ -479,9 +480,9 @@ export default function TermRegistrationPage() {
     }
 
     return (
-        <div className="mx-auto w-full max-w-6xl space-y-6 pb-4">
+        <div className="mx-auto w-full max-w-6xl space-y-6 p-4 md:p-6">
             {/* ---------- Hero ---------- */}
-            <section className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#075477] via-[#0088C2] to-[#00AEEF] p-6 text-white shadow-sm sm:p-8">
+            <section className="relative overflow-hidden rounded-xl bg-hero p-6 text-white shadow-sm sm:p-8">
                 <div className="pointer-events-none absolute -right-10 -top-24 h-72 w-72 rounded-full border-[38px] border-white/[0.08]" />
                 <div className="pointer-events-none absolute -bottom-24 left-1/3 h-56 w-56 rounded-full border-[28px] border-white/[0.06]" />
 
@@ -491,7 +492,7 @@ export default function TermRegistrationPage() {
                             <ClipboardList className="size-6" />
                         </div>
                         <div>
-                            <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
+                            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
                                 Term Registration
                             </h1>
                             <p className="mt-1 max-w-2xl text-sm leading-6 text-white/85">
@@ -516,7 +517,7 @@ export default function TermRegistrationPage() {
             </section>
 
             {closedReason && (
-                <div className="flex gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-amber-800">
+                <div className="flex gap-3 rounded-xl border border-amber-200 bg-amber-50 p-5 text-amber-800">
                     <Lock className="mt-0.5 size-5 shrink-0" />
                     <div>
                         <p className="text-sm font-bold">Registration is closed</p>
@@ -566,7 +567,7 @@ export default function TermRegistrationPage() {
                 description="Only open courses can be registered. Compulsory courses are selected automatically."
                 done={detailsComplete && coursesSelected}
                 badge={
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E5F7FD] px-3 py-1 text-xs font-bold text-[#007FAE] ring-1 ring-[#00AEEF]/30">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1 text-xs font-bold text-primary ring-1 ring-brand/30">
                         <ListChecks className="size-3.5" />
                         {selectedCourseIds.length} / {openCourses.length} selected
                     </span>
@@ -598,12 +599,12 @@ export default function TermRegistrationPage() {
                             ))}
                     </div>
                 ) : (
-                    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-slate-50/60 px-6 py-12 text-center">
-                        <ListChecks className="mb-3 size-8 text-slate-400" />
-                        <p className="text-sm font-semibold text-slate-700">
+                    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-muted/50 px-6 py-12 text-center">
+                        <ListChecks className="mb-3 size-8 text-muted-foreground/70" />
+                        <p className="text-sm font-semibold text-foreground">
                             Complete the academic details first
                         </p>
-                        <p className="mt-1 text-xs text-slate-500">
+                        <p className="mt-1 text-xs text-muted-foreground">
                             Select your academic year and registration term to see the
                             offered courses.
                         </p>
@@ -613,17 +614,17 @@ export default function TermRegistrationPage() {
 
             {/* ---------- Step 3: sticky submit bar ---------- */}
             <div className="sticky bottom-4 z-20">
-                <div className="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white/95 p-4 shadow-xl shadow-slate-900/10 backdrop-blur sm:flex-row sm:items-center sm:justify-between sm:px-6">
+                <div className="flex flex-col gap-4 rounded-xl border border-border bg-card p-4 shadow-sm shadow-slate-900/10 backdrop-blur sm:flex-row sm:items-center sm:justify-between sm:px-6">
                     <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
                         <div className="flex items-center gap-3">
-                            <div className="flex size-11 items-center justify-center rounded-xl bg-[#E5F7FD] text-[#00AEEF]">
+                            <div className="flex size-11 items-center justify-center rounded-lg bg-secondary text-primary">
                                 <ListChecks className="size-5" />
                             </div>
                             <div>
-                                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                <p className="text-[11px] font-bold text-muted-foreground">
                                     Selected courses
                                 </p>
-                                <p className="text-2xl font-black leading-none text-[#075477]">
+                                <p className="text-2xl font-bold leading-none text-secondary-foreground">
                                     {selectedCourseIds.length}
                                 </p>
                             </div>
@@ -631,14 +632,14 @@ export default function TermRegistrationPage() {
 
                         {totalCredits > 0 && (
                             <div className="flex items-center gap-3">
-                                <div className="flex size-11 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
+                                <div className="flex size-11 items-center justify-center rounded-lg bg-amber-50 text-amber-600">
                                     <Layers className="size-5" />
                                 </div>
                                 <div>
-                                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                    <p className="text-[11px] font-bold text-muted-foreground">
                                         Total credits
                                     </p>
-                                    <p className="text-2xl font-black leading-none text-amber-600">
+                                    <p className="text-2xl font-bold leading-none text-amber-600">
                                         {totalCredits}
                                     </p>
                                 </div>
@@ -661,15 +662,14 @@ export default function TermRegistrationPage() {
                         </p>
                     </div>
 
-                    <button
+                    <Button
                         type="button"
                         onClick={handleRegistration}
-                        disabled={submitDisabled}
-                        className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[#00AEEF] px-7 text-sm font-bold text-white shadow-md shadow-[#00AEEF]/30 transition hover:bg-[#0098d1] hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00AEEF] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none"
+                        isDisabled={submitDisabled}
                     >
-                        <Send className="size-4" />
-                        {isRegistering ? "Submitting..." : "Submit Registration"}
-                    </button>
+                        <Send />
+                        {isRegistering ? "Submitting..." : "Submit registration"}
+                    </Button>
                 </div>
             </div>
         </div>

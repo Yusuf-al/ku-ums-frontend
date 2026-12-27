@@ -121,7 +121,7 @@ export default function CampusPanel() {
 
                 <div className="flex items-center justify-between gap-4">
                     <p className="text-xs text-white/80">
-                        Knowledge. Excellence. Progress.
+                        Learn. Lead. Live.
                     </p>
 
                     <div className="flex items-center gap-2">

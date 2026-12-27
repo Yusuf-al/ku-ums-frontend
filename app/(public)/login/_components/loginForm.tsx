@@ -105,7 +105,7 @@ export default function LoginForm() {
                             Khulna University
                         </h1>
                         <p className="text-xs text-muted-foreground">
-                            Knowledge | Excellence | Progress
+                            Learn | Lead | Live
                         </p>
                     </div>
                 </div>
@@ -222,8 +222,8 @@ export default function LoginForm() {
                     </div>
 
                     <p className="mt-3 text-center text-xs text-muted-foreground">
-                        Knowledge <span className="mx-1">|</span> Excellence
-                        <span className="mx-1">|</span> Progress
+                        Learn <span className="mx-1">|</span> Lead
+                        <span className="mx-1">|</span> Live
                     </p>
 
                     <div className="mt-6 rounded-xl bg-[#eaf7fd] px-3 py-3 text-center text-xs leading-5 text-[#32617c]">

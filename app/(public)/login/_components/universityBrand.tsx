@@ -17,8 +17,8 @@ export function UniversityBrand() {
                     Khulna University
                 </h1>
                 <p className="mt-1 text-[11px] text-white/90 sm:text-xs">
-                    Knowledge <span className="mx-1">|</span> Excellence
-                    <span className="mx-1">|</span> Progress
+                    Learn <span className="mx-1">|</span> Lead
+                    <span className="mx-1">|</span> Live
                 </p>
             </div>
         </div>

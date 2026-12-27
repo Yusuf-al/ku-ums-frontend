@@ -5,6 +5,7 @@ import { toast } from "sonner";
 
 import ReviewNotice from "@/components/shared/result-review/review-notice";
 import ReviewStatusBadge from "@/components/shared/result-review/review-status-badge";
+import TeacherContact from "@/components/shared/result-review/teacher-contact";
 import { Button } from "@/components/ui/button";
 import {
     Dialog,
@@ -143,6 +144,12 @@ function StudentRow({ student }: { student: IReviewStudent }) {
                         <tr key={course.resultId ?? course.courseCode} className={course.isFinalized ? "" : "bg-amber-50"}>
                             <td className="rounded-l-md px-2 py-1.5 text-muted-foreground">
                                 <span className="font-semibold text-foreground">{course.courseCode}</span> {course.title}
+                                {/* Someone has to finalize it first, so show whom to contact */}
+                                {!course.isFinalized && (
+                                    <div className="mt-1.5">
+                                        <TeacherContact course={course} student={student} />
+                                    </div>
+                                )}
                             </td>
                             {course.isFinalized ? (
                                 <>

@@ -21,6 +21,15 @@ export interface IReviewTerm {
   resultsPublishedAt: string | null
 }
 
+/** Whom staff contact when a mark has to be checked or changed */
+export interface IReviewTeacher {
+  id: string
+  name: string
+  email: string
+  phone: string
+  isLeadInstructor: boolean
+}
+
 export interface IReviewCourse {
   resultId: string | null // null = the teacher has not started this result
   courseCode: string
@@ -34,6 +43,8 @@ export interface IReviewCourse {
   gradePoint: number | null
   isFinalized: boolean
   returnRemarks: string | null
+  /** lead first; empty once the term is completed */
+  teachers: IReviewTeacher[]
 }
 
 export interface IReviewStudent {

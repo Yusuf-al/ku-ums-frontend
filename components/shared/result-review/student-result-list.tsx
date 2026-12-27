@@ -8,6 +8,7 @@ import { useQueryFilter } from "@/hooks/queries.hook";
 import type { IDisciplineReview, IReviewStudent, ReviewStatusFilter } from "@/types/resultReview.types";
 import ReviewFilters, { REVIEW_LIMIT } from "./review-filters";
 import ReviewStatusBadge from "./review-status-badge";
+import TeacherContact from "./teacher-contact";
 
 const FILTERS: { value: ReviewStatusFilter; label: string }[] = [
     { value: "ALL", label: "All" },
@@ -171,10 +172,11 @@ function MatchedCourses({ student }: { student: IReviewStudent }) {
 function CourseTable({ student }: { student: IReviewStudent }) {
     return (
         <div className="overflow-x-auto rounded-xl border border-border bg-card">
-            <table className="w-full min-w-[720px] text-sm">
+            <table className="w-full min-w-[920px] text-sm">
                 <thead className="bg-muted/50 text-left text-xs text-muted-foreground">
                     <tr>
                         <th className="px-4 py-2.5 font-semibold">Course</th>
+                        <th className="px-3 py-2.5 font-semibold">Teacher</th>
                         <th className="px-3 py-2.5 text-right font-semibold">Credits</th>
                         <th className="px-3 py-2.5 text-right font-semibold">Attendance /10</th>
                         <th className="px-3 py-2.5 text-right font-semibold">Assessments /30</th>
@@ -192,6 +194,9 @@ function CourseTable({ student }: { student: IReviewStudent }) {
                             <td className="px-4 py-3">
                                 <span className="block font-semibold text-foreground">{course.courseCode}</span>
                                 <span className="block text-xs text-muted-foreground">{course.title}</span>
+                            </td>
+                            <td className="px-3 py-3">
+                                <TeacherContact course={course} student={student} />
                             </td>
                             <td className="px-3 py-3 text-right">{course.credits}</td>
                             <td className="px-3 py-3 text-right">{mark(course.attendanceMarks)}</td>

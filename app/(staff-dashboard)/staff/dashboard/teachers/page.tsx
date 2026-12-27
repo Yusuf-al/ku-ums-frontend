@@ -17,7 +17,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { DataFilters } from "@/components/shared/filter";
 import { DataPagination } from "@/components/shared/customePagination";
-import { useDisciplines } from "@/hooks/discipline.hooks";
 import { useQueryFilter } from "@/hooks/queries.hook";
 
 import { useTeachers } from "@/hooks/teacher.hook";
@@ -31,7 +30,6 @@ import type {
 
 import SummaryCard from "../../_components/students/student-summary-card";
 import TeacherTable from "../../_components/teachers/teacher-table";
-import { useSchools } from "@/hooks/school.hooks";
 import ButtonLink from "@/components/shared/ButtonLink";
 
 const DEFAULT_LIMIT = 10;
@@ -52,9 +50,6 @@ export const ACCOUNT_STATUS_OPTIONS: { value: string; label: string }[] = [
 ];
 
 export type RawOption = { id?: string, name: string; code?: string | number };
-
-/** "Mass Communication & Journalism Discipline" -> "Mass Communication & Journalism" */
-const cleanName = (name: string) => name.replace(/\s+discipline$/i, "").trim();
 
 /** Handles both a plain array and `{ data: [], meta: { total } }` responses. */
 function readTeachers(response: ITeachersResponse | undefined, page: number, limit: number) {
@@ -98,16 +93,14 @@ function TableSkeleton() {
 export default function TeachersPage() {
     const { getQuery } = useQueryFilter();
 
-    // Filters live in the URL: ?searchTerm=&school=&discipline=&designation=&status=
+    // Filters live in the URL: ?searchTerm=&designation=&status=
     const searchTerm = getQuery("searchTerm");
-    const school = getQuery("school");
-    const discipline = getQuery("discipline");
     const designation = getQuery("designation");
     const status = getQuery("status");
 
     // Pagination lives in state. Changing a filter sends the user back to page 1:
     // the saved page only counts while the filters are unchanged.
-    const filterKey = [searchTerm, school, discipline, designation, status].join("|");
+    const filterKey = [searchTerm, designation, status].join("|");
     const [pagination, setPagination] = useState({
         page: 1,
         limit: DEFAULT_LIMIT,
@@ -121,34 +114,9 @@ export default function TeachersPage() {
         page,
         limit,
         searchTerm: searchTerm || undefined,
-        school: school || undefined,
-        discipline: discipline || undefined,
         designation: (designation || undefined) as Designation | undefined,
         status: (status || undefined) as AccountStatus | undefined,
     });
-
-    const { data: disciplineData, isPending: disciplinePending } = useDisciplines();
-    const { data: schoolData, isPending: schoolPending } = useSchools();
-
-    // Supports both `data = [...]` and `data = { data: [...] }` response shapes.
-    const readOptions = (source: unknown): RawOption[] =>
-
-        Array.isArray(source)
-            ? source
-            : Array.isArray((source as { data?: unknown })?.data)
-                ? (source as { data: RawOption[] }).data
-                : [];
-
-
-    const disciplineOptions = readOptions(disciplineData).map((item) => ({
-        value: item.name, // full name goes in the URL
-        label: cleanName(item.name), // shown in the dropdown
-    }));
-
-    const schoolOptions = readOptions(schoolData).map((item) => ({
-        value: item.name,
-        label: item.name,
-    }));
 
     const { teachers, total: totalTeachers } = readTeachers(data, page, limit);
 
@@ -269,24 +237,6 @@ export default function TeachersPage() {
                             label: "Teachers",
                             placeholder: "Search by name, email, employee ID...",
                             className: "w-full sm:w-80",
-                        },
-                        {
-                            type: "select",
-                            key: "school",
-                            label: "School",
-                            allLabel: "All Schools",
-                            options: schoolOptions,
-                            isLoading: schoolPending,
-                            className: "w-full sm:w-[240px]",
-                        },
-                        {
-                            type: "select",
-                            key: "discipline",
-                            label: "Discipline",
-                            allLabel: "All Discipline",
-                            options: disciplineOptions,
-                            isLoading: disciplinePending,
-                            className: "w-full sm:w-[260px]",
                         },
                         {
                             type: "select",

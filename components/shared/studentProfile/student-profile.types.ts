@@ -22,7 +22,7 @@ export interface StudentProfile {
   motherName: string
   district: string
   upazilla: string
-  address: string
+  address: string | null
   admissionSession: string
   dateOfBirth: string
   admissionDate: string

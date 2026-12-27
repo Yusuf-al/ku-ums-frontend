@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { GraduationCap } from "lucide-react";
 
 
@@ -10,12 +11,20 @@ interface Props {
     teacher: TeacherProfile;
     backHref?: string;
     backLabel?: string;
+    title?: string;
+    /** Buttons next to the title */
+    actions?: ReactNode;
+    /** Sections below the personal details */
+    children?: ReactNode;
 }
 
 export default function TeacherProfileView({
     teacher,
     backHref,
     backLabel = "Back to teachers",
+    title = "Teacher Profile",
+    actions,
+    children,
 }: Props) {
     return (
         <main className="min-h-screen">
@@ -30,18 +39,19 @@ export default function TeacherProfileView({
 
                         <div>
                             <h1 className="text-2xl font-bold tracking-tight text-foreground">
-                                Teacher Profile
+                                {title}
                             </h1>
                             <p className="text-sm text-muted-foreground">
                                 Teacher information and professional overview
                             </p>
                         </div>
                     </div>
-
+                    {actions}
                 </div>
 
                 <TeacherProfileHeader teacher={teacher} />
                 <TeacherProfileDetails teacher={teacher} />
+                {children}
             </div>
         </main>
     );

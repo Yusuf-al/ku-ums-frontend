@@ -26,6 +26,7 @@ import {
     PenBox,
     HourglassCog,
     FileCheck2,
+    UserRound,
 } from "lucide-react";
 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -41,6 +42,11 @@ const navigation = [
         label: "Dashboard",
         href: "/super-admin/dashboard",
         icon: LayoutDashboard,
+    },
+    {
+        label: "My Profile",
+        href: "/super-admin/dashboard/my-profile",
+        icon: UserRound,
     },
     {
         label: "Manage Staff",

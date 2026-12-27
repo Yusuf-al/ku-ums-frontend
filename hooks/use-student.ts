@@ -11,8 +11,9 @@ import {
 import { IStudentQuery } from "@/types/student.type"
 import { useMutation, useQuery } from "@tanstack/react-query"
 
-export function useStudents(query?: IStudentQuery | null) {
+export function useStudents(query?: IStudentQuery | null, enabled = true) {
   return useQuery({
+    enabled,
     queryKey: ["all-students", query],
     queryFn: () => getAllStudentApi(query),
     placeholderData: (previousData) => previousData,

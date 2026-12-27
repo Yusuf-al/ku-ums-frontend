@@ -16,8 +16,9 @@ import { useMutation, useQuery } from "@tanstack/react-query"
 import { assignedCourseKey } from "./courses.hook"
 import { ApiResponse, AssignedCourseData } from "@/types/assesment.types"
 
-export function useTeachers(query?: ITeacherQuery | null) {
+export function useTeachers(query?: ITeacherQuery | null, enabled = true) {
   return useQuery({
+    enabled,
     queryKey: ["all-teachers", query],
     queryFn: () => getAllTeacherApi(query),
     placeholderData: (previousData) => previousData,

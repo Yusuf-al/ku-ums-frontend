@@ -13,6 +13,8 @@ import {
   HourglassCog,
   CalendarClock,
   FileCheck2,
+  FilePenLine,
+  UserRound,
 } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
@@ -23,8 +25,10 @@ type NavItem = { label: string; icon: LucideIcon; href?: string; children?: NavC
 
 const navigation: NavItem[] = [
   { label: "Dashboard", href: "/staff/dashboard", icon: LayoutDashboard },
+  { label: "My Profile", href: "/staff/dashboard/my-profile", icon: UserRound },
   { label: "Teachers", href: "/staff/dashboard/teachers", icon: Users },
   { label: "Students", href: "/staff/dashboard/students", icon: GraduationCap },
+  { label: "Change Requests", href: "/staff/dashboard/change-requests", icon: FilePenLine },
   { label: "Disciplines", href: "/staff/dashboard/discipline", icon: BookPlusIcon },
   {
     label: "Academics",

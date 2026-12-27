@@ -8,7 +8,7 @@ export interface TeacherProfile {
   motherName: string
   district: string
   upazilla: string
-  address: string
+  address: string | null
   designation: string
   dateOfBirth: string
   joiningDate: string

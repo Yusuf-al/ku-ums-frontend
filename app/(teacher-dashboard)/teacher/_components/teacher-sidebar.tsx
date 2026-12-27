@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   LayoutDashboard, BookOpen, CalendarDays, ClipboardCheck, FileCheck,
-  Users, Megaphone, Settings, CircleHelp, GraduationCap, X, MessagesSquare,
+  Users, Megaphone, Settings, CircleHelp, GraduationCap, X, MessagesSquare, UserRound, UsersRound,
 } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -17,11 +17,14 @@ const chatsRoute = `${rootRoute}/chats`;
 
 const navigation = [
   { label: "Dashboard", href: `${rootRoute}`, icon: LayoutDashboard },
+  { label: "My Profile", href: `${rootRoute}/my-profile`, icon: UserRound },
   { label: "My Courses", href: `${rootRoute}/courses`, icon: BookOpen },
   { label: "Class Schedule", href: `${rootRoute}/schedule`, icon: CalendarDays },
   { label: "Attendance", href: `${rootRoute}/attendance`, icon: ClipboardCheck },
   { label: "Assessments & Grades", href: `${rootRoute}/assessments`, icon: FileCheck },
   { label: "My Students", href: `${rootRoute}/my-students`, icon: Users },
+  { label: "Discipline Students", href: `${rootRoute}/students`, icon: GraduationCap },
+  { label: "Discipline Teachers", href: `${rootRoute}/teachers`, icon: UsersRound },
   { label: "Chat Groups", href: chatsRoute, icon: MessagesSquare },
   { label: "Announcements", href: `${rootRoute}/announcements`, icon: Megaphone },
   { label: "Settings", href: `${rootRoute}/settings`, icon: Settings },

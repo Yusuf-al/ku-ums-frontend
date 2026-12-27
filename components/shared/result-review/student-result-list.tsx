@@ -1,15 +1,17 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { ChevronDown, Search } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 
-import type { IReviewStudent, ResultReviewStatus } from "@/types/resultReview.types";
+import { DataPagination } from "@/components/shared/customePagination";
+import { useQueryFilter } from "@/hooks/queries.hook";
+import type { IDisciplineReview, IReviewStudent, ReviewStatusFilter } from "@/types/resultReview.types";
+import ReviewFilters, { REVIEW_LIMIT } from "./review-filters";
 import ReviewStatusBadge from "./review-status-badge";
 
-type StatusFilter = "ALL" | ResultReviewStatus;
-
-const FILTERS: { value: StatusFilter; label: string }[] = [
+const FILTERS: { value: ReviewStatusFilter; label: string }[] = [
     { value: "ALL", label: "All" },
+    { value: "READY", label: "Ready to approve" },
     { value: "PENDING", label: "To review" },
     { value: "RETURNED", label: "Returned" },
     { value: "APPROVED", label: "Approved" },
@@ -19,121 +21,150 @@ const mark = (value: number | null) => (value === null ? "–" : value);
 
 /** Used by staff (with actions) and by the super admin (read only) */
 export default function StudentResultList({
-    students,
+    review,
+    isFetching,
     renderActions,
 }: {
-    students: IReviewStudent[];
+    review: IDisciplineReview;
+    isFetching: boolean;
     renderActions?: (student: IReviewStudent) => ReactNode;
 }) {
-    const [filter, setFilter] = useState<StatusFilter>("ALL");
-    const [search, setSearch] = useState("");
+    const { getQuery, updateQueries } = useQueryFilter();
     const [openId, setOpenId] = useState<string | null>(null);
 
-    const keyword = search.trim().toLowerCase();
-    const visible = students.filter(
-        (student) =>
-            (filter === "ALL" || student.reviewStatus === filter) &&
-            `${student.name} ${student.studentId}`.toLowerCase().includes(keyword),
-    );
+    const { students, statusCounts, meta } = review;
+    const status = getQuery("status");
+    const filter = FILTERS.find(({ value }) => value === status)?.value ?? "ALL";
 
     return (
-        <section className="overflow-hidden rounded-xl border border-border bg-card shadow-sm">
-            <div className="flex flex-col gap-3 border-b border-border p-4 lg:flex-row lg:items-center lg:justify-between">
-                <div className="flex flex-wrap gap-2">
-                    {FILTERS.map(({ value, label }) => {
-                        const count =
-                            value === "ALL"
-                                ? students.length
-                                : students.filter((s) => s.reviewStatus === value).length;
+        <div className="space-y-4">
+            <ReviewFilters options={review.filterOptions} />
+
+            <section
+                aria-busy={isFetching}
+                className="overflow-hidden rounded-xl border border-border bg-card shadow-sm"
+            >
+                <div className="flex flex-wrap gap-2 border-b border-border p-4">
+                    {FILTERS.map(({ value, label }) => (
+                        <button
+                            key={value}
+                            type="button"
+                            aria-pressed={filter === value}
+                            onClick={() => updateQueries({ status: value === "ALL" ? null : value, page: null })}
+                            className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${filter === value
+                                ? "bg-primary text-white"
+                                : "bg-muted text-muted-foreground hover:bg-slate-200"
+                                }`}
+                        >
+                            {label} <span className="tabular-nums">{statusCounts[value]}</span>
+                        </button>
+                    ))}
+                </div>
+
+                {students.length === 0 && (
+                    <p className="px-5 py-10 text-center text-sm text-muted-foreground">
+                        No students match the search and filters.
+                    </p>
+                )}
+
+                <ul className="divide-y divide-border">
+                    {students.map((student) => {
+                        const isOpen = openId === student.enrollmentId;
+                        const finalized = student.courses.filter((c) => c.isFinalized).length;
+
                         return (
-                            <button
-                                key={value}
-                                type="button"
-                                aria-pressed={filter === value}
-                                onClick={() => setFilter(value)}
-                                className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${filter === value
-                                    ? "bg-primary text-white"
-                                    : "bg-muted text-muted-foreground hover:bg-slate-200"
-                                    }`}
-                            >
-                                {label} <span className="tabular-nums">{count}</span>
-                            </button>
+                            <li key={student.enrollmentId}>
+                                <button
+                                    type="button"
+                                    aria-expanded={isOpen}
+                                    onClick={() => setOpenId(isOpen ? null : student.enrollmentId)}
+                                    className="flex w-full flex-wrap items-center gap-x-5 gap-y-2 px-5 py-4 text-left transition hover:bg-muted/50"
+                                >
+                                    <span className="min-w-0 flex-1 basis-48">
+                                        <span className="block text-sm font-semibold text-foreground">{student.name}</span>
+                                        <span className="mt-0.5 block text-xs text-muted-foreground">
+                                            {[
+                                                student.studentId,
+                                                student.academicYear,
+                                                student.academicTerm,
+                                                student.admissionSession && `Session ${student.admissionSession}`,
+                                            ]
+                                                .filter(Boolean)
+                                                .join(" · ")}
+                                        </span>
+                                        <MatchedCourses student={student} />
+                                    </span>
+                                    <span className="text-xs text-muted-foreground">
+                                        {finalized}/{student.courses.length} courses finalized
+                                    </span>
+                                    <span className="text-xs text-muted-foreground">
+                                        Term GPA{" "}
+                                        <span className="font-semibold tabular-nums text-foreground">
+                                            {student.termGpa?.toFixed(2) ?? "–"}
+                                        </span>
+                                    </span>
+                                    <ReviewStatusBadge status={student.reviewStatus} />
+                                    <ChevronDown
+                                        className={`size-4 text-muted-foreground/70 transition-transform ${isOpen ? "rotate-180" : ""}`}
+                                    />
+                                </button>
+
+                                {isOpen && (
+                                    <div className="space-y-4 bg-muted/50 px-5 pb-5 pt-1">
+                                        <CourseTable student={student} />
+
+                                        {student.reviewedBy && (
+                                            <p className="text-xs text-muted-foreground">
+                                                {student.reviewStatus === "RETURNED" ? "Returned" : "Approved"} by{" "}
+                                                {student.reviewedBy}
+                                                {student.remarks && <>: “{student.remarks}”</>}
+                                            </p>
+                                        )}
+
+                                        {renderActions?.(student)}
+                                    </div>
+                                )}
+                            </li>
                         );
                     })}
-                </div>
+                </ul>
+            </section>
 
-                <div className="relative w-full lg:w-72">
-                    <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground/70" />
-                    <input
-                        type="search"
-                        value={search}
-                        onChange={(event) => setSearch(event.target.value)}
-                        placeholder="Search by name or student ID"
-                        className="w-full rounded-lg border border-border bg-card py-2 pl-9 pr-3 text-sm outline-none focus:ring-2 focus:ring-brand/40"
-                    />
-                </div>
-            </div>
+            <DataPagination
+                totalItems={meta.total}
+                defaultLimit={REVIEW_LIMIT}
+                itemLabel="students"
+                isLoading={isFetching}
+                syncUrl
+            />
+        </div>
+    );
+}
 
-            {visible.length === 0 && (
-                <p className="px-5 py-10 text-center text-sm text-muted-foreground">No students found.</p>
-            )}
+/** The courses that were searched for, with the mark, so nobody has to open each student */
+function MatchedCourses({ student }: { student: IReviewStudent }) {
+    const courses = student.courses.filter((course) =>
+        student.matchedCourseCodes.includes(course.courseCode),
+    );
+    if (!courses.length) return null;
 
-            <ul className="divide-y divide-border">
-                {visible.map((student) => {
-                    const isOpen = openId === student.enrollmentId;
-                    const finalized = student.courses.filter((c) => c.isFinalized).length;
-
-                    return (
-                        <li key={student.enrollmentId}>
-                            <button
-                                type="button"
-                                aria-expanded={isOpen}
-                                onClick={() => setOpenId(isOpen ? null : student.enrollmentId)}
-                                className="flex w-full flex-wrap items-center gap-x-5 gap-y-2 px-5 py-4 text-left transition hover:bg-muted/50"
-                            >
-                                <span className="min-w-0 flex-1 basis-48">
-                                    <span className="block text-sm font-semibold text-foreground">{student.name}</span>
-                                    <span className="mt-0.5 block text-xs text-muted-foreground">
-                                        {[student.studentId, student.academicYear, student.academicTerm]
-                                            .filter(Boolean)
-                                            .join(" · ")}
-                                    </span>
-                                </span>
-                                <span className="text-xs text-muted-foreground">
-                                    {finalized}/{student.courses.length} courses finalized
-                                </span>
-                                <span className="text-xs text-muted-foreground">
-                                    Term GPA{" "}
-                                    <span className="font-semibold tabular-nums text-foreground">
-                                        {student.termGpa?.toFixed(2) ?? "–"}
-                                    </span>
-                                </span>
-                                <ReviewStatusBadge status={student.reviewStatus} />
-                                <ChevronDown
-                                    className={`size-4 text-muted-foreground/70 transition-transform ${isOpen ? "rotate-180" : ""}`}
-                                />
-                            </button>
-
-                            {isOpen && (
-                                <div className="space-y-4 bg-muted/50 px-5 pb-5 pt-1">
-                                    <CourseTable student={student} />
-
-                                    {student.reviewedBy && (
-                                        <p className="text-xs text-muted-foreground">
-                                            {student.reviewStatus === "RETURNED" ? "Returned" : "Approved"} by{" "}
-                                            {student.reviewedBy}
-                                            {student.remarks && <>: “{student.remarks}”</>}
-                                        </p>
-                                    )}
-
-                                    {renderActions?.(student)}
-                                </div>
-                            )}
-                        </li>
-                    );
-                })}
-            </ul>
-        </section>
+    return (
+        <span className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs">
+            {courses.map((course) => (
+                <span key={course.courseCode} className="text-foreground">
+                    <span className="font-semibold text-primary">{course.courseCode}</span>{" "}
+                    {course.isFinalized ? (
+                        <span className="tabular-nums">
+                            {course.totalMarks} marks, {course.letterGrade}
+                        </span>
+                    ) : (
+                        <span className="text-amber-700">
+                            {course.returnRemarks ? "Back with the teacher" : "Not finalized"}
+                        </span>
+                    )}
+                </span>
+            ))}
+        </span>
     );
 }
 
@@ -154,7 +185,10 @@ function CourseTable({ student }: { student: IReviewStudent }) {
                 </thead>
                 <tbody className="divide-y divide-border tabular-nums">
                     {student.courses.map((course) => (
-                        <tr key={course.resultId ?? course.courseCode}>
+                        <tr
+                            key={course.resultId ?? course.courseCode}
+                            className={student.matchedCourseCodes.includes(course.courseCode) ? "bg-secondary" : undefined}
+                        >
                             <td className="px-4 py-3">
                                 <span className="block font-semibold text-foreground">{course.courseCode}</span>
                                 <span className="block text-xs text-muted-foreground">{course.title}</span>

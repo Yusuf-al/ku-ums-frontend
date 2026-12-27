@@ -7,6 +7,7 @@ import { toast } from "sonner";
 
 import ConfirmSubmitDialog from "@/components/shared/ConfirmSubmitDialog";
 import ReviewNotice from "@/components/shared/result-review/review-notice";
+import { useReviewQuery } from "@/components/shared/result-review/review-filters";
 import ReviewStatusBadge from "@/components/shared/result-review/review-status-badge";
 import StudentResultList from "@/components/shared/result-review/student-result-list";
 import TermSelect, { useResultTerm } from "@/components/shared/result-review/term-select";
@@ -228,7 +229,8 @@ function DisciplineDetail({
     discipline: IReviewDiscipline;
     onBack: () => void;
 }) {
-    const { data: review, isPending, error } = useDisciplineReview(termId, discipline.id);
+    const query = useReviewQuery();
+    const { data: review, isPending, isFetching, error } = useDisciplineReview(termId, query, discipline.id);
 
     return (
         <>
@@ -237,7 +239,7 @@ function DisciplineDetail({
 
             {isPending && <ReviewNotice tone="neutral">Loading results...</ReviewNotice>}
             {error && <ReviewNotice tone="error">{error.message}</ReviewNotice>}
-            {review && <StudentResultList students={review.students} />}
+            {review && <StudentResultList review={review} isFetching={isFetching} />}
         </>
     );
 }

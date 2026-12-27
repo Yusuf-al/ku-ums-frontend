@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { CheckCircle2, Loader2, Send, Undo2 } from "lucide-react";
 import { toast } from "sonner";
 
 import ConfirmSubmitDialog from "@/components/shared/ConfirmSubmitDialog";
 import ReviewNotice from "@/components/shared/result-review/review-notice";
+import { useReviewQuery } from "@/components/shared/result-review/review-filters";
 import ReviewStatusBadge from "@/components/shared/result-review/review-status-badge";
 import StudentResultList from "@/components/shared/result-review/student-result-list";
 import TermSelect, { useResultTerm } from "@/components/shared/result-review/term-select";
@@ -20,8 +21,18 @@ import ReturnResultDialog from "./return-result-dialog";
 import { Button } from "@/components/ui/button";
 
 export default function ResultReviewPage() {
+    // The filters live in the URL
+    return (
+        <Suspense>
+            <ResultReview />
+        </Suspense>
+    );
+}
+
+function ResultReview() {
     const { terms, term, setTermId, isPending: isLoadingTerms, error: termsError } = useResultTerm();
-    const { data: review, isLoading, error } = useDisciplineReview(term?.id ?? null);
+    const query = useReviewQuery();
+    const { data: review, isLoading, isFetching, error } = useDisciplineReview(term?.id ?? null, query);
     const loadError = termsError ?? error;
 
     return (
@@ -44,12 +55,12 @@ export default function ResultReviewPage() {
                 </ReviewNotice>
             )}
 
-            {review && term && <DisciplineReview key={term.id} review={review} />}
+            {review && term && <DisciplineReview key={term.id} review={review} isFetching={isFetching} />}
         </main>
     );
 }
 
-function DisciplineReview({ review }: { review: IDisciplineReview }) {
+function DisciplineReview({ review, isFetching }: { review: IDisciplineReview; isFetching: boolean }) {
     const termId = review.term.id;
     const [returning, setReturning] = useState<IReviewStudent | null>(null);
     const [isSubmitOpen, setIsSubmitOpen] = useState(false);
@@ -58,8 +69,8 @@ function DisciplineReview({ review }: { review: IDisciplineReview }) {
         useApproveStudentResult(termId);
     const { mutateAsync: submit, isPending: isSubmitting } = useSubmitDisciplineResults(termId);
 
-    const approved = review.students.filter((s) => s.reviewStatus === "APPROVED").length;
-    const total = review.students.length;
+    // The whole discipline, not only the filtered students
+    const { APPROVED: approved, ALL: total } = review.summary;
     const isPublished = !!review.term.resultsPublishedAt;
     const isLocked = isPublished || review.status === "SUBMITTED";
 
@@ -128,7 +139,8 @@ function DisciplineReview({ review }: { review: IDisciplineReview }) {
             )}
 
             <StudentResultList
-                students={review.students}
+                review={review}
+                isFetching={isFetching}
                 renderActions={
                     isLocked
                         ? undefined

@@ -1,5 +1,5 @@
 import apiClinet from "@/lib/apiCilent"
-import { IReturnStudentPayload } from "@/types/resultReview.types"
+import { IReturnStudentPayload, IReviewQuery } from "@/types/resultReview.types"
 
 const BASE = "/result-review/terms"
 
@@ -10,10 +10,14 @@ export function getReviewOverviewApi(termId: string) {
 }
 
 /** Staff always get their own discipline; only the super admin passes one */
-export function getDisciplineReviewApi(termId: string, disciplineId?: string) {
+export function getDisciplineReviewApi(
+  termId: string,
+  query: IReviewQuery,
+  disciplineId?: string
+) {
   return apiClinet(`${BASE}/${termId}`, {
     credentials: "include",
-    query: disciplineId ? { disciplineId } : undefined,
+    query: { ...query, disciplineId },
   })
 }
 

@@ -41,6 +41,7 @@ export interface IReviewStudent {
   name: string
   academicYear: string | null
   academicTerm: string | null
+  admissionSession: string | null
   reviewStatus: ResultReviewStatus
   reviewedBy: string | null
   reviewedAt: string | null
@@ -49,6 +50,30 @@ export interface IReviewStudent {
   blockers: string[]
   courses: IReviewCourse[]
   termGpa: number | null // provisional
+  /** courses the search or the course filter found */
+  matchedCourseCodes: string[]
+}
+
+/** READY = everything is finalized, so the student can be approved now */
+export type ReviewStatusFilter = "ALL" | "READY" | ResultReviewStatus
+
+export interface IReviewQuery {
+  /** student name or ID, course code or title */
+  searchTerm?: string
+  academicYear?: string
+  academicTerm?: string
+  admissionSession?: string
+  courseCode?: string
+  status?: string
+  page?: number
+  limit?: number
+}
+
+export interface IReviewFilterOptions {
+  academicYears: string[]
+  academicTerms: string[]
+  admissionSessions: string[]
+  courses: { courseCode: string; title: string }[]
 }
 
 export interface IDisciplineReview {
@@ -60,7 +85,14 @@ export interface IDisciplineReview {
   /** from the super admin, when the discipline was returned */
   remarks: string | null
   canSubmit: boolean
+  /** the whole discipline, whatever the filters are */
+  summary: Record<ReviewStatusFilter, number>
+  /** students per status within the other filters */
+  statusCounts: Record<ReviewStatusFilter, number>
+  filterOptions: IReviewFilterOptions
+  /** one page of the filtered students */
   students: IReviewStudent[]
+  meta: { page: number; limit: number; total: number; totalPages: number }
 }
 
 export interface IDisciplineProgress {

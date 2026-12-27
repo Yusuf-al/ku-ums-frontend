@@ -11,6 +11,7 @@ import {
   IDisciplineReview,
   IReturnStudentPayload,
   IReviewOverview,
+  IReviewQuery,
 } from "@/types/resultReview.types"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { TERM_KEYS } from "./term.hook"
@@ -37,17 +38,25 @@ export function useReviewOverview(termId: string | null) {
 /** `disciplineId` is for the super admin; staff get their own discipline */
 export function useDisciplineReview(
   termId: string | null,
+  query: IReviewQuery,
   disciplineId?: string
 ) {
   return useQuery({
-    queryKey: [...REVIEW_KEYS.discipline, termId, disciplineId],
+    queryKey: [...REVIEW_KEYS.discipline, termId, disciplineId, query],
     queryFn: async () => {
       const res = (await getDisciplineReviewApi(
         termId as string,
+        query,
         disciplineId
       )) as { data: IDisciplineReview }
       return res.data
     },
+    // Keep the list while a filter loads, but never another term or discipline
+    placeholderData: (previousData, previousQuery) =>
+      previousQuery?.queryKey[1] === termId &&
+      previousQuery?.queryKey[2] === disciplineId
+        ? previousData
+        : undefined,
     enabled: !!termId,
     retry: false,
   })

@@ -48,6 +48,18 @@ export function submitDisciplineResultsApi(termId: string) {
   })
 }
 
+/** Current term only; `reviewToken` comes from the review that was on screen */
+export function approveAndSubmitDisciplineApi(
+  termId: string,
+  reviewToken: string
+) {
+  return apiClinet(`${BASE}/${termId}/approve-and-submit`, {
+    method: "POST",
+    credentials: "include",
+    body: JSON.stringify({ reviewToken }),
+  })
+}
+
 export function returnDisciplineResultsApi(
   termId: string,
   disciplineId: string,

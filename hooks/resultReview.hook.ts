@@ -1,4 +1,5 @@
 import {
+  approveAndSubmitDisciplineApi,
   approveStudentResultApi,
   getDisciplineReviewApi,
   getReviewOverviewApi,
@@ -103,6 +104,16 @@ export function useSubmitDisciplineResults(termId: string) {
 
   return useMutation({
     mutationFn: () => submitDisciplineResultsApi(termId),
+    onSettled: invalidate,
+  })
+}
+
+export function useApproveAndSubmitDiscipline(termId: string) {
+  const invalidate = useReviewInvalidation()
+
+  return useMutation({
+    mutationFn: (reviewToken: string) =>
+      approveAndSubmitDisciplineApi(termId, reviewToken),
     onSettled: invalidate,
   })
 }

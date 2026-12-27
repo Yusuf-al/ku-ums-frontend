@@ -17,6 +17,7 @@ export interface IReviewTerm {
   termNo: string
   academicSession: string
   status: TermStatus
+  isCurrent: boolean
   resultsPublishedAt: string | null
 }
 
@@ -85,6 +86,8 @@ export interface IDisciplineReview {
   /** from the super admin, when the discipline was returned */
   remarks: string | null
   canSubmit: boolean
+  /** fingerprint of all results; "approve and submit all" sends it back */
+  reviewToken: string
   /** the whole discipline, whatever the filters are */
   summary: Record<ReviewStatusFilter, number>
   /** students per status within the other filters */

@@ -1,7 +1,7 @@
 "use client";
 
 import { Suspense, useState } from "react";
-import { CheckCircle2, Loader2, Send, Undo2 } from "lucide-react";
+import { CheckCheck, CheckCircle2, Loader2, Send, Undo2 } from "lucide-react";
 import { toast } from "sonner";
 
 import ConfirmSubmitDialog from "@/components/shared/ConfirmSubmitDialog";
@@ -17,6 +17,7 @@ import {
 } from "@/hooks/resultReview.hook";
 import { formatDate } from "@/lib/formateDate";
 import type { IDisciplineReview, IReviewStudent } from "@/types/resultReview.types";
+import ApproveAllDialog from "./approve-all-dialog";
 import ReturnResultDialog from "./return-result-dialog";
 import { Button } from "@/components/ui/button";
 
@@ -109,16 +110,23 @@ function DisciplineReview({ review, isFetching }: { review: IDisciplineReview; i
                     </p>
                 </div>
 
-                {!isLocked && (
-                    <Button
-                        type="button"
-                        isDisabled={!review.canSubmit}
-                        onClick={() => setIsSubmitOpen(true)}
-                    >
-                        <Send />
-                        Submit to super admin
-                    </Button>
-                )}
+                {!isLocked &&
+                    (review.term.isCurrent ? (
+                        <Button type="button" isDisabled={!total} onClick={() => setIsSubmitOpen(true)}>
+                            <CheckCheck />
+                            Approve &amp; submit all
+                        </Button>
+                    ) : (
+                        // An older term is approved student by student
+                        <Button
+                            type="button"
+                            isDisabled={!review.canSubmit}
+                            onClick={() => setIsSubmitOpen(true)}
+                        >
+                            <Send />
+                            Submit to super admin
+                        </Button>
+                    ))}
             </section>
 
             {isPublished && (
@@ -189,8 +197,12 @@ function DisciplineReview({ review, isFetching }: { review: IDisciplineReview; i
                 />
             )}
 
+            {isSubmitOpen && review.term.isCurrent && (
+                <ApproveAllDialog term={review.term} onClose={() => setIsSubmitOpen(false)} />
+            )}
+
             <ConfirmSubmitDialog
-                open={isSubmitOpen}
+                open={isSubmitOpen && !review.term.isCurrent}
                 onOpenChange={setIsSubmitOpen}
                 onConfirm={handleSubmit}
                 isLoading={isSubmitting}

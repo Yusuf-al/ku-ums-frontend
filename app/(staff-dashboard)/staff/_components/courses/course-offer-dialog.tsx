@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 
 import type { ICourse, ICourseTerm } from "@/types/course.types";
-import { useDisciplines } from "@/hooks/discipline.hooks";
+import { useManagedDisciplines } from "@/hooks/discipline.hooks";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -178,7 +178,7 @@ export default function CourseOfferDialog({
     const {
         data: disciplinesResponse,
         isLoading: isLoadingDisciplines,
-    } = useDisciplines();
+    } = useManagedDisciplines();
 
     const disciplines: IDisciplineOption[] =
         disciplinesResponse?.data ?? [];

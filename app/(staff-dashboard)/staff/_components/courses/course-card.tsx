@@ -34,7 +34,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select";
-import { useDisciplines } from "@/hooks/discipline.hooks";
+import { useManagedDisciplines } from "@/hooks/discipline.hooks";
 
 interface IDisciplineOption {
     id: string;
@@ -183,7 +183,7 @@ export default function CourseCard({
 
     // React Query de-duplicates this request across all cards.
     const { data: disciplinesResponse, isLoading: isLoadingDisciplines } =
-        useDisciplines();
+        useManagedDisciplines();
     const disciplines: IDisciplineOption[] = disciplinesResponse?.data ?? [];
 
     const isActive = course.status === "ACTIVE";

@@ -2,6 +2,9 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { ClipboardList, GraduationCap } from "lucide-react";
 
+import AuthGuard from "@/components/shared/AuthGuard";
+import RoleGuard from "@/components/shared/RoleGuard";
+
 interface QuizPortalLayoutProps {
     children: ReactNode;
 }
@@ -42,7 +45,9 @@ export default function QuizPortalLayout({
             </header>
 
             <main className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8 lg:py-10">
-                {children}
+                <AuthGuard>
+                    <RoleGuard roles={["STUDENT"]}>{children}</RoleGuard>
+                </AuthGuard>
             </main>
 
             <footer className="border-t border-border bg-card">

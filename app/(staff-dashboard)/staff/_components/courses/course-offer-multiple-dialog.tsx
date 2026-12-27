@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { CalendarDays, CheckCircle2, X } from "lucide-react";
 
 import type { ICourse, ICourseTerm } from "@/types/course.types";
-import { useDisciplines } from "@/hooks/discipline.hooks";
+import { useManagedDisciplines } from "@/hooks/discipline.hooks";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -80,7 +80,7 @@ export default function CourseOfferMultipleDialog({
     const [confirmOpen, setConfirmOpen] = useState(false);
 
     const { data: disciplinesResponse, isLoading: isLoadingDisciplines } =
-        useDisciplines();
+        useManagedDisciplines();
     const disciplines: IDisciplineOption[] = disciplinesResponse?.data ?? [];
 
     // Only active courses can be offered

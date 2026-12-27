@@ -6,6 +6,7 @@ import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Loader2, MailCheck, RotateCw } from "lucide-react";
 import { toast } from "sonner";
+import { useQueryClient } from "@tanstack/react-query";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -24,6 +25,7 @@ function VerifyEmailContent() {
     const router = useRouter();
     const searchParams = useSearchParams();
     const email = searchParams.get("email") ?? "";
+    const queryClient = useQueryClient();
 
     const [otp, setOtp] = useState("");
     const [countdown, setCountdown] = useState(60);
@@ -61,6 +63,9 @@ function VerifyEmailContent() {
 
         try {
             await verifyEmail({ email, otp });
+
+            // The dashboards check the saved profile, which still says "not verified"
+            await queryClient.invalidateQueries({ queryKey: ["auth-user"] });
 
             toast.success("Email verified successfully!");
             router.replace("/login");

@@ -7,7 +7,7 @@ import RoleGuard from "@/components/shared/RoleGuard";
 export default function StaffLayout({ children }: { children: ReactNode }) {
   return <AuthGuard>
     <RoleGuard roles={['STAFF']}>
-      <StaffDashboardShell>{children}</StaffDashboardShell>;
+      <StaffDashboardShell>{children}</StaffDashboardShell>
     </RoleGuard>
   </AuthGuard>
 }

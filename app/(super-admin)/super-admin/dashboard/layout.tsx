@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 import { SuperAdminDashboardShell } from "../_components/superadmin-dashboard-shell";
+import AuthGuard from "@/components/shared/AuthGuard";
+import RoleGuard from "@/components/shared/RoleGuard";
 
 
 export default function SuperAdminLayout({
@@ -8,8 +10,10 @@ export default function SuperAdminLayout({
     children: ReactNode;
 }) {
     return (
-        <SuperAdminDashboardShell>
-            {children}
-        </SuperAdminDashboardShell>
+        <AuthGuard>
+            <RoleGuard roles={["SUPER_ADMIN"]}>
+                <SuperAdminDashboardShell>{children}</SuperAdminDashboardShell>
+            </RoleGuard>
+        </AuthGuard>
     );
 }

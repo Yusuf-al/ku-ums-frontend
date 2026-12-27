@@ -2,7 +2,7 @@ import { ClipboardCheck, MapPin } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { capitalize, ClassState, colorFor, getClassState, getNextClass, getTodayName, ITeacherScheduleItem, timeToMinutes } from "@/lib/teacher-dashboard.utils";
-import Link from "next/link";
+import ButtonLink from "@/components/shared/ButtonLink";
 
 
 interface Props {
@@ -31,17 +31,17 @@ export function TeacherScheduleCard({ schedules, now, isLoading }: Props) {
     const next = hasRemaining ? null : getNextClass(schedules, now);
 
     return (
-        <Card className="rounded-2xl border-slate-200/80 shadow-sm">
+        <Card>
             <CardHeader>
-                <CardTitle className="text-lg text-[#17364D]">Today&apos;s Teaching Schedule</CardTitle>
-                <p className="text-xs text-slate-500">Your planned classes and lab sessions</p>
+                <CardTitle className="text-lg text-foreground">Today&apos;s Teaching Schedule</CardTitle>
+                <p className="text-xs text-muted-foreground">Your planned classes and lab sessions</p>
             </CardHeader>
 
             <CardContent className="space-y-4">
-                {isLoading && <p className="text-sm text-slate-500">Loading schedule...</p>}
+                {isLoading && <p className="text-sm text-muted-foreground">Loading schedule...</p>}
 
                 {!isLoading && todays.length === 0 && (
-                    <p className="rounded-lg border border-dashed border-slate-300 px-3 py-4 text-center text-sm text-slate-500">
+                    <p className="rounded-lg border border-dashed border-border px-3 py-4 text-center text-sm text-muted-foreground">
                         No classes scheduled for today
                     </p>
                 )}
@@ -57,20 +57,20 @@ export function TeacherScheduleCard({ schedules, now, isLoading }: Props) {
                     return (
                         <div
                             key={item.id}
-                            className={`flex flex-col gap-3 rounded-xl border border-slate-100 p-4 sm:flex-row sm:items-center ${state === "COMPLETED" ? "opacity-60" : ""
+                            className={`flex flex-col gap-3 rounded-xl border border-border p-4 sm:flex-row sm:items-center ${state === "COMPLETED" ? "opacity-60" : ""
                                 }`}
                         >
                             <div className="min-w-[100px]">
-                                <p className="text-sm font-semibold text-[#17364D]">{item.startTime}</p>
-                                <p className="mt-1 text-xs text-slate-400">{item.endTime}</p>
+                                <p className="text-sm font-semibold text-foreground">{item.startTime}</p>
+                                <p className="mt-1 text-xs text-muted-foreground/70">{item.endTime}</p>
                             </div>
 
                             <div className="hidden h-11 w-1 rounded-full sm:block" style={{ backgroundColor: courseColor }} />
 
                             <div className="min-w-0 flex-1">
-                                <p className="text-sm font-semibold text-[#17364D]">{item.offeredCourse.course.title}</p>
-                                <p className="mt-1 text-xs text-slate-500">{item.offeredCourse.course.courseCode}</p>
-                                <p className="mt-2 flex items-center gap-1.5 text-xs text-slate-500">
+                                <p className="text-sm font-semibold text-foreground">{item.offeredCourse.course.title}</p>
+                                <p className="mt-1 text-xs text-muted-foreground">{item.offeredCourse.course.courseCode}</p>
+                                <p className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
                                     <MapPin size={13} />
                                     {building ? `${building} · ` : ""}{item.classroom.roomNo}
                                 </p>
@@ -82,21 +82,21 @@ export function TeacherScheduleCard({ schedules, now, isLoading }: Props) {
                                 )}
                                 {style.label}
                             </Badge>
-                            <Link
+                            <ButtonLink
                                 href={`/teacher/dashboard/attendance/${item.id}`}
-                                className="inline-flex h-8 shrink-0 items-center gap-1.5 border border-input bg-[#00aeef] text-white hover:bg-[#009bd5] px-3 text-sm font-medium transition-colors"
+                                size="sm"
                             >
-                                <ClipboardCheck size={14} />
-                                Take Attendance
-                            </Link>
+                                <ClipboardCheck />
+                                Take attendance
+                            </ButtonLink>
                         </div>
                     );
                 })}
 
                 {!isLoading && next && (
-                    <p className="rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600">
+                    <p className="rounded-lg bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
                         Next class:{" "}
-                        <span className="font-semibold text-[#17364D]">
+                        <span className="font-semibold text-foreground">
                             {next.isToday ? "Today" : capitalize(next.day)} · {next.item.startTime}
                         </span>{" "}
                         · {next.item.offeredCourse.course.courseCode}

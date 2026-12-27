@@ -18,7 +18,7 @@ export function TeacherHero({ profile, isPending, isError, todayClassCount }: Pr
     ].filter(Boolean) as string[];
 
     return (
-        <section className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#006D9E] via-[#00AEEF] to-[#32B9E9] p-6 text-white shadow-sm sm:p-8">
+        <section className="relative overflow-hidden rounded-xl bg-hero p-6 text-white shadow-sm sm:p-8">
             <div className="pointer-events-none absolute -right-8 -top-20 h-64 w-64 rounded-full border-[35px] border-white/[0.09]" />
             <div className="relative flex flex-col justify-between gap-6 sm:flex-row sm:items-center">
                 <div className="max-w-2xl">
@@ -41,7 +41,7 @@ export function TeacherHero({ profile, isPending, isError, todayClassCount }: Pr
                     </div>
                 </div>
 
-                <div className="flex items-center gap-3 rounded-2xl border border-white/20 bg-white/10 p-4 backdrop-blur-sm sm:min-w-[190px]">
+                <div className="flex items-center gap-3 rounded-xl border border-white/20 bg-white/10 p-4 backdrop-blur-sm sm:min-w-[190px]">
                     <div className="rounded-xl bg-white/15 p-3"><CalendarDays size={25} /></div>
                     <div>
                         <p className="text-xs text-white/75">Today&apos;s classes</p>

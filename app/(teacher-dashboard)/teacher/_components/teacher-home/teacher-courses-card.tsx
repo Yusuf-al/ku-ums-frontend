@@ -23,17 +23,17 @@ const getCompletedShare = ({ assessmentComponents: items }: ITeacherAssignedCour
 
 export function TeacherCoursesCard({ courses, isLoading, isError, onRetry }: Props) {
     return (
-        <Card className="rounded-2xl border-slate-200/80 shadow-sm">
+        <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0">
                 <div>
-                    <CardTitle className="text-lg text-[#17364D]">My Courses</CardTitle>
-                    <p className="mt-1 text-xs text-slate-500">Courses assigned for the current term</p>
+                    <CardTitle className="text-lg text-foreground">My Courses</CardTitle>
+                    <p className="mt-1 text-xs text-muted-foreground">Courses assigned for the current term</p>
                 </div>
                 {!isLoading && !isError && <Badge variant="outline">{courses.length}</Badge>}
             </CardHeader>
 
             <CardContent className="space-y-5">
-                {isLoading && <p className="text-sm text-slate-500">Loading courses...</p>}
+                {isLoading && <p className="text-sm text-muted-foreground">Loading courses...</p>}
 
                 {isError && (
                     <p className="text-sm text-red-600">
@@ -43,7 +43,7 @@ export function TeacherCoursesCard({ courses, isLoading, isError, onRetry }: Pro
                 )}
 
                 {!isLoading && !isError && courses.length === 0 && (
-                    <p className="rounded-lg border border-dashed border-slate-300 px-3 py-4 text-center text-sm text-slate-500">
+                    <p className="rounded-lg border border-dashed border-border px-3 py-4 text-center text-sm text-muted-foreground">
                         No courses are assigned to you yet
                     </p>
                 )}
@@ -63,15 +63,15 @@ export function TeacherCoursesCard({ courses, isLoading, isError, onRetry }: Pro
 
                             <div className="min-w-0 flex-1">
                                 <div className="flex flex-wrap items-center gap-2">
-                                    <p className="text-sm font-semibold text-[#17364D]">{item.course.title}</p>
+                                    <p className="text-sm font-semibold text-foreground">{item.course.title}</p>
                                     <Badge variant="outline" className="text-[10px]">{item.course.courseCode}</Badge>
                                 </div>
-                                <p className="mt-1 text-xs text-slate-500">
+                                <p className="mt-1 text-xs text-muted-foreground">
                                     {item.term.name} · {item.enrolledStudentsCount} students
                                 </p>
                                 <div className="mt-3 flex items-center gap-3">
                                     <ProgressBar value={completed} color={color} />
-                                    <span className="w-10 text-right text-xs text-slate-500">{completed}%</span>
+                                    <span className="w-10 text-right text-xs text-muted-foreground">{completed}%</span>
                                 </div>
                             </div>
 

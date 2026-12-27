@@ -23,7 +23,7 @@ const linkActions = [
 ];
 
 const tileClass =
-    "flex min-h-[105px] flex-col items-start justify-between rounded-xl border border-slate-100 p-3 text-left transition hover:border-[#00AEEF]/40 hover:bg-slate-50";
+    "flex min-h-[105px] flex-col items-start justify-between rounded-xl border border-border p-3 text-left transition hover:border-primary/40 hover:bg-muted/50";
 
 export function TeacherQuickActions({ courses, onAssessmentChanged }: Props) {
     const [pickerOpen, setPickerOpen] = useState(false);
@@ -56,17 +56,17 @@ export function TeacherQuickActions({ courses, onAssessmentChanged }: Props) {
 
     return (
         <>
-            <Card className="rounded-2xl border-slate-200/80 shadow-sm">
+            <Card>
                 <CardHeader>
-                    <CardTitle className="text-base text-[#17364D]">Quick Actions</CardTitle>
-                    <p className="text-xs text-slate-500">Frequently used teaching tools</p>
+                    <CardTitle className="text-base text-foreground">Quick Actions</CardTitle>
+                    <p className="text-xs text-muted-foreground">Frequently used teaching tools</p>
                 </CardHeader>
 
                 <CardContent className="grid grid-cols-2 gap-3">
                     {linkActions.slice(0, 1).map(({ label, icon: Icon, href, color, tint }) => (
                         <a key={label} href={href} className={tileClass}>
                             <span className="rounded-lg p-2" style={{ color, backgroundColor: tint }}><Icon size={20} /></span>
-                            <span className="text-xs font-semibold text-slate-700">{label}</span>
+                            <span className="text-xs font-semibold text-foreground">{label}</span>
                         </a>
                     ))}
 
@@ -74,13 +74,13 @@ export function TeacherQuickActions({ courses, onAssessmentChanged }: Props) {
                         <span className="rounded-lg p-2" style={{ color: "#F58220", backgroundColor: "#FFF0E2" }}>
                             <FileCheck size={20} />
                         </span>
-                        <span className="text-xs font-semibold text-slate-700">Create Assessment</span>
+                        <span className="text-xs font-semibold text-foreground">Create Assessment</span>
                     </button>
 
                     {linkActions.slice(1).map(({ label, icon: Icon, href, color, tint }) => (
                         <a key={label} href={href} className={tileClass}>
                             <span className="rounded-lg p-2" style={{ color, backgroundColor: tint }}><Icon size={20} /></span>
-                            <span className="text-xs font-semibold text-slate-700">{label}</span>
+                            <span className="text-xs font-semibold text-foreground">{label}</span>
                         </a>
                     ))}
                 </CardContent>
@@ -97,19 +97,18 @@ export function TeacherQuickActions({ courses, onAssessmentChanged }: Props) {
                         aria-modal="true"
                         className="w-full max-w-md overflow-hidden rounded-2xl border bg-background shadow-2xl"
                     >
-                        <div className="flex items-center justify-between border-b bg-gradient-to-r from-cyan-50 to-transparent px-6 py-4">
+                        <div className="flex items-center justify-between border-b bg-secondary/60 px-6 py-4">
                             <div>
                                 <h2 className="text-lg font-semibold leading-tight">Create Assessment</h2>
                                 <p className="text-sm text-muted-foreground">Choose the course first</p>
                             </div>
-                            <button
+                            <Button variant="ghost" size="icon-sm"
                                 type="button"
                                 onClick={() => setPickerOpen(false)}
-                                className="rounded-md p-2 text-muted-foreground hover:bg-muted hover:text-foreground"
                                 aria-label="Close"
                             >
-                                <X className="size-5" />
-                            </button>
+                                <X />
+                            </Button>
                         </div>
 
                         <div className="space-y-1.5 p-6">
@@ -121,7 +120,7 @@ export function TeacherQuickActions({ courses, onAssessmentChanged }: Props) {
                                     id="assessment-course"
                                     value={selectedId}
                                     onChange={(e) => setSelectedId(e.target.value)}
-                                    className="flex h-10 w-full appearance-none rounded-md border border-input bg-background px-3 py-2 pr-9 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
+                                    className="flex h-10 w-full appearance-none rounded-lg border border-input bg-background px-3 py-2 pr-9 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
                                 >
                                     <option value="">Select a course</option>
                                     {courses.map((c) => (

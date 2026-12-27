@@ -3,11 +3,13 @@
 import { useMemo, useState } from "react";
 import { CalendarDays, RefreshCw } from "lucide-react";
 
+import { DataPagination } from "@/components/shared/customePagination";
 import { Button } from "@/components/ui/button";
 
 import { useClassSchedule } from "@/hooks/cs.hooks";
 import { useOfferedCourses } from "@/hooks/courses.hook";
 import { useAuth } from "@/context/auth.context";
+import { sortByStartTime } from "@/lib/schedule.utils";
 
 import type { OfferedCourseDetails } from "@/types/course.types";
 import type { ClassScheduleItem } from "@/types/schedule.types";
@@ -16,6 +18,18 @@ import { ClassScheduleStats } from "./class-schedule-stats";
 import { ClassScheduleFilters } from "./class-schedule-filters";
 import { ClassScheduleTable } from "./class-schedule-table";
 import { CreateClassScheduleDialog } from "./create-class-schedule-dialog";
+
+const DEFAULT_LIMIT = 10;
+
+const dayOrder = [
+    "SUNDAY",
+    "MONDAY",
+    "TUESDAY",
+    "WEDNESDAY",
+    "THURSDAY",
+    "FRIDAY",
+    "SATURDAY",
+];
 
 export default function ClassSchedulePage() {
     const { user, isPending: isAuthPending } = useAuth();
@@ -37,6 +51,8 @@ export default function ClassSchedulePage() {
     const [search, setSearch] = useState("");
     const [selectedDay, setSelectedDay] = useState("ALL");
     const [selectedStatus, setSelectedStatus] = useState("ALL");
+    const [pageSet, setPage] = useState(1);
+    const [limit, setLimit] = useState(DEFAULT_LIMIT);
 
     // Supports either a direct array or a { data: [] } API response.
     const allSchedules: ClassScheduleItem[] = Array.isArray(scheduleResponse)
@@ -95,8 +111,27 @@ export default function ClassSchedulePage() {
                 (selectedStatus === "INACTIVE" && !isActive);
 
             return matchesSearch && matchesDay && matchesStatus;
-        });
+        }).sort(
+            (a, b) =>
+                dayOrder.indexOf(a.day) - dayOrder.indexOf(b.day) ||
+                sortByStartTime(a, b),
+        );
     }, [schedules, search, selectedDay, selectedStatus]);
+
+    // Deleting the last row of the last page must not leave an empty page
+    const totalPages = Math.max(Math.ceil(filteredSchedules.length / limit), 1);
+    const page = Math.min(pageSet, totalPages);
+    const pageSchedules = filteredSchedules.slice(
+        (page - 1) * limit,
+        page * limit,
+    );
+
+    // Changing a filter sends the user back to page 1
+    const withPageReset = (setValue: (value: string) => void) =>
+        (value: string) => {
+            setValue(value);
+            setPage(1);
+        };
 
     const activeCount = schedules.filter(
         (item) => item.isActive !== false,
@@ -179,11 +214,11 @@ export default function ClassSchedulePage() {
 
                 <ClassScheduleFilters
                     search={search}
-                    onSearchChange={setSearch}
+                    onSearchChange={withPageReset(setSearch)}
                     day={selectedDay}
-                    onDayChange={setSelectedDay}
+                    onDayChange={withPageReset(setSelectedDay)}
                     status={selectedStatus}
-                    onStatusChange={setSelectedStatus}
+                    onStatusChange={withPageReset(setSelectedStatus)}
                 />
 
                 {courseLoading && (
@@ -193,9 +228,21 @@ export default function ClassSchedulePage() {
                 )}
 
                 <ClassScheduleTable
-                    schedules={filteredSchedules}
+                    schedules={pageSchedules}
                     isLoading={tableLoading}
                 />
+
+                {!tableLoading && (
+                    <DataPagination
+                        totalItems={filteredSchedules.length}
+                        syncUrl={false}
+                        page={page}
+                        limit={limit}
+                        onPageChange={setPage}
+                        onLimitChange={setLimit}
+                        itemLabel="class schedules"
+                    />
+                )}
 
                 {!tableLoading &&
                     schedules.length > 0 &&

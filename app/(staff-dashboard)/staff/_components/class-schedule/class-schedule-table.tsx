@@ -13,19 +13,10 @@ import ConfirmSubmitDialog from "@/components/shared/ConfirmSubmitDialog";
 import { formatStatus } from "@/lib/formatStatus";
 
 interface ClassScheduleTableProps {
+    /** Rows of the current page, already sorted */
     schedules: ClassScheduleItem[];
     isLoading: boolean;
 }
-
-const dayOrder = [
-    "SUNDAY",
-    "MONDAY",
-    "TUESDAY",
-    "WEDNESDAY",
-    "THURSDAY",
-    "FRIDAY",
-    "SATURDAY",
-];
 
 export function ClassScheduleTable({
     schedules,
@@ -76,12 +67,6 @@ export function ClassScheduleTable({
         );
     }
 
-    const sortedSchedules = [...schedules].sort((a, b) => {
-        const dayDifference = dayOrder.indexOf(a.day) - dayOrder.indexOf(b.day);
-        if (dayDifference !== 0) return dayDifference;
-        return a.startTime.localeCompare(b.startTime);
-    });
-
     return (
         <>
             <div className="overflow-hidden rounded-xl border bg-card shadow-sm">
@@ -100,7 +85,7 @@ export function ClassScheduleTable({
                         </thead>
 
                         <tbody className="divide-y divide-border">
-                            {sortedSchedules.map((schedule) => (
+                            {schedules.map((schedule) => (
                                 <tr
                                     key={schedule.id}
                                     className="transition-colors hover:bg-muted/50"
@@ -194,10 +179,6 @@ export function ClassScheduleTable({
                             ))}
                         </tbody>
                     </table>
-                </div>
-
-                <div className="border-t bg-muted/50 px-5 py-3 text-xs text-muted-foreground">
-                    Showing {schedules.length} class schedule(s)
                 </div>
             </div>
 

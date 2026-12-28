@@ -8,11 +8,15 @@ import { Button } from "@/components/ui/button";
 
 import { useClassSchedule } from "@/hooks/cs.hooks";
 import { useOfferedCourses } from "@/hooks/courses.hook";
+import { useTerms } from "@/hooks/term.hook";
 import { useAuth } from "@/context/auth.context";
 import { sortByStartTime } from "@/lib/schedule.utils";
 
 import type { OfferedCourseDetails } from "@/types/course.types";
 import type { ClassScheduleItem } from "@/types/schedule.types";
+import type { ITerm } from "@/types/term.types";
+
+import ReviewNotice from "@/components/shared/result-review/review-notice";
 
 import { ClassScheduleStats } from "./class-schedule-stats";
 import { ClassScheduleFilters } from "./class-schedule-filters";
@@ -50,6 +54,13 @@ export default function ClassSchedulePage() {
         { disciplineId: staffDisciplineId, limit: 100 },
         { enabled: !isAuthPending },
     );
+
+    // The backend only allows changes while the current term is in progress
+    const { data: termsResponse, isPending: termsLoading } = useTerms();
+    const currentTerm = ((termsResponse?.data ?? []) as ITerm[]).find(
+        (term) => term.isCurrent,
+    );
+    const isTermRunning = currentTerm?.status === "IN_PROGRESS";
 
     const [search, setSearch] = useState("");
     const [selectedDay, setSelectedDay] = useState("ALL");
@@ -193,8 +204,18 @@ export default function ClassSchedulePage() {
                     </p>
                 </div>
 
-                <CreateClassScheduleDialog offeredCourses={offeredCourses} />
+                {isTermRunning && (
+                    <CreateClassScheduleDialog offeredCourses={offeredCourses} />
+                )}
             </div>
+
+            {!termsLoading && !isTermRunning && (
+                <ReviewNotice tone="warning">
+                    {currentTerm
+                        ? `Classes can be scheduled once ${currentTerm.name} (${currentTerm.academicSession}) is in progress. The super admin changes this in Term Management.`
+                        : "There is no current term, so classes cannot be scheduled."}
+                </ReviewNotice>
+            )}
 
             {/* Statistics */}
             <ClassScheduleStats

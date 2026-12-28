@@ -22,6 +22,18 @@ function refreshSession() {
 }
 
 /**
+ * ofetch says only `[POST] "https://...": 409`. The backend's reason is in the body,
+ * so it becomes the message that every page shows.
+ */
+function withServerMessage(error: unknown) {
+  const message = (error as { data?: { message?: unknown } }).data?.message
+  if (error instanceof Error && typeof message === "string" && message) {
+    error.message = message
+  }
+  return error
+}
+
+/**
  * The access token lasts a day, the refresh token a week. On a 401 the session
  * is renewed in the background and the request is sent once more.
  */
@@ -36,10 +48,19 @@ async function apiClinet<T = any>(
   } catch (error) {
     const isExpired = (error as { status?: number }).status === 401
     // A 401 from login means wrong credentials, not an old session
-    if (!isExpired || request.startsWith("/auth/")) throw error
-    if (!(await refreshSession())) throw error
+    if (
+      !isExpired ||
+      request.startsWith("/auth/") ||
+      !(await refreshSession())
+    ) {
+      throw withServerMessage(error)
+    }
 
-    return client<T>(request, options)
+    try {
+      return await client<T>(request, options)
+    } catch (retryError) {
+      throw withServerMessage(retryError)
+    }
   }
 }
 

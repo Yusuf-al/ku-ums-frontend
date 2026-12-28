@@ -1,0 +1,140 @@
+/*
+ * The KU UMS splash: border, frame, U, tree, deer and name appear one by one.
+ * Times and distances are those of ku_ums_splash.json (60 fps, 162 frames).
+ * Everything is in % of the logo, so it works at any size.
+ */
+
+.logo {
+  position: relative;
+  aspect-ratio: 600 / 700;
+}
+
+.layer {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 100%;
+  height: auto;
+}
+
+.title {
+  position: absolute;
+  top: 86%;
+  left: 10%;
+  width: 80%;
+  height: auto;
+}
+
+.animated .border {
+  animation:
+    fade 0.35s cubic-bezier(0.33, 1, 0.68, 1) both,
+    border 0.55s ease-out both;
+}
+
+.animated .frame {
+  animation: frame 0.55s cubic-bezier(0.33, 1, 0.68, 1) 0.15s both;
+}
+
+.animated .u {
+  animation: u 0.6s cubic-bezier(0.33, 1, 0.68, 1) 0.35s both;
+}
+
+.animated .tree {
+  transform-origin: 49.8% 30.7%;
+  animation:
+    fade 0.2s ease-out 0.7s both,
+    tree 0.65s ease-out 0.7s both;
+}
+
+.animated .deer {
+  transform-origin: 50% 73.5%;
+  animation:
+    fade 0.15s ease-out 0.9s both,
+    drop 0.4s cubic-bezier(0.11, 0, 0.5, 0) 0.9s both,
+    land 0.3s ease-in-out 1.3s;
+}
+
+.animated .title {
+  animation: title 0.5s cubic-bezier(0.33, 1, 0.68, 1) 1.35s both;
+}
+
+/* Keeps moving for as long as the page needs */
+.bar {
+  animation: bar 1.4s ease-in-out infinite;
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes border {
+  from {
+    transform: scale(0.82);
+  }
+  60% {
+    transform: scale(1.018);
+  }
+}
+
+@keyframes frame {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+
+@keyframes u {
+  from {
+    opacity: 0;
+    transform: translateY(11.7%);
+  }
+}
+
+@keyframes tree {
+  from {
+    transform: scale(0.15, 0.3);
+  }
+  55% {
+    transform: scale(1.03, 1.07);
+  }
+}
+
+/* `translate` and not `transform`, which the landing uses */
+@keyframes drop {
+  from {
+    translate: 0 -18.3%;
+  }
+}
+
+@keyframes land {
+  50% {
+    transform: scale(1.07, 0.93);
+  }
+}
+
+@keyframes title {
+  from {
+    opacity: 0;
+    transform: translateY(40%);
+  }
+}
+
+@keyframes bar {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animated * {
+    animation: none;
+  }
+
+  .bar {
+    animation-duration: 4s;
+  }
+}

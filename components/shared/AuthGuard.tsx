@@ -4,10 +4,10 @@
 import { useEffect, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/context/auth.context";
-import { LoaderCircle, ShieldCheck } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
 import { useUserProfile } from "@/hooks/user.hook";
 import { toast } from "sonner";
-import { LoadingScreen } from "@/app/(public)/login/_components/loadingScreen";
+import LoadingScreen from "@/components/shared/LoadingScreen";
 
 
 const CHANGE_PASSWORD_PATH = "/change-password";

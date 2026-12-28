@@ -19,6 +19,7 @@ import { StudentTable } from "./staff-tables";
 import type { Announcement, Student, Teacher } from "./types";
 import { useStudents } from "@/hooks/use-student";
 import ButtonLink from "@/components/shared/ButtonLink";
+import LoadingScreen from "@/components/shared/LoadingScreen";
 
 
 const announcements: Announcement[] = [
@@ -94,9 +95,7 @@ export function StaffDashboardHome() {
   const { data, isPending, isError } = useStudents(null);
 
   if (isPending) {
-    return <h1>
-      Loading.....
-    </h1>
+    return <LoadingScreen inline message="Loading your dashboard..." />
   }
 
   const studentData: Student[] = Array.isArray(data?.data?.data)

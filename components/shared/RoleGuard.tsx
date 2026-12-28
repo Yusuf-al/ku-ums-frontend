@@ -8,10 +8,10 @@ import {
     ArrowLeft,
     Loader2,
     LockKeyhole,
-    ShieldCheck,
     ShieldX,
 } from "lucide-react";
 
+import LoadingScreen from "@/components/shared/LoadingScreen";
 import { Button } from "@/components/ui/button";
 import { useUserProfile } from "@/hooks/user.hook";
 import { IUser, UserRole } from "@/types/user.types";
@@ -54,27 +54,7 @@ export default function RoleGuard({
 
     // Loading state
     if (isPending) {
-        return (
-            <div className="flex min-h-[60vh] flex-col items-center justify-center bg-muted/50 px-4">
-                <div className="relative flex h-20 w-20 items-center justify-center rounded-xl bg-secondary">
-                    <div className="absolute inset-0 animate-ping rounded-xl bg-primary/10" />
-
-                    <ShieldCheck className="relative size-9 text-primary" />
-                </div>
-
-                <div className="mt-5 flex items-center gap-2">
-                    <Loader2 className="size-4 animate-spin text-primary" />
-
-                    <p className="text-sm font-semibold text-foreground">
-                        Verifying your access...
-                    </p>
-                </div>
-
-                <p className="mt-2 text-xs text-muted-foreground">
-                    Please wait while we securely verify your account.
-                </p>
-            </div>
-        );
+        return <LoadingScreen message="Please wait while we securely verify your account." />;
     }
 
     // Authentication error / unauthenticated state

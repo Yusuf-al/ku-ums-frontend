@@ -242,11 +242,11 @@ export function StudentTable({ students }: StudentTableProps) {
             label: "Academic Session",
             width: "13%",
             accessor: (student: Student) =>
-                student.termRegistrations[0]?.academicTerm?.academicSession,
+                student.termEnrollments?.[0]?.term.academicSession,
             sortable: true,
             render: (student) => {
                 const academicSession =
-                    student.termRegistrations[0]?.academicTerm?.academicSession;
+                    student.termEnrollments?.[0]?.term.academicSession;
 
                 return (
                     <div className="flex min-w-0 items-center gap-1.5">

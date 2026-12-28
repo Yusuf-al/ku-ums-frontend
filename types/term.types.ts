@@ -43,8 +43,18 @@ export interface ITermCompletionCheck {
     classSessions: number
     examSessions: number
     assessments: number
+    chatGroups: number
+    chatMessages: number
+    chatFiles: number
+    registrations: number
+    resultReviews: number
   }
-  willKeep: { publishedResults: number; archivedChatGroups: number }
+  willKeep: { publishedResults: number }
+}
+
+export interface ICompletedTerm {
+  /** Uploaded chat files on Cloudinary, deleted after the database clean-up */
+  chatFiles: { deleted: number; failed: number }
 }
 
 export interface IUpdateTerm {

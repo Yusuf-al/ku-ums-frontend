@@ -40,11 +40,8 @@ export type Student = {
     phone?: string
     profileImage?: string
   }
-  termRegistrations: {
-    academicTerm: {
-      academicSession: string
-    }
-  }[]
+  /** The newest term of the student, if any */
+  termEnrollments: { term: { academicSession: string } }[]
   discipline: {
     name: string
     code: string

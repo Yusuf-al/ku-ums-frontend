@@ -5,13 +5,18 @@ import { useState } from "react";
 import { useTerms } from "@/hooks/term.hook";
 import type { ITerm } from "@/types/term.types";
 
-/** Terms that can have results. Starts at the current term, else the newest one. */
+/**
+ * Terms whose results are being processed. Once a term is completed its review
+ * data is deleted, and the results are on the student profiles.
+ */
 export function useResultTerm() {
     const { data, isPending, error } = useTerms();
     const [pickedId, setPickedId] = useState<string | null>(null);
 
     const terms: ITerm[] = ((data?.data ?? []) as ITerm[]).filter(
-        (term) => term.status === "IN_PROGRESS" || term.status === "COMPLETED",
+        (term) =>
+            (term.status === "IN_PROGRESS" || term.status === "COMPLETED") &&
+            !term.completedAt,
     );
     const term =
         terms.find((item) => item.id === pickedId) ??

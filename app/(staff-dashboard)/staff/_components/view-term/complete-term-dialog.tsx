@@ -4,7 +4,8 @@ import { toast } from "sonner";
 
 import ConfirmSubmitDialog from "@/components/shared/ConfirmSubmitDialog";
 import { useCompleteTerm, useTermCompletionCheck } from "@/hooks/term.hook";
-import type { ITerm } from "@/types/term.types";
+import { getApiError } from "@/lib/profile.utils";
+import type { ICompletedTerm, ITerm } from "@/types/term.types";
 
 interface CompleteTermDialogProps {
     term: ITerm;
@@ -18,11 +19,16 @@ export default function CompleteTermDialog({ term, onClose }: CompleteTermDialog
 
     const handleConfirm = async () => {
         try {
-            await completeTerm(term.id);
+            const { data } = (await completeTerm(term.id)) as { data: ICompletedTerm };
             toast.success(`${term.name} is completed. Its courses can be offered again.`);
+            if (data.chatFiles.failed) {
+                toast.warning(
+                    `${data.chatFiles.failed} uploaded chat file(s) could not be deleted from Cloudinary. Their names are in the server log.`,
+                );
+            }
             onClose();
-        } catch (err: any) {
-            toast.error(err?.message ?? "Failed to complete the term.");
+        } catch (err) {
+            toast.error(getApiError(err, "Failed to complete the term."));
         }
     };
 
@@ -36,14 +42,14 @@ export default function CompleteTermDialog({ term, onClose }: CompleteTermDialog
             isLoading={isCompleting}
             confirmDisabled={!check?.canComplete}
             title={`Complete ${term.name}?`}
-            description="This ends the term for everyone and cannot be undone."
+            description="This ends the term for everyone. Chats, registration requests, result reviews and all other working data are permanently deleted. Published student results are kept."
             confirmText="Complete term"
         >
             {isPending && (
                 <p className="text-sm text-muted-foreground">Checking the term...</p>
             )}
 
-            {error && <p className="text-sm text-red-600">{error.message}</p>}
+            {error && <p className="text-sm text-red-600">{getApiError(error)}</p>}
 
             {check && !check.canComplete && (
                 <ul className="space-y-1 rounded-lg border border-red-200 bg-red-50 p-3 text-sm leading-6 text-red-700">
@@ -54,11 +60,16 @@ export default function CompleteTermDialog({ term, onClose }: CompleteTermDialog
             )}
 
             {check?.canComplete && (
-                <div className="grid gap-3 text-sm sm:grid-cols-2">
+                <div className="grid max-h-[50vh] gap-3 overflow-y-auto text-sm sm:grid-cols-2">
                     <Summary
-                        title="Deleted"
+                        title="Permanently deleted"
                         className="border-red-200 bg-red-50 text-red-800"
                         items={[
+                            [check.willDelete.chatGroups, "chat groups"],
+                            [check.willDelete.chatMessages, "chat messages"],
+                            [check.willDelete.chatFiles, "uploaded chat files"],
+                            [check.willDelete.registrations, "registration requests"],
+                            [check.willDelete.resultReviews, "result reviews"],
                             [check.willDelete.offeredCourses, "offered courses"],
                             [check.willDelete.classSchedules, "class schedules"],
                             [check.willDelete.classSessions, "class sessions with attendance"],
@@ -71,10 +82,13 @@ export default function CompleteTermDialog({ term, onClose }: CompleteTermDialog
                         className="border-emerald-200 bg-emerald-50 text-emerald-800"
                         items={[
                             [check.willKeep.publishedResults, "published course results"],
-                            [check.willKeep.archivedChatGroups, "chat groups, archived"],
-                            ["All", "enrollments, GPA and CGPA"],
+                            ["All", "term GPA, CGPA and credits"],
+                            ["All", "students, teachers, staff and courses"],
                         ]}
                     />
+                    <p className="text-xs leading-5 text-muted-foreground sm:col-span-2">
+                        This cannot be undone. Make a database backup first if you may need any of it.
+                    </p>
                 </div>
             )}
         </ConfirmSubmitDialog>

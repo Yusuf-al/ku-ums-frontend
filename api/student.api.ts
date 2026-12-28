@@ -1,5 +1,6 @@
 import apiClinet from "@/lib/apiCilent"
-import { IStudentProfile, IStudentQuery } from "@/types/student.type"
+import { getInitialPassword } from "@/lib/storage"
+import { ICreateStudent, IStudentQuery } from "@/types/student.type"
 
 export function getAllStudentApi(query?: IStudentQuery | null) {
   return apiClinet(`/student/all`, {
@@ -8,10 +9,13 @@ export function getAllStudentApi(query?: IStudentQuery | null) {
   })
 }
 
-export function createStudentApi(payload: IStudentProfile) {
+export function createStudentApi(payload: ICreateStudent) {
   return apiClinet("/student/create-student", {
     method: "POST",
-    body: JSON.stringify(payload),
+    body: JSON.stringify({
+      ...payload,
+      initialPassword: getInitialPassword(payload.userId),
+    }),
   })
 }
 export function getStudentProfileApi(userID: string) {

@@ -1,3 +1,4 @@
+import { notifyWelcomeEmail } from "@/lib/welcomeEmail"
 import { studentDailyAttendanceApi } from "@/api/attendance.api"
 import {
   createStudentApi,
@@ -23,6 +24,7 @@ export function useStudents(query?: IStudentQuery | null, enabled = true) {
 export function useCreateStudent() {
   return useMutation({
     mutationFn: createStudentApi,
+    onSuccess: notifyWelcomeEmail,
   })
 }
 

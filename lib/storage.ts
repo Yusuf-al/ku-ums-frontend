@@ -35,6 +35,15 @@ export function saveUserDraft(draft: UserDraft) {
   sessionStorage.setItem(PASSWORD_KEY, password)
 }
 
+/**
+ * The password set in step 1, for the welcome email. The backend keeps only its hash.
+ * Undefined after the tab was closed, or for another user than the draft's.
+ */
+export function getInitialPassword(userId: string): string | undefined {
+  if (!isBrowser() || loadUserDraft()?.id !== userId) return undefined
+  return sessionStorage.getItem(PASSWORD_KEY) ?? undefined
+}
+
 // The draft holds only what the form collects (no userId, no term registrations).
 export function loadProfileDraft(): Partial<IStudentProfileInput> | null {
   if (!isBrowser()) return null

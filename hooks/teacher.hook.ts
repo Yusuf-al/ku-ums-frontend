@@ -1,3 +1,4 @@
+import { notifyWelcomeEmail } from "@/lib/welcomeEmail"
 import {
   createTeacherApi,
   getAllTeacherApi,
@@ -38,6 +39,7 @@ export function useTeacherAssignedStudents(
 export function useCreateTeacher() {
   return useMutation({
     mutationFn: createTeacherApi,
+    onSuccess: notifyWelcomeEmail,
   })
 }
 

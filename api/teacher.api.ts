@@ -1,4 +1,5 @@
 import apiClinet from "@/lib/apiCilent"
+import { getInitialPassword } from "@/lib/storage"
 import {
   ICreateTeacher,
   ITeacherAssignedStudentsQuery,
@@ -8,7 +9,10 @@ import {
 export function createTeacherApi(payload: ICreateTeacher) {
   return apiClinet("/teacher/create-teacher", {
     method: "POST",
-    body: JSON.stringify(payload),
+    body: JSON.stringify({
+      ...payload,
+      initialPassword: getInitialPassword(payload.userId),
+    }),
   })
 }
 

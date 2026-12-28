@@ -244,6 +244,12 @@ export default function LoginForm() {
                     >
                         Visit Official Website ↗
                     </a>
+                    <Link
+                        href="/schools"
+                        className="ml-4 text-xs font-semibold text-primary hover:text-highlight"
+                    >
+                        Schools and Disciplines
+                    </Link>
                 </p>
             </div>
         </section>

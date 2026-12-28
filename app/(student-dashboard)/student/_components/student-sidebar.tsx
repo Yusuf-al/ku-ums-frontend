@@ -8,7 +8,7 @@ import { usePathname } from "next/navigation";
 import {
   LayoutDashboard, BookOpen, CalendarDays, ClipboardCheck, GraduationCap,
   FileText, Megaphone, Settings, CircleHelp, X, ChevronDown, MessagesSquare,
-  ClipboardPenLineIcon, CalendarClock, UserRound,
+  ClipboardPenLineIcon, CalendarClock, UserRound, Building2,
 } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
@@ -30,6 +30,7 @@ const navigation = [
   { label: "Term Registration", href: `${rootRoute}/term-registration`, icon: ClipboardPenLineIcon },
   { label: "Assessments", href: `${rootRoute}/assessments`, icon: FileText },
   { label: "Chat Groups", href: chatsRoute, icon: MessagesSquare },
+  { label: "Schools & Disciplines", href: "/schools", icon: Building2 },
   { label: "Announcements", href: `${rootRoute}/announcements`, icon: Megaphone },
   { label: "Settings", href: `${rootRoute}/settings`, icon: Settings },
 ];

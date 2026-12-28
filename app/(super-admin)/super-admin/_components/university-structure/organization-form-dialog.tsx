@@ -24,6 +24,8 @@ interface Props {
     /** Left out when creating */
     current?: IOrganizationPayload;
     codeHint?: string;
+    /** Schools have an office location, disciplines don't */
+    withLocation?: boolean;
     isPending: boolean;
     onSubmit: (payload: IOrganizationPayload) => void;
     onClose: () => void;
@@ -39,6 +41,7 @@ export default function OrganizationFormDialog({
     submitText,
     current,
     codeHint,
+    withLocation = false,
     isPending,
     onSubmit,
     onClose,
@@ -48,6 +51,7 @@ export default function OrganizationFormDialog({
         code: current?.code ?? "",
         email: current?.email ?? "",
         phone: current?.phone ?? "",
+        location: current?.location ?? "",
         description: current?.description ?? "",
     });
 
@@ -67,6 +71,7 @@ export default function OrganizationFormDialog({
             code: values.code.trim(),
             email: values.email.trim() || null,
             phone: values.phone.trim() || null,
+            ...(withLocation && { location: values.location.trim() || null }),
             description: values.description.trim() || null,
         });
     };
@@ -114,6 +119,12 @@ export default function OrganizationFormDialog({
                     <label htmlFor="organization-email" className={labelClass}>Email{optional}</label>
                     <Input {...control("email")} type="email" maxLength={255} />
                 </div>
+                {withLocation && (
+                    <div className="sm:col-span-2">
+                        <label htmlFor="organization-location" className={labelClass}>Location{optional}</label>
+                        <Input {...control("location")} maxLength={255} />
+                    </div>
+                )}
                 <div className="sm:col-span-2">
                     <label htmlFor="organization-description" className={labelClass}>Description{optional}</label>
                     <Textarea {...control("description")} />

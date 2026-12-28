@@ -40,6 +40,7 @@ const navigation: NavItem[] = [
       { label: "Result Review", href: "/staff/dashboard/result-review", icon: FileCheck2 },
     ],
   },
+  { label: "Schools & Disciplines", href: "/schools", icon: Building2 },
   { label: "Announcements", href: "/staff/dashboard/announcements", icon: Megaphone },
   {
     label: "Courses & Programs", icon: BookOpen,

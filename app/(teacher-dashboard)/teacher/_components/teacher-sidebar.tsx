@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   LayoutDashboard, BookOpen, CalendarDays, ClipboardCheck, FileCheck,
-  Users, Megaphone, Settings, CircleHelp, GraduationCap, X, MessagesSquare, UserRound, UsersRound,
+  Users, Megaphone, Settings, CircleHelp, GraduationCap, X, MessagesSquare, UserRound, UsersRound, Building2,
 } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -26,6 +26,7 @@ const navigation = [
   { label: "Discipline Students", href: `${rootRoute}/students`, icon: GraduationCap },
   { label: "Discipline Teachers", href: `${rootRoute}/teachers`, icon: UsersRound },
   { label: "Chat Groups", href: chatsRoute, icon: MessagesSquare },
+  { label: "Schools & Disciplines", href: "/schools", icon: Building2 },
   { label: "Announcements", href: `${rootRoute}/announcements`, icon: Megaphone },
   { label: "Settings", href: `${rootRoute}/settings`, icon: Settings },
 ];

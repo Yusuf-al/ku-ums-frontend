@@ -5,6 +5,7 @@ import { AlertCircle, BookOpen, GraduationCap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useTeacherAssignCourseData } from "@/hooks/teacher.hook";
 import CourseInfoCard from "./course-info-card";
+import CourseChatButton from "./course-chat-button";
 import AssessmentSection from "./assesment-section";
 import StudentList from "./student-list";
 import ButtonLink from "@/components/shared/ButtonLink";
@@ -50,9 +51,11 @@ export default function AssignedCourseView({
 
                     <div className="flex flex-wrap items-center gap-2">
                         {course && (
-                            <ButtonLink href={`/teacher/dashboard/create-result/${courseId}`}><GraduationCap />Create result</ButtonLink>
+                            <>
+                                <CourseChatButton course={course} />
+                                <ButtonLink href={`/teacher/dashboard/create-result/${courseId}`}><GraduationCap />Create result</ButtonLink>
+                            </>
                         )}
-
                     </div>
                 </div>
 

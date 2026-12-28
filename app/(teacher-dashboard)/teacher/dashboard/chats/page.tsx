@@ -11,7 +11,7 @@ export default function TeacherChatsPage() {
     <ChatCourseList
       items={items}
       isLoading={isLoading}
-      emptyText="None of your courses has a chat group yet. A group appears here once it has been created for the course."
+      emptyText="None of your courses has a chat group yet. Open a course in My Courses to create one."
     />
   );
 }

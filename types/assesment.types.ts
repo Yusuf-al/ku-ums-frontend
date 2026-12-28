@@ -74,6 +74,7 @@ export interface AssignedCourseData {
   }
   assessmentComponents: CourseAssessmentComponent[]
   studentRegistrations: AssignedCourseStudent[]
+  chatGroup: { id: string } | null
 }
 
 export interface ITeacherAssessment {

@@ -7,17 +7,12 @@ import {
     BookOpen,
     Building2,
     CalendarDays,
-    CheckCircle2,
     GraduationCap,
     Layers,
-    Loader2,
-    MessageCircle,
     Search,
-    ShieldCheck,
     Trash2,
     UserPlus,
     UsersRound,
-    X,
 } from "lucide-react";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -42,7 +37,6 @@ import {
     getInitials,
     STATUS_STYLES,
 } from "../../dashboard/offered-courses/offered-course-utils";
-import { useCreateChatGroup } from "@/hooks/chat.hooks";
 import CourseHero from "./offered-course-hero";
 import BackButton from "@/components/shared/BackButton";
 import { formatStatus } from "@/lib/formatStatus";
@@ -67,7 +61,6 @@ export default function OfferedCourseView({
         name: string;
     } | null>(null);
 
-    const [chatModalOpen, setChatModalOpen] = useState(false);
     const [studentSearch, setStudentSearch] = useState("");
 
     const {
@@ -75,12 +68,7 @@ export default function OfferedCourseView({
         isPending: isRemoving,
     } = useRemoveTeacherFromOfferedCourse(offeredCourse.id);
 
-    const {
-        mutateAsync: createChatGroup,
-        isPending: isCreatingChatGroup,
-    } = useCreateChatGroup();
-
-    const { id, course, discipline, term, instructors } = offeredCourse;
+    const { course, discipline, term, instructors } = offeredCourse;
 
     const courseDisciplineName = course.discipline?.name
     const courseDisciplineId = course.disciplineId
@@ -136,21 +124,6 @@ export default function OfferedCourseView({
         }
     };
 
-    // Create chat group only after the user confirms.
-    const handleCreateChatGroup = async () => {
-        try {
-            await createChatGroup({ offeredCourseId: id });
-
-            toast.success("Course chat group created successfully!");
-
-            setChatModalOpen(false);
-            router.refresh();
-        } catch (error) {
-            console.error("Create chat group error:", error);
-            toast.error("Failed to create course chat group.");
-        }
-    };
-
     return (
         <main className="min-h-screen">
             <div className="mx-auto max-w-[1440px] space-y-6 px-4 py-6 sm:px-6 lg:px-8">
@@ -175,19 +148,6 @@ export default function OfferedCourseView({
                         </div>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-2">
-                        {
-                            !offeredCourse.chatGroup && <Button
-                                type="button"
-                                onClick={() => setChatModalOpen(true)}
-                            >
-                                <MessageCircle />
-                                Create chat group
-                            </Button>
-                        }
-
-
-                    </div>
                 </div>
 
                 {/* Course hero card */}
@@ -550,257 +510,6 @@ export default function OfferedCourseView({
                 confirmText="Remove"
             />
 
-            {/* Create chat group custom modal overlay */}
-            {chatModalOpen && (
-                <div
-                    className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 p-3 backdrop-blur-sm sm:p-6"
-                    onMouseDown={(event) => {
-                        if (
-                            event.target === event.currentTarget &&
-                            !isCreatingChatGroup
-                        ) {
-                            setChatModalOpen(false);
-                        }
-                    }}
-                >
-                    <div
-                        role="dialog"
-                        aria-modal="true"
-                        aria-labelledby="create-chat-title"
-                        className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl bg-card shadow-2xl"
-                    >
-                        {/* Modal header */}
-                        <div className="flex items-start justify-between border-b border-border px-5 py-4 sm:px-6">
-                            <div className="flex items-start gap-3">
-                                <div className="rounded-xl bg-secondary p-3 text-primary">
-                                    <MessageCircle className="h-5 w-5" />
-                                </div>
-
-                                <div>
-                                    <h2
-                                        id="create-chat-title"
-                                        className="text-lg font-bold text-foreground"
-                                    >
-                                        Create Course Chat Group
-                                    </h2>
-
-                                    <p className="mt-1 text-sm text-muted-foreground">
-                                        Review the course members before creating the group.
-                                    </p>
-                                </div>
-                            </div>
-
-                            <Button variant="ghost" size="icon-sm"
-                                type="button"
-                                isDisabled={isCreatingChatGroup}
-                                onClick={() => setChatModalOpen(false)}
-                                aria-label="Close modal"
-                            >
-                                <X />
-                            </Button>
-                        </div>
-
-                        {/* Modal body */}
-                        <div className="flex-1 space-y-5 overflow-y-auto p-5 sm:p-6">
-
-                            {/* Course information */}
-                            <div className="rounded-xl border border-primary/30 bg-secondary p-4">
-                                <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-primary">
-                                    <BookOpen className="h-4 w-4" />
-                                    Course Information
-                                </div>
-
-                                <div className="grid gap-3 sm:grid-cols-2">
-                                    <ModalInfo
-                                        label="Course"
-                                        value={course.title}
-                                    />
-
-                                    <ModalInfo
-                                        label="Course Code"
-                                        value={course.courseCode}
-                                    />
-
-                                    <ModalInfo
-                                        label="Discipline"
-                                        value={cleanDisciplineName(
-                                            discipline.name,
-                                        )}
-                                    />
-
-                                    <ModalInfo
-                                        label="Academic Session"
-                                        value={term.academicSession}
-                                    />
-                                </div>
-                            </div>
-
-                            {/* Instructors preview */}
-                            <section>
-                                <div className="mb-3 flex items-center justify-between">
-                                    <h3 className="flex items-center gap-2 text-sm font-bold text-foreground">
-                                        <UsersRound className="h-4 w-4 text-primary" />
-                                        Assigned Instructors
-                                    </h3>
-
-                                    <Badge className="bg-secondary text-primary hover:bg-secondary">
-                                        {instructors.length} instructors
-                                    </Badge>
-                                </div>
-
-                                {instructors.length > 0 ? (
-                                    <div className="grid gap-2 sm:grid-cols-2">
-                                        {instructors.map(({ teacher }) => (
-                                            <div
-                                                key={teacher.id}
-                                                className="flex items-center gap-3 rounded-xl border border-border p-3"
-                                            >
-                                                <Avatar className="h-10 w-10">
-                                                    <AvatarFallback className="bg-secondary text-xs font-semibold text-primary">
-                                                        {getInitials(
-                                                            teacher.user.name,
-                                                        )}
-                                                    </AvatarFallback>
-                                                </Avatar>
-
-                                                <div className="min-w-0 flex-1">
-                                                    <p className="truncate text-sm font-semibold text-foreground">
-                                                        {teacher.user.name}
-                                                    </p>
-
-                                                    <p className="truncate text-xs text-muted-foreground">
-                                                        {getDesignationLabel(
-                                                            teacher.designation,
-                                                        )}
-                                                    </p>
-                                                </div>
-
-                                                <Badge className="shrink-0 bg-orange-50 text-accent-foreground hover:bg-orange-50">
-                                                    <ShieldCheck className="mr-1 h-3 w-3" />
-                                                    Admin
-                                                </Badge>
-                                            </div>
-                                        ))}
-                                    </div>
-                                ) : (
-                                    <p className="rounded-lg border border-dashed p-4 text-center text-sm text-muted-foreground">
-                                        No instructors are assigned to this course.
-                                    </p>
-                                )}
-                            </section>
-
-                            {/* Students preview */}
-                            <section>
-                                <div className="mb-3 flex items-center justify-between">
-                                    <h3 className="flex items-center gap-2 text-sm font-bold text-foreground">
-                                        <GraduationCap className="h-4 w-4 text-highlight" />
-                                        Registered Students
-                                    </h3>
-
-                                    <Badge className="bg-orange-50 text-accent-foreground hover:bg-orange-50">
-                                        {students.length} students
-                                    </Badge>
-                                </div>
-
-                                {students.length > 0 ? (
-                                    <div className="max-h-64 space-y-2 overflow-y-auto pr-1">
-                                        {students.map(({ id, registration }) => (
-                                            <div
-                                                key={id}
-                                                className="flex items-center gap-3 rounded-xl border border-border p-3"
-                                            >
-                                                <Avatar className="h-9 w-9">
-                                                    <AvatarImage
-                                                        src={
-                                                            registration.student.user.profileImage ??
-                                                            undefined
-                                                        }
-                                                        alt={registration.student.user.name}
-                                                    />
-
-                                                    <AvatarFallback className="bg-orange-50 text-xs font-semibold text-orange-700">
-                                                        {getInitials(
-                                                            registration.student.user.name,
-                                                        )}
-                                                    </AvatarFallback>
-                                                </Avatar>
-
-                                                <div className="min-w-0 flex-1">
-                                                    <p className="truncate text-sm font-semibold text-foreground">
-                                                        {registration.student.user.name}
-                                                    </p>
-
-                                                    <p className="mt-0.5 font-mono text-xs text-muted-foreground">
-                                                        {registration.student.studentId}
-                                                    </p>
-                                                </div>
-
-                                                <Badge
-                                                    variant="outline"
-                                                    className="shrink-0 border-border text-muted-foreground"
-                                                >
-                                                    Member
-                                                </Badge>
-                                            </div>
-                                        ))}
-                                    </div>
-                                ) : (
-                                    <p className="rounded-lg border border-dashed p-4 text-center text-sm text-muted-foreground">
-                                        No registered students were found.
-                                    </p>
-                                )}
-                            </section>
-
-                            {/* Confirmation note */}
-                            <div className="flex gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4">
-                                <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
-
-                                <div>
-                                    <p className="text-sm font-semibold text-amber-900">
-                                        Ready to create the group?
-                                    </p>
-
-                                    <p className="mt-1 text-xs leading-relaxed text-amber-800">
-                                        Assigned instructors will be added as
-                                        administrators, and registered students
-                                        will be added as group members.
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* Modal footer */}
-                        <div className="flex flex-col-reverse gap-2 border-t border-border bg-muted/50 px-5 py-4 sm:flex-row sm:justify-end sm:px-6">
-                            <Button
-                                type="button"
-                                variant="outline"
-                                isDisabled={isCreatingChatGroup}
-                                onClick={() => setChatModalOpen(false)}
-                            >
-                                Cancel
-                            </Button>
-
-                            <Button
-                                type="button"
-                                isDisabled={isCreatingChatGroup}
-                                onClick={handleCreateChatGroup}
-                            >
-                                {isCreatingChatGroup ? (
-                                    <>
-                                        <Loader2 className="animate-spin" />
-                                        Creating group...
-                                    </>
-                                ) : (
-                                    <>
-                                        <MessageCircle />
-                                        Confirm & create group
-                                    </>
-                                )}
-                            </Button>
-                        </div>
-                    </div>
-                </div>
-            )}
         </main>
     );
 }
@@ -860,28 +569,6 @@ function EmptyState({
 
             <p className="mt-1 text-sm text-muted-foreground">
                 {description}
-            </p>
-        </div>
-    );
-}
-
-/* --------------------------------
-   Modal information item
---------------------------------- */
-
-function ModalInfo({
-    label,
-    value,
-}: {
-    label: string;
-    value: string;
-}) {
-    return (
-        <div>
-            <p className="text-xs text-muted-foreground">{label}</p>
-
-            <p className="mt-1 text-sm font-semibold text-foreground">
-                {value}
             </p>
         </div>
     );

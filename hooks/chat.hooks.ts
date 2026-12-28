@@ -503,16 +503,22 @@ import type {
 } from "@/types/chat.types"
 import { chatApi, createCourseChatGroupApi } from "@/api/chat.api"
 import { emitWithAck, getChatSocket } from "@/lib/chat.socket"
+import { assignedCourseKey } from "./courses.hook"
 
 export function useCreateChatGroup() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: createCourseChatGroupApi,
-    onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: ["create-chat-group"],
-      })
-    },
+    onSuccess: (_data, { offeredCourseId }) =>
+      Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: assignedCourseKey(offeredCourseId),
+        }),
+        queryClient.invalidateQueries({ queryKey: ["teacher-assign-courses"] }),
+        queryClient.invalidateQueries({
+          queryKey: ["chat", "group", offeredCourseId],
+        }),
+      ]),
     retry: false,
   })
 }

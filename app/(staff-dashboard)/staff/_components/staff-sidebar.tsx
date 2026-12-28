@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   LayoutDashboard, Users, GraduationCap, Megaphone, BookOpen, ClipboardCheck, Settings,
-  CircleHelp, X, Building2, BookPlusIcon, School, ChevronDown, LibraryBig,
+  CircleHelp, X, Building2, School, ChevronDown, LibraryBig,
   type LucideIcon,
   PenBox,
   BookCheck,
@@ -29,7 +29,6 @@ const navigation: NavItem[] = [
   { label: "Teachers", href: "/staff/dashboard/teachers", icon: Users },
   { label: "Students", href: "/staff/dashboard/students", icon: GraduationCap },
   { label: "Change Requests", href: "/staff/dashboard/change-requests", icon: FilePenLine },
-  { label: "Disciplines", href: "/staff/dashboard/discipline", icon: BookPlusIcon },
   {
     label: "Academics",
     icon: School,

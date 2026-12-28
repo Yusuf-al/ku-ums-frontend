@@ -1,7 +1,11 @@
-import { getAllDiscipline } from "@/api/discipline.api"
+import {
+  createDisciplineApi,
+  getAllDiscipline,
+  updateDisciplineApi,
+} from "@/api/discipline.api"
 import { useAuth } from "@/context/auth.context"
 
-import { useQuery } from "@tanstack/react-query"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 
 export function useDisciplines() {
   return useQuery({
@@ -29,5 +33,25 @@ export function useManagedDisciplines() {
             ),
           }
         : response,
+  })
+}
+
+export function useCreateDiscipline() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: createDisciplineApi,
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: ["all-disciplines"] }),
+  })
+}
+
+export function useUpdateDiscipline() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: updateDisciplineApi,
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: ["all-disciplines"] }),
   })
 }

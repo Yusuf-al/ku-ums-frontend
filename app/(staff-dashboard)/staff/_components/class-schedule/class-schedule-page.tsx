@@ -46,7 +46,10 @@ export default function ClassSchedulePage() {
     const {
         data: offeredCourseResponse,
         isPending: courseLoading,
-    } = useOfferedCourses();
+    } = useOfferedCourses(
+        { disciplineId: staffDisciplineId, limit: 100 },
+        { enabled: !isAuthPending },
+    );
 
     const [search, setSearch] = useState("");
     const [selectedDay, setSelectedDay] = useState("ALL");

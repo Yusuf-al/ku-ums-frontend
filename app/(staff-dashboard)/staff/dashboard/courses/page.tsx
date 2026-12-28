@@ -23,6 +23,7 @@ import { DataFilters } from "@/components/shared/filter";
 import { useQueryFilter } from "@/hooks/queries.hook";
 import { DataPagination } from "@/components/shared/customePagination";
 import { useDisciplines } from "@/hooks/discipline.hooks";
+import { getApiError } from "@/lib/profile.utils";
 import { cleanDisciplineName } from "../offered-courses/offered-course-utils";
 import { RawOption } from "../teachers/page";
 
@@ -161,7 +162,7 @@ export default function CoursesPage() {
             toast.success("Course offered successfully.");
         } catch (error) {
             toast.error(
-                error instanceof Error ? error.message : "Unable to offer this course.",
+                getApiError(error, "Unable to offer this course."),
             );
             throw error;
         }
@@ -179,7 +180,7 @@ export default function CoursesPage() {
             toast.success(`${courseIds.length} course(s) offered successfully.`);
         } catch (error) {
             toast.error(
-                error instanceof Error ? error.message : "Unable to offer the selected courses.",
+                getApiError(error, "Unable to offer the selected courses."),
             );
             throw error;
         }

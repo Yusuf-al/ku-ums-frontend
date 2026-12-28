@@ -77,16 +77,27 @@ export default function CourseOfferMultipleDialog({
     const [selectedDisciplineId, setSelectedDisciplineId] = useState("");
     const [academicTerm, setAcademicTerm] = useState<string>(ACADEMIC_TERM_OPTIONS[0]);
     const [academicYear, setAcademicYear] = useState<string>(ACADEMIC_YEAR_OPTIONS[0]);
+    const [showAllDisciplines, setShowAllDisciplines] = useState(false);
     const [confirmOpen, setConfirmOpen] = useState(false);
 
     const { data: disciplinesResponse, isLoading: isLoadingDisciplines } =
         useManagedDisciplines();
     const disciplines: IDisciplineOption[] = disciplinesResponse?.data ?? [];
 
-    // Only active courses can be offered
+    const selectedDiscipline = disciplines.find((d) => d.id === selectedDisciplineId);
+
+    // Only active courses can be offered. Courses of other disciplines are shown
+    // on request, so they are not offered by mistake.
     const activeCourses = useMemo(
-        () => courses.filter((c) => c.status === "ACTIVE" && !c.isOffered),
-        [courses],
+        () =>
+            courses.filter(
+                (c) =>
+                    c.status === "ACTIVE" &&
+                    !c.isOffered &&
+                    (showAllDisciplines ||
+                        c.discipline.name === selectedDiscipline?.name),
+            ),
+        [courses, showAllDisciplines, selectedDiscipline?.name],
     );
 
     const filteredCourses = useMemo(() => {
@@ -205,9 +216,10 @@ export default function CourseOfferMultipleDialog({
                                     <Select
                                         aria-label="Discipline"
                                         value={selectedDisciplineId || null}
-                                        onChange={(key) =>
-                                            setSelectedDisciplineId(key ? String(key) : "")
-                                        }
+                                        onChange={(key) => {
+                                            setSelectedDisciplineId(key ? String(key) : "");
+                                            setSelectedCourseIds([]);
+                                        }}
                                         isDisabled={isLoadingDisciplines || isOffering || disciplines.length === 0}
                                         placeholder={
                                             isLoadingDisciplines
@@ -332,6 +344,20 @@ export default function CourseOfferMultipleDialog({
                                 />
                             </div>
 
+                            <label className="flex w-fit cursor-pointer items-center gap-2 text-sm text-muted-foreground">
+                                <input
+                                    type="checkbox"
+                                    className="size-4 accent-primary"
+                                    checked={showAllDisciplines}
+                                    onChange={(e) => {
+                                        setShowAllDisciplines(e.target.checked);
+                                        setSelectedCourseIds([]);
+                                    }}
+                                    disabled={isOffering}
+                                />
+                                Also show courses of other disciplines
+                            </label>
+
                             <div className="overflow-hidden rounded-xl border">
                                 <label className="flex cursor-pointer items-center gap-3 border-b bg-muted/40 px-4 py-3 text-sm font-semibold">
                                     <input
@@ -347,7 +373,9 @@ export default function CourseOfferMultipleDialog({
                                 <ul className="max-h-72 divide-y overflow-y-auto">
                                     {filteredCourses.length === 0 && (
                                         <li className="px-4 py-6 text-center text-sm text-muted-foreground">
-                                            No active courses found.
+                                            {selectedDisciplineId || showAllDisciplines
+                                                ? "No active courses found."
+                                                : "Select a discipline to see its courses."}
                                         </li>
                                     )}
 

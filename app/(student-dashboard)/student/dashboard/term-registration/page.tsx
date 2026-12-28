@@ -21,6 +21,7 @@ import { useOfferedCourses } from "@/hooks/courses.hook";
 import { useTermRegistration, useTerms } from "@/hooks/term.hook";
 import { useStudentProfile } from "@/hooks/use-student";
 import { formatDate } from "@/lib/formateDate";
+import { getApiError } from "@/lib/profile.utils";
 import { IRegistrationTerm, ITermRegistrationPayload } from "@/types/term.types";
 import TermRegistrationFilters from "../../_components/term_registration/term-registration-filters";
 import OfferedCourseList from "../../_components/term_registration/offered-course-list";
@@ -275,19 +276,25 @@ export default function TermRegistrationPage() {
             termId: selectedTerm.id,
             academicTerm: filters.academicRegTerm,
             academicYear: filters.academicYear,
+            limit: 100, // the API returns only 10 by default
         }
         : null;
 
     const {
         data: courseResponse,
         isPending,
-    } = useOfferedCourses(courseQuery);
+        isPlaceholderData,
+    } = useOfferedCourses(courseQuery, { enabled: !!courseQuery });
 
     // A disabled query stays "pending" forever, so only show the loader when
-    // a request is actually expected.
-    const isLoadingCourses = !!courseQuery && isPending;
+    // a request is actually expected. Placeholder data is the previous list.
+    const isLoadingCourses = !!courseQuery && (isPending || isPlaceholderData);
 
-    const offeredCourses = asArray<IOfferedCourse>(courseResponse?.data);
+    // Never show or submit courses of another year or term
+    const offeredCourses =
+        courseQuery && !isLoadingCourses
+            ? asArray<IOfferedCourse>(courseResponse?.data)
+            : [];
 
 
     // Only OPEN courses can be registered.
@@ -308,9 +315,9 @@ export default function TermRegistrationPage() {
             key: "planned",
             tone: "amber" as const,
             icon: Clock,
-            title: "Registration is not open yet",
+            title: "These courses are not open yet",
             message:
-                "These courses are planned right now. They can be registered once registration opens.",
+                "Your discipline office still has to open them. You can register as soon as their status is Open.",
             items: plannedCourses,
         },
         {
@@ -435,10 +442,9 @@ export default function TermRegistrationPage() {
             // Start fresh for the next registration.
             setFilters(initialFilters);
             setOptionalCourseIds([]);
-        } catch (error: any) {
-            console.log(error)
+        } catch (error) {
             toast.error(
-                error?.message || "Failed to submit term registration."
+                getApiError(error, "Failed to submit term registration.")
             );
         }
     };

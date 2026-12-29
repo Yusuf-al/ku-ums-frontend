@@ -26,6 +26,7 @@ import {
     HourglassCog,
     FileCheck2,
     UserRound,
+    Bus,
 } from "lucide-react";
 
 import SidebarUser from "@/components/shared/SidebarUser";
@@ -106,6 +107,11 @@ const navigation = [
         label: "Announcements",
         href: "/super-admin/dashboard/announcements",
         icon: Megaphone,
+    },
+    {
+        label: "Bus Tracking",
+        href: "/super-admin/dashboard/buses",
+        icon: Bus,
     },
     {
         label: "Audit Logs",

@@ -10,7 +10,8 @@ import { TeacherCoursesCard } from "./teacher-home/teacher-courses-card";
 import { TeacherScheduleCard } from "./teacher-home/teacher-schedule-card";
 import { TeacherAssessmentQueue } from "./teacher-home/teacher-assessment-queue";
 import { TeacherQuickActions } from "./teacher-home/teacher-quick-actions";
-import { AnnouncementsCard, AttendanceOverviewCard } from "./teacher-home/teacher-side-cards";
+import { AttendanceOverviewCard } from "./teacher-home/teacher-side-cards";
+import LatestAnnouncementsCard from "@/components/shared/announcements/latest-announcements-card";
 
 
 
@@ -51,7 +52,7 @@ export function TeacherDashboardHome() {
         <div className="space-y-6">
           <TeacherQuickActions courses={courses} onAssessmentChanged={refetch} />
           <AttendanceOverviewCard />
-          <AnnouncementsCard />
+          <LatestAnnouncementsCard href="/teacher/dashboard/announcements" />
         </div>
       </div>
 

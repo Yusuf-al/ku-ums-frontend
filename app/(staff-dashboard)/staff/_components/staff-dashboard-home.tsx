@@ -8,7 +8,6 @@ import {
   BookOpen,
   ClipboardCheck,
   CalendarDays,
-  Clock3,
   Plus,
   FileBarChart2,
   BellRing,
@@ -16,35 +15,11 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { StudentTable } from "./staff-tables";
-import type { Announcement, Student, Teacher } from "./types";
+import type { Student, Teacher } from "./types";
 import { useStudents } from "@/hooks/use-student";
-import ButtonLink from "@/components/shared/ButtonLink";
 import LoadingScreen from "@/components/shared/LoadingScreen";
+import LatestAnnouncementsCard from "@/components/shared/announcements/latest-announcements-card";
 
-
-const announcements: Announcement[] = [
-  {
-    title: "Semester registration deadline",
-    detail:
-      "Please ensure course registration records are reviewed before the closing date.",
-    date: "Oct 20, 2026",
-    category: "Academic",
-  },
-  {
-    title: "Faculty coordination meeting",
-    detail:
-      "Department representatives are invited to the monthly academic coordination meeting.",
-    date: "Oct 22, 2026",
-    category: "Event",
-  },
-  {
-    title: "Update staff contact information",
-    detail:
-      "Staff members should verify their contact details in the university directory.",
-    date: "Oct 24, 2026",
-    category: "Notice",
-  },
-];
 
 function StatCard({
   title,
@@ -235,7 +210,7 @@ export function StaffDashboardHome() {
           />
         </Link>
         <Link
-          href="/staff/announcements"
+          href="/staff/dashboard/announcements"
           className="group flex items-center gap-3 rounded-xl border border-border bg-card p-4 shadow-sm transition hover:border-primary/50 hover:shadow"
         >
           <span className="rounded-xl bg-accent p-3 text-highlight">
@@ -281,44 +256,7 @@ export function StaffDashboardHome() {
           <StudentTable students={studentData} />
         </div>
         <div className="space-y-6">
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0">
-              <div>
-                <CardTitle className="text-base text-foreground">
-                  Recent Announcements
-                </CardTitle>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  Important university updates
-                </p>
-              </div>
-              <Megaphone size={19} className="text-primary" />
-            </CardHeader>
-            <CardContent className="space-y-4">
-              {announcements.map((item) => (
-                <div key={item.title} className="flex gap-3">
-                  <div className="mt-1 h-9 w-1 shrink-0 rounded-full bg-brand" />
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <p className="text-sm font-semibold leading-5 text-foreground">
-                        {item.title}
-                      </p>
-                      <Badge variant="outline" className="text-[10px]">
-                        {item.category}
-                      </Badge>
-                    </div>
-                    <p className="mt-2 text-xs leading-5 text-muted-foreground">
-                      {item.detail}
-                    </p>
-                    <div className="mt-3 flex items-center gap-1.5 border-t border-border pt-3 text-[11px] text-muted-foreground/70">
-                      <Clock3 size={12} />
-                      {item.date}
-                    </div>
-                  </div>
-                </div>
-              ))}
-              <ButtonLink href="/staff/announcements" variant="outline" className="w-full">View all announcements{" "}<ArrowUpRight /></ButtonLink>
-            </CardContent>
-          </Card>
+          <LatestAnnouncementsCard href="/staff/dashboard/announcements" />
           <Card>
             <CardHeader>
               <CardTitle className="text-base text-foreground">
@@ -354,7 +292,7 @@ export function StaffDashboardHome() {
                 </div>
               </div>
               <Link
-                href="/staff/announcements"
+                href="/staff/dashboard/announcements"
                 className="flex items-center justify-center gap-2 rounded-xl border border-border p-3 text-xs font-semibold text-primary transition hover:bg-muted/50"
               >
                 <Plus size={15} /> Create an announcement

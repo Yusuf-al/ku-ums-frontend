@@ -1,0 +1,3612 @@
+diff --git a/api/announcement.api.ts b/api/announcement.api.ts
+new file mode 100644
+index 0000000..29e8c65
+--- /dev/null
++++ b/api/announcement.api.ts
+@@ -0,0 +1,122 @@
++import apiClinet from "@/lib/apiCilent"
++import type {
++  AnnouncementStatus,
++  IAnnouncementDetails,
++  IAnnouncementList,
++  IAnnouncementOptions,
++  IAnnouncementQuery,
++  IAnnouncementTarget,
++  IApprovalRoute,
++  IDecideAnnouncement,
++  ISaveAnnouncement,
++  IUploadedAttachment,
++} from "@/types/announcement.types"
++import type { IApiResponse } from "@/types/termResult.types"
++
++const BASE = "/announcement"
++
++type ChangeResponse = IApiResponse<{ id: string; status: AnnouncementStatus }>
++
++/** Published announcements for the logged-in user */
++export function getAnnouncementFeedApi(query: IAnnouncementQuery) {
++  return apiClinet<IApiResponse<IAnnouncementList>>(`${BASE}/feed`, {
++    credentials: "include",
++    query,
++  })
++}
++
++export function getMyAnnouncementsApi(query: IAnnouncementQuery) {
++  return apiClinet<IApiResponse<IAnnouncementList>>(`${BASE}/my`, {
++    credentials: "include",
++    query,
++  })
++}
++
++/** status "DECIDED" = the history; otherwise what waits for the user */
++export function getAnnouncementApprovalsApi(query: IAnnouncementQuery) {
++  return apiClinet<IApiResponse<IAnnouncementList>>(`${BASE}/approvals`, {
++    credentials: "include",
++    query,
++  })
++}
++
++export function getAnnouncementApi(id: string) {
++  return apiClinet<IApiResponse<IAnnouncementDetails>>(`${BASE}/${id}`, {
++    credentials: "include",
++  })
++}
++
++export function getAnnouncementOptionsApi() {
++  return apiClinet<IApiResponse<IAnnouncementOptions>>(`${BASE}/options`, {
++    credentials: "include",
++  })
++}
++
++export function getApprovalRouteApi(target: IAnnouncementTarget) {
++  return apiClinet<IApiResponse<IApprovalRoute>>(`${BASE}/approval-route`, {
++    credentials: "include",
++    query: { ...target },
++  })
++}
++
++export function createAnnouncementApi(payload: ISaveAnnouncement) {
++  return apiClinet<ChangeResponse>(BASE, {
++    method: "POST",
++    credentials: "include",
++    body: payload,
++  })
++}
++
++/** The author's own rejected announcement only */
++export function resubmitAnnouncementApi(
++  id: string,
++  payload: ISaveAnnouncement
++) {
++  return apiClinet<ChangeResponse>(`${BASE}/${id}`, {
++    method: "PATCH",
++    credentials: "include",
++    body: payload,
++  })
++}
++
++export function approveAnnouncementApi({ id, ...body }: IDecideAnnouncement) {
++  return apiClinet<ChangeResponse>(`${BASE}/${id}/approve`, {
++    method: "PATCH",
++    credentials: "include",
++    body,
++  })
++}
++
++export function rejectAnnouncementApi({ id, ...body }: IDecideAnnouncement) {
++  return apiClinet<ChangeResponse>(`${BASE}/${id}/reject`, {
++    method: "PATCH",
++    credentials: "include",
++    body,
++  })
++}
++
++export function withdrawAnnouncementApi(id: string) {
++  return apiClinet<ChangeResponse>(`${BASE}/${id}/withdraw`, {
++    method: "PATCH",
++    credentials: "include",
++  })
++}
++
++export function uploadAnnouncementFileApi(file: File) {
++  const body = new FormData()
++  body.append("file", file)
++
++  return apiClinet<IApiResponse<IUploadedAttachment>>(`${BASE}/attachments`, {
++    method: "POST",
++    credentials: "include",
++    body,
++  })
++}
++
++export function downloadAnnouncementFileApi(attachmentId: string) {
++  return apiClinet<Blob>(`${BASE}/attachments/${attachmentId}/download`, {
++    credentials: "include",
++    // apiClinet is typed for JSON; ofetch itself handles every response type
++    responseType: "blob" as "json",
++  })
++}
+diff --git a/app/(staff-dashboard)/staff/_components/staff-dashboard-home.tsx b/app/(staff-dashboard)/staff/_components/staff-dashboard-home.tsx
+index e8599f7..856f886 100644
+--- a/app/(staff-dashboard)/staff/_components/staff-dashboard-home.tsx
++++ b/app/(staff-dashboard)/staff/_components/staff-dashboard-home.tsx
+@@ -8,7 +8,6 @@ import {
+   BookOpen,
+   ClipboardCheck,
+   CalendarDays,
+-  Clock3,
+   Plus,
+   FileBarChart2,
+   BellRing,
+@@ -16,36 +15,12 @@ import {
+ import { Badge } from "@/components/ui/badge";
+ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+ import { StudentTable } from "./staff-tables";
+-import type { Announcement, Student, Teacher } from "./types";
++import type { Student, Teacher } from "./types";
+ import { useStudents } from "@/hooks/use-student";
+-import ButtonLink from "@/components/shared/ButtonLink";
+ import LoadingScreen from "@/components/shared/LoadingScreen";
++import LatestAnnouncementsCard from "@/components/shared/announcements/latest-announcements-card";
+ 
+ 
+-const announcements: Announcement[] = [
+-  {
+-    title: "Semester registration deadline",
+-    detail:
+-      "Please ensure course registration records are reviewed before the closing date.",
+-    date: "Oct 20, 2026",
+-    category: "Academic",
+-  },
+-  {
+-    title: "Faculty coordination meeting",
+-    detail:
+-      "Department representatives are invited to the monthly academic coordination meeting.",
+-    date: "Oct 22, 2026",
+-    category: "Event",
+-  },
+-  {
+-    title: "Update staff contact information",
+-    detail:
+-      "Staff members should verify their contact details in the university directory.",
+-    date: "Oct 24, 2026",
+-    category: "Notice",
+-  },
+-];
+-
+ function StatCard({
+   title,
+   value,
+@@ -235,7 +210,7 @@ export function StaffDashboardHome() {
+           />
+         </Link>
+         <Link
+-          href="/staff/announcements"
++          href="/staff/dashboard/announcements"
+           className="group flex items-center gap-3 rounded-xl border border-border bg-card p-4 shadow-sm transition hover:border-primary/50 hover:shadow"
+         >
+           <span className="rounded-xl bg-accent p-3 text-highlight">
+@@ -281,44 +256,7 @@ export function StaffDashboardHome() {
+           <StudentTable students={studentData} />
+         </div>
+         <div className="space-y-6">
+-          <Card>
+-            <CardHeader className="flex flex-row items-center justify-between space-y-0">
+-              <div>
+-                <CardTitle className="text-base text-foreground">
+-                  Recent Announcements
+-                </CardTitle>
+-                <p className="mt-1 text-xs text-muted-foreground">
+-                  Important university updates
+-                </p>
+-              </div>
+-              <Megaphone size={19} className="text-primary" />
+-            </CardHeader>
+-            <CardContent className="space-y-4">
+-              {announcements.map((item) => (
+-                <div key={item.title} className="flex gap-3">
+-                  <div className="mt-1 h-9 w-1 shrink-0 rounded-full bg-brand" />
+-                  <div className="min-w-0 flex-1">
+-                    <div className="flex flex-wrap items-center gap-2">
+-                      <p className="text-sm font-semibold leading-5 text-foreground">
+-                        {item.title}
+-                      </p>
+-                      <Badge variant="outline" className="text-[10px]">
+-                        {item.category}
+-                      </Badge>
+-                    </div>
+-                    <p className="mt-2 text-xs leading-5 text-muted-foreground">
+-                      {item.detail}
+-                    </p>
+-                    <div className="mt-3 flex items-center gap-1.5 border-t border-border pt-3 text-[11px] text-muted-foreground/70">
+-                      <Clock3 size={12} />
+-                      {item.date}
+-                    </div>
+-                  </div>
+-                </div>
+-              ))}
+-              <ButtonLink href="/staff/announcements" variant="outline" className="w-full">View all announcements{" "}<ArrowUpRight /></ButtonLink>
+-            </CardContent>
+-          </Card>
++          <LatestAnnouncementsCard href="/staff/dashboard/announcements" />
+           <Card>
+             <CardHeader>
+               <CardTitle className="text-base text-foreground">
+@@ -354,7 +292,7 @@ export function StaffDashboardHome() {
+                 </div>
+               </div>
+               <Link
+-                href="/staff/announcements"
++                href="/staff/dashboard/announcements"
+                 className="flex items-center justify-center gap-2 rounded-xl border border-border p-3 text-xs font-semibold text-primary transition hover:bg-muted/50"
+               >
+                 <Plus size={15} /> Create an announcement
+diff --git a/app/(staff-dashboard)/staff/dashboard/announcements/page.tsx b/app/(staff-dashboard)/staff/dashboard/announcements/page.tsx
+new file mode 100644
+index 0000000..11c48bd
+--- /dev/null
++++ b/app/(staff-dashboard)/staff/dashboard/announcements/page.tsx
+@@ -0,0 +1,5 @@
++import AnnouncementsPage from "@/components/shared/announcements/announcements-page";
++
++export default function Page() {
++    return <AnnouncementsPage />;
++}
+diff --git a/app/(student-dashboard)/student/_components/profile/announcements-card.tsx b/app/(student-dashboard)/student/_components/profile/announcements-card.tsx
+deleted file mode 100644
+index e34a41c..0000000
+--- a/app/(student-dashboard)/student/_components/profile/announcements-card.tsx
++++ /dev/null
+@@ -1,37 +0,0 @@
+-import { ArrowUpRight, Megaphone } from "lucide-react";
+-
+-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+-
+-/* Demo data: replace with real announcements when the API is ready. */
+-const announcements = [
+-    { title: "Mid-term examination routine", detail: "Review the examination schedule published by your discipline.", date: "Oct 15, 2026", color: "#00AEEF" },
+-    { title: "Faculty research seminar", detail: "Students are welcome to attend the upcoming research seminar.", date: "Oct 12, 2026", color: "#14B8A6" },
+-];
+-
+-export default function AnnouncementsCard() {
+-    return (
+-        <Card>
+-            <CardHeader className="flex flex-row items-center justify-between">
+-                <CardTitle className="text-base text-foreground">Announcements</CardTitle>
+-                <Megaphone size={19} className="text-primary" />
+-            </CardHeader>
+-            <CardContent className="space-y-4">
+-                {announcements.map((announcement) => (
+-                    <div key={announcement.title} className="flex gap-3">
+-                        <div className="mt-1 h-9 w-1 shrink-0 rounded-full" style={{ backgroundColor: announcement.color }} />
+-                        <div className="min-w-0 flex-1">
+-                            <p className="text-sm font-semibold leading-5 text-foreground">{announcement.title}</p>
+-                            <p className="mt-2 text-xs leading-5 text-muted-foreground">{announcement.detail}</p>
+-                            <div className="mt-4 flex items-center justify-between border-t border-border pt-3">
+-                                <span className="text-[11px] text-muted-foreground/70">{announcement.date}</span>
+-                                <button aria-label={`View ${announcement.title}`} className="text-muted-foreground/70 transition hover:text-primary">
+-                                    <ArrowUpRight size={17} />
+-                                </button>
+-                            </div>
+-                        </div>
+-                    </div>
+-                ))}
+-            </CardContent>
+-        </Card>
+-    );
+-}
+\ No newline at end of file
+diff --git a/app/(student-dashboard)/student/_components/student-dashboard-home.tsx b/app/(student-dashboard)/student/_components/student-dashboard-home.tsx
+index 0b8d28d..906fb50 100644
+--- a/app/(student-dashboard)/student/_components/student-dashboard-home.tsx
++++ b/app/(student-dashboard)/student/_components/student-dashboard-home.tsx
+@@ -18,7 +18,7 @@ import StatCard from "./profile/stat-card";
+ import DashboardCoursesCard from "./profile/dashboard-courses-card";
+ import TodaysClassesCard from "./profile/todays-classes-card";
+ import AssessmentsCard from "./profile/assessments-card";
+-import AnnouncementsCard from "./profile/announcements-card";
++import LatestAnnouncementsCard from "@/components/shared/announcements/latest-announcements-card";
+ import { IAverageAttendanceData, IDailyAttendance } from "@/types/attendance.types";
+ import { useAverageAttendance } from "@/hooks/attendance.hook";
+ import { buildAttendanceMap } from "@/lib/attendance.utils";
+@@ -104,7 +104,7 @@ export function StudentDashboardHome() {
+         </div>
+ 
+         <div className="space-y-6">
+-          <AnnouncementsCard />
++          <LatestAnnouncementsCard href="/student/dashboard/announcements" />
+         </div>
+       </div>
+ 
+diff --git a/app/(student-dashboard)/student/dashboard/announcements/page.tsx b/app/(student-dashboard)/student/dashboard/announcements/page.tsx
+new file mode 100644
+index 0000000..11c48bd
+--- /dev/null
++++ b/app/(student-dashboard)/student/dashboard/announcements/page.tsx
+@@ -0,0 +1,5 @@
++import AnnouncementsPage from "@/components/shared/announcements/announcements-page";
++
++export default function Page() {
++    return <AnnouncementsPage />;
++}
+diff --git a/app/(super-admin)/super-admin/dashboard/announcements/page.tsx b/app/(super-admin)/super-admin/dashboard/announcements/page.tsx
+new file mode 100644
+index 0000000..11c48bd
+--- /dev/null
++++ b/app/(super-admin)/super-admin/dashboard/announcements/page.tsx
+@@ -0,0 +1,5 @@
++import AnnouncementsPage from "@/components/shared/announcements/announcements-page";
++
++export default function Page() {
++    return <AnnouncementsPage />;
++}
+diff --git a/app/(teacher-dashboard)/teacher/_components/teacher-dashboard-home.tsx b/app/(teacher-dashboard)/teacher/_components/teacher-dashboard-home.tsx
+index 4f60121..fb39b11 100644
+--- a/app/(teacher-dashboard)/teacher/_components/teacher-dashboard-home.tsx
++++ b/app/(teacher-dashboard)/teacher/_components/teacher-dashboard-home.tsx
+@@ -10,7 +10,8 @@ import { TeacherCoursesCard } from "./teacher-home/teacher-courses-card";
+ import { TeacherScheduleCard } from "./teacher-home/teacher-schedule-card";
+ import { TeacherAssessmentQueue } from "./teacher-home/teacher-assessment-queue";
+ import { TeacherQuickActions } from "./teacher-home/teacher-quick-actions";
+-import { AnnouncementsCard, AttendanceOverviewCard } from "./teacher-home/teacher-side-cards";
++import { AttendanceOverviewCard } from "./teacher-home/teacher-side-cards";
++import LatestAnnouncementsCard from "@/components/shared/announcements/latest-announcements-card";
+ 
+ 
+ 
+@@ -51,7 +52,7 @@ export function TeacherDashboardHome() {
+         <div className="space-y-6">
+           <TeacherQuickActions courses={courses} onAssessmentChanged={refetch} />
+           <AttendanceOverviewCard />
+-          <AnnouncementsCard />
++          <LatestAnnouncementsCard href="/teacher/dashboard/announcements" />
+         </div>
+       </div>
+ 
+diff --git a/app/(teacher-dashboard)/teacher/_components/teacher-home/teacher-side-cards.tsx b/app/(teacher-dashboard)/teacher/_components/teacher-home/teacher-side-cards.tsx
+index 7bf2f50..e8a3c22 100644
+--- a/app/(teacher-dashboard)/teacher/_components/teacher-home/teacher-side-cards.tsx
++++ b/app/(teacher-dashboard)/teacher/_components/teacher-home/teacher-side-cards.tsx
+@@ -1,5 +1,3 @@
+-import { Megaphone } from "lucide-react";
+-import { Badge } from "@/components/ui/badge";
+ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+ 
+ export function AttendanceOverviewCard() {
+@@ -27,32 +25,3 @@ export function AttendanceOverviewCard() {
+         </Card>
+     );
+ }
+-
+-const announcements = [
+-    { title: "Mid-term examination routine", description: "Review the examination schedule and coordinate with your discipline.", date: "Oct 15, 2026", category: "Academic", color: "#00AEEF" },
+-    { title: "Faculty research seminar", description: "Faculty members are invited to the upcoming research seminar.", date: "Oct 14, 2026", category: "Faculty", color: "#F58220" },
+-];
+-
+-export function AnnouncementsCard() {
+-    return (
+-        <Card>
+-            <CardHeader className="flex flex-row items-center justify-between">
+-                <CardTitle className="text-base text-foreground">Announcements</CardTitle>
+-                <Megaphone size={19} className="text-primary" />
+-            </CardHeader>
+-            <CardContent className="space-y-4">
+-                {announcements.map((item) => (
+-                    <div key={item.title} className="flex gap-3">
+-                        <div className="mt-1 h-9 w-1 shrink-0 rounded-full" style={{ backgroundColor: item.color }} />
+-                        <div>
+-                            <Badge variant="outline" className="mb-2 text-[10px]">{item.category}</Badge>
+-                            <p className="text-sm font-semibold leading-5 text-foreground">{item.title}</p>
+-                            <p className="mt-1 text-xs leading-5 text-muted-foreground">{item.description}</p>
+-                            <p className="mt-2 text-[10px] text-muted-foreground/70">{item.date}</p>
+-                        </div>
+-                    </div>
+-                ))}
+-            </CardContent>
+-        </Card>
+-    );
+-}
+\ No newline at end of file
+diff --git a/app/(teacher-dashboard)/teacher/dashboard/announcements/page.tsx b/app/(teacher-dashboard)/teacher/dashboard/announcements/page.tsx
+new file mode 100644
+index 0000000..11c48bd
+--- /dev/null
++++ b/app/(teacher-dashboard)/teacher/dashboard/announcements/page.tsx
+@@ -0,0 +1,5 @@
++import AnnouncementsPage from "@/components/shared/announcements/announcements-page";
++
++export default function Page() {
++    return <AnnouncementsPage />;
++}
+diff --git a/app/globals.css b/app/globals.css
+index 76b37b7..4fc70e3 100644
+--- a/app/globals.css
++++ b/app/globals.css
+@@ -302,3 +302,103 @@
+     @apply font-sans;
+   }
+ }
++
++/* Announcement text: the same look in the editor and on the page */
++@utility rich-text {
++  font-size: 0.875rem;
++  line-height: 1.75;
++  overflow-wrap: anywhere;
++
++  & > * + * {
++    margin-top: 0.75rem;
++  }
++  & h2 {
++    font-size: 1.25rem;
++    font-weight: 700;
++    line-height: 1.4;
++  }
++  & h3 {
++    font-size: 1.125rem;
++    font-weight: 600;
++    line-height: 1.5;
++  }
++  & h4 {
++    font-size: 1rem;
++    font-weight: 600;
++  }
++  & ul {
++    list-style: disc;
++    padding-left: 1.5rem;
++  }
++  & ol {
++    list-style: decimal;
++    padding-left: 1.5rem;
++  }
++  & a {
++    color: var(--primary);
++    text-decoration: underline;
++    text-underline-offset: 2px;
++  }
++  & blockquote {
++    border-left: 3px solid var(--brand);
++    padding-left: 1rem;
++    color: var(--muted-foreground);
++  }
++  & code,
++  & pre {
++    background: var(--muted);
++    border-radius: var(--radius-sm);
++    font-family: ui-monospace, monospace;
++    font-size: 0.8125rem;
++  }
++  & code {
++    padding: 0.125rem 0.25rem;
++  }
++  & pre {
++    padding: 0.75rem 1rem;
++    overflow-x: auto;
++  }
++  & pre code {
++    padding: 0;
++  }
++  & img {
++    max-width: 100%;
++    height: auto;
++    border-radius: var(--radius-lg);
++  }
++  & table {
++    width: 100%;
++    border-collapse: collapse;
++  }
++  & th,
++  & td {
++    border: 1px solid var(--border);
++    padding: 0.5rem 0.75rem;
++    text-align: left;
++    vertical-align: top;
++  }
++  & th {
++    background: var(--muted);
++    font-weight: 600;
++  }
++}
++
++/* Only inside the editor */
++.ProseMirror {
++  outline: none;
++
++  & p.is-editor-empty:first-child::before {
++    content: attr(data-placeholder);
++    float: left;
++    height: 0;
++    font-style: italic;
++    color: var(--muted-foreground);
++    pointer-events: none;
++  }
++  & .selectedCell {
++    background: var(--secondary);
++  }
++  & img.ProseMirror-selectednode {
++    outline: 2px solid var(--ring);
++  }
++}
+diff --git a/components/shared/announcements/announcement-card.tsx b/components/shared/announcements/announcement-card.tsx
+new file mode 100644
+index 0000000..7a6d106
+--- /dev/null
++++ b/components/shared/announcements/announcement-card.tsx
+@@ -0,0 +1,49 @@
++"use client";
++
++import { Paperclip } from "lucide-react";
++
++import { AUTHORITY_LABELS, getAudience } from "@/lib/announcement.utils";
++import { formatDay } from "@/lib/formateDate";
++import type { IAnnouncement } from "@/types/announcement.types";
++import AnnouncementStatusBadge from "./announcement-status-badge";
++
++interface Props {
++    announcement: IAnnouncement;
++    showStatus?: boolean;
++    onOpen: () => void;
++}
++
++export default function AnnouncementCard({ announcement, showStatus = false, onOpen }: Props) {
++    const { title, excerpt, author, status, attachmentCount, publishedAt, createdAt } = announcement;
++
++    return (
++        <button
++            type="button"
++            onClick={onOpen}
++            className="block w-full cursor-pointer rounded-xl border border-border bg-card p-5 text-left shadow-sm transition outline-none hover:border-primary/50 hover:shadow focus-visible:ring-[3px] focus-visible:ring-ring/40"
++        >
++            <span className="flex flex-wrap items-center gap-2">
++                <span className="rounded-full bg-secondary px-2.5 py-1 text-xs font-semibold text-secondary-foreground">
++                    {getAudience(announcement)}
++                </span>
++                {showStatus && <AnnouncementStatusBadge status={status} />}
++            </span>
++            <span className="mt-3 block font-semibold text-foreground">{title}</span>
++            {excerpt && (
++                <span className="mt-1 line-clamp-2 text-sm leading-6 text-muted-foreground">{excerpt}</span>
++            )}
++            <span className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
++                <span>
++                    {author.name}, {AUTHORITY_LABELS[author.postedAs]}
++                </span>
++                <span>{formatDay(publishedAt ?? createdAt)}</span>
++                {attachmentCount > 0 && (
++                    <span className="flex items-center gap-1">
++                        <Paperclip className="size-3.5" />
++                        {attachmentCount} {attachmentCount === 1 ? "file" : "files"}
++                    </span>
++                )}
++            </span>
++        </button>
++    );
++}
+diff --git a/components/shared/announcements/announcement-composer.tsx b/components/shared/announcements/announcement-composer.tsx
+new file mode 100644
+index 0000000..8886ba8
+--- /dev/null
++++ b/components/shared/announcements/announcement-composer.tsx
+@@ -0,0 +1,214 @@
++"use client";
++
++import { useState } from "react";
++import { FileText, Loader2, X } from "lucide-react";
++import { toast } from "sonner";
++
++import ConfirmSubmitDialog from "@/components/shared/ConfirmSubmitDialog";
++import { Button } from "@/components/ui/button";
++import { Dialog, DialogTitle } from "@/components/ui/dialog";
++import { Input } from "@/components/ui/input";
++import { useSaveAnnouncement } from "@/hooks/announcement.hook";
++import { MAX_DOCUMENTS } from "@/lib/announcement.upload";
++import { formatFileSize } from "@/lib/chat.upload";
++import { getApiError } from "@/lib/profile.utils";
++import type {
++    IAnnouncementAttachment,
++    IAnnouncementDetails,
++    IAnnouncementOptions,
++} from "@/types/announcement.types";
++import ApprovalRoute from "./approval-route";
++import RichTextEditor from "./rich-text-editor";
++import TargetFields, { getInitialTarget, toTarget, toTargetValues } from "./target-fields";
++
++const labelClass = "mb-1.5 block text-xs font-semibold text-muted-foreground uppercase";
++
++interface Props {
++    options: IAnnouncementOptions;
++    /** A rejected announcement that is submitted again */
++    rejected?: IAnnouncementDetails;
++    onClose: () => void;
++}
++
++/** Write a new announcement, or correct a rejected one */
++export default function AnnouncementComposer({ options, rejected, onClose }: Props) {
++    const [values, setValues] = useState(() =>
++        rejected ? toTargetValues(rejected) : getInitialTarget(options),
++    );
++    const [title, setTitle] = useState(rejected?.title ?? "");
++    const [content, setContent] = useState(rejected?.content ?? "");
++    const [documents, setDocuments] = useState<IAnnouncementAttachment[]>(rejected?.attachments ?? []);
++    const [isUploading, setIsUploading] = useState(false);
++    const [isDirty, setIsDirty] = useState(false);
++    const [isLeaving, setIsLeaving] = useState(false);
++
++    const { mutateAsync: save, isPending } = useSaveAnnouncement(rejected?.id);
++
++    const target = toTarget(values);
++    const reason = rejected?.approvals?.findLast((step) => step.decision === "REJECTED")?.remarks;
++    const canSave =
++        !!target && title.trim().length >= 3 && (!!content.trim() || documents.length > 0) && !isUploading;
++
++    const handleClose = () => {
++        if (isPending) return;
++        if (isDirty) setIsLeaving(true);
++        else onClose();
++    };
++
++    const handleSave = async () => {
++        if (!target || !canSave || isPending) return;
++        try {
++            const { data } = await save({
++                ...target,
++                title: title.trim(),
++                content,
++                attachmentIds: documents.map((document) => document.id),
++            });
++            toast.success(
++                data.status === "PUBLISHED" ? "Announcement published." : "Announcement sent for approval.",
++            );
++            onClose();
++        } catch (error) {
++            toast.error(getApiError(error));
++        }
++    };
++
++    return (
++        <>
++            <Dialog
++                isOpen
++                isDismissable={false}
++                showCloseButton={false}
++                onOpenChange={(open) => {
++                    if (!open) handleClose();
++                }}
++                className="max-h-[94dvh] overflow-y-auto bg-canvas p-0 sm:max-w-4xl"
++            >
++                <div className="flex flex-col">
++                    <header className="sticky top-0 z-10 grid grid-cols-[1fr_auto_1fr] items-center gap-3 border-b bg-canvas px-4 py-3 sm:px-6">
++                        <Button
++                            className="justify-self-start"
++                            isDisabled={!canSave || isPending}
++                            onClick={() => void handleSave()}
++                        >
++                            {isPending && <Loader2 className="animate-spin" />}
++                            Save
++                        </Button>
++                        <DialogTitle className="text-center">
++                            {rejected ? "Edit Announcement" : "New Announcement"}
++                        </DialogTitle>
++                        <Button
++                            variant="ghost"
++                            size="icon-sm"
++                            aria-label="Close"
++                            className="justify-self-end"
++                            isDisabled={isPending}
++                            onClick={handleClose}
++                        >
++                            <X />
++                        </Button>
++                    </header>
++
++                    <div className="space-y-5 px-4 py-5 sm:px-6">
++                        {rejected && (
++                            <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
++                                <strong>Rejected.</strong> {reason ?? "No reason was given."}
++                            </p>
++                        )}
++
++                        <TargetFields
++                            options={options}
++                            values={values}
++                            isDisabled={isPending}
++                            onChange={(next) => {
++                                setValues(next);
++                                setIsDirty(true);
++                            }}
++                        />
++                        <ApprovalRoute target={target} />
++
++                        <div>
++                            <label htmlFor="announcement-title" className={labelClass}>Block title</label>
++                            <Input
++                                id="announcement-title"
++                                value={title}
++                                maxLength={200}
++                                placeholder="Title"
++                                onChange={(event) => {
++                                    setTitle(event.target.value);
++                                    setIsDirty(true);
++                                }}
++                                className="placeholder:italic"
++                            />
++                        </div>
++
++                        <div>
++                            <p className={labelClass}>Text block content</p>
++                            <RichTextEditor
++                                initialContent={rejected?.content ?? ""}
++                                documentsLeft={MAX_DOCUMENTS - documents.length}
++                                onUploadingChange={setIsUploading}
++                                onChange={(html) => {
++                                    setContent(html);
++                                    setIsDirty(true);
++                                }}
++                                onDocument={(document) => {
++                                    setDocuments((previous) => [...previous, document]);
++                                    setIsDirty(true);
++                                }}
++                            />
++
++                            {isUploading && (
++                                <p role="status" className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
++                                    <Loader2 className="size-3.5 animate-spin" /> Uploading...
++                                </p>
++                            )}
++
++                            {documents.length > 0 && (
++                                <ul aria-label="Attached files" className="mt-3 grid gap-2 sm:grid-cols-2">
++                                    {documents.map((document) => (
++                                        <li
++                                            key={document.id}
++                                            className="flex items-center gap-3 rounded-lg border bg-card px-3 py-2 text-sm"
++                                        >
++                                            <FileText className="size-4 shrink-0 text-primary" />
++                                            <span className="min-w-0 flex-1 truncate">{document.fileName}</span>
++                                            <span className="text-xs whitespace-nowrap text-muted-foreground">
++                                                {formatFileSize(document.fileSize)}
++                                            </span>
++                                            <Button
++                                                variant="ghost"
++                                                size="icon-xs"
++                                                aria-label={`Remove ${document.fileName}`}
++                                                onClick={() => {
++                                                    setDocuments((previous) =>
++                                                        previous.filter((item) => item.id !== document.id),
++                                                    );
++                                                    setIsDirty(true);
++                                                }}
++                                            >
++                                                <X />
++                                            </Button>
++                                        </li>
++                                    ))}
++                                </ul>
++                            )}
++                            <p className="mt-2 text-xs text-muted-foreground">
++                                Files: PDF, DOC, DOCX. Images: PNG, JPG, WebP. Up to 4 MB each.
++                            </p>
++                        </div>
++                    </div>
++                </div>
++            </Dialog>
++
++            <ConfirmSubmitDialog
++                open={isLeaving}
++                onOpenChange={setIsLeaving}
++                onConfirm={onClose}
++                title="Close without saving?"
++                description="What you have written will be lost."
++                confirmText="Close"
++            />
++        </>
++    );
++}
+diff --git a/components/shared/announcements/announcement-details-dialog.tsx b/components/shared/announcements/announcement-details-dialog.tsx
+new file mode 100644
+index 0000000..3d18656
+--- /dev/null
++++ b/components/shared/announcements/announcement-details-dialog.tsx
+@@ -0,0 +1,165 @@
++"use client";
++
++import { useState } from "react";
++import { Download, FileText, Loader2, PenLine } from "lucide-react";
++import { toast } from "sonner";
++
++import ConfirmSubmitDialog from "@/components/shared/ConfirmSubmitDialog";
++import ReviewNotice from "@/components/shared/result-review/review-notice";
++import { Button } from "@/components/ui/button";
++import { Dialog, DialogHeader, DialogTitle } from "@/components/ui/dialog";
++import {
++    useAnnouncement,
++    useDownloadAnnouncementFile,
++    useWithdrawAnnouncement,
++} from "@/hooks/announcement.hook";
++import { AUTHORITY_LABELS, getAudience } from "@/lib/announcement.utils";
++import { formatFileSize } from "@/lib/chat.upload";
++import { formatDateTime } from "@/lib/formateDate";
++import { getApiError } from "@/lib/profile.utils";
++import type { IAnnouncementAttachment, IAnnouncementDetails } from "@/types/announcement.types";
++import AnnouncementStatusBadge from "./announcement-status-badge";
++import ApprovalHistory from "./approval-history";
++import DecisionActions from "./decision-actions";
++
++function AttachmentButton({ attachment }: { attachment: IAnnouncementAttachment }) {
++    const { mutateAsync: download, isPending } = useDownloadAnnouncementFile();
++
++    const handleDownload = async () => {
++        try {
++            const url = URL.createObjectURL(await download(attachment.id));
++            const link = document.createElement("a");
++            link.href = url;
++            link.download = attachment.fileName;
++            link.click();
++            setTimeout(() => URL.revokeObjectURL(url), 1000);
++        } catch {
++            // The error is a blob here, so there is no message to read
++            toast.error("The file could not be downloaded. Please try again.");
++        }
++    };
++
++    return (
++        <button
++            type="button"
++            disabled={isPending}
++            onClick={() => void handleDownload()}
++            className="flex w-full cursor-pointer items-center gap-3 rounded-lg border bg-card px-3 py-2.5 text-left text-sm transition outline-none hover:border-primary/50 hover:bg-secondary focus-visible:ring-[3px] focus-visible:ring-ring/40 disabled:opacity-60"
++        >
++            <FileText className="size-4 shrink-0 text-primary" />
++            <span className="min-w-0 flex-1 truncate font-medium">{attachment.fileName}</span>
++            <span className="text-xs whitespace-nowrap text-muted-foreground">
++                {formatFileSize(attachment.fileSize)}
++            </span>
++            {isPending ? <Loader2 className="size-4 animate-spin" /> : <Download className="size-4" />}
++        </button>
++    );
++}
++
++interface Props {
++    id: string;
++    onEdit: (announcement: IAnnouncementDetails) => void;
++    onClose: () => void;
++}
++
++/** The whole announcement; authors and approvers also get their actions here */
++export default function AnnouncementDetailsDialog({ id, onEdit, onClose }: Props) {
++    const [isWithdrawing, setIsWithdrawing] = useState(false);
++    const { data, isPending, error } = useAnnouncement(id);
++    const { mutateAsync: withdraw, isPending: isWithdrawPending } = useWithdrawAnnouncement();
++
++    const handleWithdraw = async () => {
++        try {
++            await withdraw(id);
++            toast.success("Announcement withdrawn.");
++            onClose();
++        } catch (withdrawError) {
++            toast.error(getApiError(withdrawError));
++        }
++    };
++
++    const hasActions = data && (data.can.decide || data.can.edit || data.can.withdraw);
++
++    return (
++        <>
++            <Dialog
++                isOpen
++                onOpenChange={(open) => {
++                    if (!open) onClose();
++                }}
++                className="max-h-[90dvh] overflow-y-auto sm:max-w-3xl"
++            >
++                <DialogHeader className="pr-12">
++                    <DialogTitle className="leading-snug">
++                        {data?.title ?? (error ? "Announcement not available" : "Loading...")}
++                    </DialogTitle>
++                    {data && (
++                        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-muted-foreground">
++                            <span className="rounded-full bg-secondary px-2.5 py-1 font-semibold text-secondary-foreground">
++                                {getAudience(data)}
++                            </span>
++                            {data.approvals && <AnnouncementStatusBadge status={data.status} />}
++                            <span>
++                                {data.author.name}, {AUTHORITY_LABELS[data.author.postedAs]}
++                            </span>
++                            <span>{formatDateTime(data.publishedAt ?? data.createdAt)}</span>
++                        </div>
++                    )}
++                </DialogHeader>
++
++                {isPending && <div className="h-40 animate-pulse rounded-xl bg-muted" />}
++                {error && <ReviewNotice tone="error">{getApiError(error)}</ReviewNotice>}
++
++                {data && (
++                    <div className="space-y-5">
++                        {data.content && (
++                            // Cleaned by the backend when it was saved (announcement.content.ts)
++                            <div className="rich-text" dangerouslySetInnerHTML={{ __html: data.content }} />
++                        )}
++
++                        {data.attachments.length > 0 && (
++                            <section aria-label="Files" className="grid gap-2 sm:grid-cols-2">
++                                {data.attachments.map((attachment) => (
++                                    <AttachmentButton key={attachment.id} attachment={attachment} />
++                                ))}
++                            </section>
++                        )}
++
++                        {!!data.approvals?.length && <ApprovalHistory steps={data.approvals} />}
++
++                        {hasActions && (
++                            <div className="flex flex-wrap justify-end gap-3 border-t pt-4">
++                                {data.can.withdraw && (
++                                    <Button
++                                        variant="danger"
++                                        className="sm:mr-auto"
++                                        onClick={() => setIsWithdrawing(true)}
++                                    >
++                                        Withdraw
++                                    </Button>
++                                )}
++                                {data.can.edit && (
++                                    <Button onClick={() => onEdit(data)}>
++                                        <PenLine />
++                                        Edit and resubmit
++                                    </Button>
++                                )}
++                                {data.can.decide && <DecisionActions announcement={data} onDecided={onClose} />}
++                            </div>
++                        )}
++                    </div>
++                )}
++            </Dialog>
++
++            <ConfirmSubmitDialog
++                open={isWithdrawing}
++                onOpenChange={setIsWithdrawing}
++                onConfirm={handleWithdraw}
++                isLoading={isWithdrawPending}
++                title="Withdraw this announcement?"
++                description="Nobody will see it any more. This can't be undone, but you can post a new one."
++                confirmText="Withdraw"
++            />
++        </>
++    );
++}
+diff --git a/components/shared/announcements/announcement-status-badge.tsx b/components/shared/announcements/announcement-status-badge.tsx
+new file mode 100644
+index 0000000..db7805b
+--- /dev/null
++++ b/components/shared/announcements/announcement-status-badge.tsx
+@@ -0,0 +1,11 @@
++import { ANNOUNCEMENT_STATUS } from "@/lib/announcement.utils";
++import type { AnnouncementStatus } from "@/types/announcement.types";
++
++export default function AnnouncementStatusBadge({ status }: { status: AnnouncementStatus }) {
++    const { label, className } = ANNOUNCEMENT_STATUS[status];
++    return (
++        <span className={`inline-flex whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold ${className}`}>
++            {label}
++        </span>
++    );
++}
+diff --git a/components/shared/announcements/announcements-page.tsx b/components/shared/announcements/announcements-page.tsx
+new file mode 100644
+index 0000000..bf3ccac
+--- /dev/null
++++ b/components/shared/announcements/announcements-page.tsx
+@@ -0,0 +1,269 @@
++"use client";
++
++import { Suspense, useState } from "react";
++import { Plus } from "lucide-react";
++
++import { DataPagination } from "@/components/shared/customePagination";
++import ReviewNotice from "@/components/shared/result-review/review-notice";
++import { Button } from "@/components/ui/button";
++import { Input } from "@/components/ui/input";
++import {
++    useAnnouncementApprovals,
++    useAnnouncementFeed,
++    useAnnouncementOptions,
++    useMyAnnouncements,
++} from "@/hooks/announcement.hook";
++import { useQueryFilter } from "@/hooks/queries.hook";
++import { ANNOUNCEMENT_STATUS, SCOPE_LABELS } from "@/lib/announcement.utils";
++import { getApiError } from "@/lib/profile.utils";
++import type { IAnnouncementDetails, IAnnouncementList } from "@/types/announcement.types";
++import AnnouncementCard from "./announcement-card";
++import AnnouncementComposer from "./announcement-composer";
++import AnnouncementDetailsDialog from "./announcement-details-dialog";
++
++const selectClass =
++    "h-10 w-full rounded-lg border border-border bg-card px-3 text-sm outline-none focus:ring-2 focus:ring-brand/40 sm:w-56";
++
++type Tab = "feed" | "mine" | "approvals";
++
++interface ListProps {
++    data: IAnnouncementList | undefined;
++    isPending: boolean;
++    isFetching: boolean;
++    error: unknown;
++    emptyText: string;
++    showStatus?: boolean;
++}
++
++function AnnouncementList({ data, isPending, isFetching, error, emptyText, showStatus }: ListProps) {
++    const { updateQuery } = useQueryFilter();
++
++    if (error) return <ReviewNotice tone="error">{getApiError(error)}</ReviewNotice>;
++    if (isPending || !data) return <ReviewNotice tone="neutral">Loading announcements...</ReviewNotice>;
++    // The last item of a later page was just decided: there are still earlier pages
++    if (!data.data.length && !data.meta.total) return <ReviewNotice tone="neutral">{emptyText}</ReviewNotice>;
++
++    return (
++        <div className="space-y-4" aria-busy={isFetching}>
++            {data.data.map((announcement) => (
++                <AnnouncementCard
++                    key={announcement.id}
++                    announcement={announcement}
++                    showStatus={showStatus}
++                    onOpen={() => updateQuery("id", announcement.id)}
++                />
++            ))}
++            <DataPagination totalItems={data.meta.total} itemLabel="announcements" isLoading={isFetching} syncUrl />
++        </div>
++    );
++}
++
++const usePaging = () => {
++    const { getQuery } = useQueryFilter();
++    return { page: Number(getQuery("page")) || 1, limit: Number(getQuery("limit")) || 10 };
++};
++
++function Feed() {
++    const { getQuery, updateQueries } = useQueryFilter();
++    const paging = usePaging();
++    const scope = getQuery("scope");
++    const searchTerm = getQuery("search");
++    const [search, setSearch] = useState(searchTerm);
++    const list = useAnnouncementFeed({
++        ...paging,
++        scope: scope || undefined,
++        searchTerm: searchTerm || undefined,
++    });
++
++    return (
++        <section aria-label="Announcements" className="space-y-4">
++            <form
++                className="flex flex-col gap-3 sm:flex-row"
++                onSubmit={(event) => {
++                    event.preventDefault();
++                    updateQueries({ search, page: null });
++                }}
++            >
++                <Input
++                    type="search"
++                    aria-label="Search announcements"
++                    placeholder="Search announcements"
++                    value={search}
++                    onChange={(event) => {
++                        setSearch(event.target.value);
++                        if (!event.target.value) updateQueries({ search: null, page: null });
++                    }}
++                    className="flex-1"
++                />
++                <select
++                    aria-label="Audience"
++                    value={scope}
++                    onChange={(event) => updateQueries({ scope: event.target.value, page: null })}
++                    className={selectClass}
++                >
++                    <option value="">All announcements</option>
++                    {Object.entries(SCOPE_LABELS).map(([value, label]) => (
++                        <option key={value} value={value}>{label}</option>
++                    ))}
++                </select>
++            </form>
++            <AnnouncementList
++                {...list}
++                emptyText={scope || searchTerm ? "Nothing matches your search." : "There are no announcements yet."}
++            />
++        </section>
++    );
++}
++
++function Mine() {
++    const { getQuery, updateQueries } = useQueryFilter();
++    const status = getQuery("status");
++    const list = useMyAnnouncements({ ...usePaging(), status: status || undefined });
++
++    return (
++        <section aria-label="My posts" className="space-y-4">
++            <select
++                aria-label="Status"
++                value={status}
++                onChange={(event) => updateQueries({ status: event.target.value, page: null })}
++                className={selectClass}
++            >
++                <option value="">Every status</option>
++                {Object.entries(ANNOUNCEMENT_STATUS).map(([value, { label }]) => (
++                    <option key={value} value={value}>{label}</option>
++                ))}
++            </select>
++            <AnnouncementList
++                {...list}
++                showStatus
++                emptyText={status ? "Nothing has this status." : "You have not posted anything yet."}
++            />
++        </section>
++    );
++}
++
++function Approvals() {
++    const { getQuery, updateQueries } = useQueryFilter();
++    const status = getQuery("status") === "DECIDED" ? "DECIDED" : "PENDING";
++    const list = useAnnouncementApprovals({ ...usePaging(), status });
++
++    return (
++        <section aria-label="Approvals" className="space-y-4">
++            <select
++                aria-label="Approval status"
++                value={status}
++                onChange={(event) => updateQueries({ status: event.target.value, page: null })}
++                className={selectClass}
++            >
++                <option value="PENDING">Waiting for me</option>
++                <option value="DECIDED">Decided by me</option>
++            </select>
++            <AnnouncementList
++                {...list}
++                showStatus
++                emptyText={status === "PENDING" ? "Nothing is waiting for your approval." : "No decisions yet."}
++            />
++        </section>
++    );
++}
++
++function Announcements() {
++    const { getQuery, updateQuery, updateQueries } = useQueryFilter();
++    /** An announcement = correct that rejected one */
++    const [composer, setComposer] = useState<"new" | IAnnouncementDetails | null>(null);
++
++    const { data: options } = useAnnouncementOptions();
++    const { data: waiting } = useAnnouncementApprovals({ status: "PENDING", limit: 1 }, !!options?.canApprove);
++
++    const tabs: { value: Tab; label: string; count?: number }[] = [
++        { value: "feed", label: "Announcements" },
++        ...(options?.canPost ? [{ value: "mine" as const, label: "My posts" }] : []),
++        ...(options?.canApprove
++            ? [{ value: "approvals" as const, label: "Approvals", count: waiting?.meta.total }]
++            : []),
++    ];
++    const tab = tabs.find(({ value }) => value === getQuery("tab"))?.value ?? "feed";
++    const openId = getQuery("id");
++
++    return (
++        <main className="mx-auto max-w-5xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
++            <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
++                <div>
++                    <h1 className="text-2xl font-bold tracking-tight text-foreground">Announcements</h1>
++                    <p className="mt-1 text-sm text-muted-foreground">
++                        News from the university, your school and your discipline.
++                    </p>
++                </div>
++                {options?.canPost && (
++                    <Button onClick={() => setComposer("new")}>
++                        <Plus />
++                        New announcement
++                    </Button>
++                )}
++            </div>
++
++            {tabs.length > 1 && (
++                <nav aria-label="Announcement lists" className="flex gap-1 overflow-x-auto border-b">
++                    {tabs.map(({ value, label, count }) => (
++                        <button
++                            key={value}
++                            type="button"
++                            aria-current={tab === value ? "page" : undefined}
++                            onClick={() =>
++                                // Every list has its own filters and pages
++                                updateQueries({
++                                    tab: value === "feed" ? null : value,
++                                    page: null,
++                                    status: null,
++                                    scope: null,
++                                    search: null,
++                                })
++                            }
++                            className="-mb-px flex cursor-pointer items-center gap-2 border-b-2 border-transparent px-4 py-2.5 text-sm font-medium whitespace-nowrap text-muted-foreground outline-none hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset aria-[current=page]:border-brand aria-[current=page]:text-primary"
++                        >
++                            {label}
++                            {!!count && (
++                                <span className="rounded-full bg-highlight px-2 py-0.5 text-xs font-bold text-white">
++                                    {count}
++                                </span>
++                            )}
++                        </button>
++                    ))}
++                </nav>
++            )}
++
++            {tab === "feed" && <Feed />}
++            {tab === "mine" && <Mine />}
++            {tab === "approvals" && <Approvals />}
++
++            {openId && !composer && (
++                <AnnouncementDetailsDialog
++                    key={openId}
++                    id={openId}
++                    onEdit={setComposer}
++                    onClose={() => updateQuery("id", null)}
++                />
++            )}
++            {composer && options && (
++                <AnnouncementComposer
++                    options={options}
++                    rejected={composer === "new" ? undefined : composer}
++                    onClose={() => {
++                        setComposer(null);
++                        if (openId) updateQuery("id", null);
++                    }}
++                />
++            )}
++        </main>
++    );
++}
++
++/** The same page in every portal: the backend decides what each user can do */
++export default function AnnouncementsPage() {
++    // The tab, the filters and the open announcement live in the URL
++    return (
++        <Suspense>
++            <Announcements />
++        </Suspense>
++    );
++}
+diff --git a/components/shared/announcements/approval-history.tsx b/components/shared/announcements/approval-history.tsx
+new file mode 100644
+index 0000000..9d8b4d6
+--- /dev/null
++++ b/components/shared/announcements/approval-history.tsx
+@@ -0,0 +1,49 @@
++import { CheckCircle2, Circle, CircleDashed, Clock3, XCircle, type LucideIcon } from "lucide-react";
++
++import { AUTHORITY_LABELS, DECISION_LABELS, getPost } from "@/lib/announcement.utils";
++import { formatDateTime } from "@/lib/formateDate";
++import type { AnnouncementDecision, IApprovalDecision } from "@/types/announcement.types";
++
++const ICONS: Record<AnnouncementDecision, { icon: LucideIcon; className: string }> = {
++    WAITING: { icon: Circle, className: "text-muted-foreground" },
++    PENDING: { icon: Clock3, className: "text-amber-600" },
++    APPROVED: { icon: CheckCircle2, className: "text-emerald-600" },
++    REJECTED: { icon: XCircle, className: "text-red-600" },
++    SKIPPED: { icon: CircleDashed, className: "text-muted-foreground" },
++};
++
++/** For the author and the approvers, never for recipients */
++export default function ApprovalHistory({ steps }: { steps: IApprovalDecision[] }) {
++    return (
++        <section aria-label="Approval" className="rounded-xl border bg-card p-4">
++            <h3 className="text-sm font-semibold">Approval</h3>
++            <ol className="mt-3 space-y-3">
++                {steps.map((step) => {
++                    const { icon: Icon, className } = ICONS[step.decision];
++                    const isOpen = step.decision === "PENDING" || step.decision === "WAITING";
++
++                    return (
++                        <li key={step.id} className="flex gap-3 text-sm">
++                            <Icon className={`mt-0.5 size-4 shrink-0 ${className}`} />
++                            <div className="min-w-0">
++                                <p className="font-medium">
++                                    {getPost(step)}
++                                    {isOpen && step.approver && ` (${step.approver})`}
++                                </p>
++                                <p className="text-xs leading-5 text-muted-foreground">
++                                    {DECISION_LABELS[step.decision]}
++                                    {step.decidedBy && ` by ${step.decidedBy}`}
++                                    {step.decidedAt && `, ${formatDateTime(step.decidedAt)}`}
++                                    {isOpen &&
++                                        step.standIn &&
++                                        `. The post is vacant, so the ${AUTHORITY_LABELS[step.standIn]} decides`}
++                                </p>
++                                {step.remarks && <p className="mt-1 break-words">“{step.remarks}”</p>}
++                            </div>
++                        </li>
++                    );
++                })}
++            </ol>
++        </section>
++    );
++}
+diff --git a/components/shared/announcements/approval-route.tsx b/components/shared/announcements/approval-route.tsx
+new file mode 100644
+index 0000000..e10e185
+--- /dev/null
++++ b/components/shared/announcements/approval-route.tsx
+@@ -0,0 +1,68 @@
++"use client";
++
++import { CheckCircle2, Loader2, Route } from "lucide-react";
++
++import ReviewNotice from "@/components/shared/result-review/review-notice";
++import { useApprovalRoute } from "@/hooks/announcement.hook";
++import { AUTHORITY_LABELS, getPost } from "@/lib/announcement.utils";
++import { getApiError } from "@/lib/profile.utils";
++import type { IAnnouncementTarget } from "@/types/announcement.types";
++
++/** Shows before saving who has to approve. The backend decides, not this page. */
++export default function ApprovalRoute({ target }: { target: IAnnouncementTarget | null }) {
++    const { data, isPending, error } = useApprovalRoute(target);
++
++    if (!target) {
++        return (
++            <ReviewNotice tone="neutral">Choose who this is for to see who has to approve it.</ReviewNotice>
++        );
++    }
++    if (error) return <ReviewNotice tone="error">{getApiError(error)}</ReviewNotice>;
++    if (isPending) {
++        return (
++            <ReviewNotice tone="neutral">
++                <span className="flex items-center gap-2">
++                    <Loader2 className="size-4 animate-spin" /> Checking who has to approve...
++                </span>
++            </ReviewNotice>
++        );
++    }
++
++    if (!data.steps.length) {
++        return (
++            <ReviewNotice tone="success">
++                <span className="flex items-start gap-2">
++                    <CheckCircle2 className="mt-1 size-4 shrink-0" />
++                    <span>
++                        No approval needed. You post as <strong>{AUTHORITY_LABELS[data.postedAs]}</strong>, so it is
++                        published as soon as you save.
++                    </span>
++                </span>
++            </ReviewNotice>
++        );
++    }
++
++    return (
++        <ReviewNotice tone="warning">
++            <div className="flex items-start gap-2">
++                <Route className="mt-1 size-4 shrink-0" />
++                <div>
++                    <p>
++                        You post as <strong>{AUTHORITY_LABELS[data.postedAs]}</strong>. Nobody sees it until it is
++                        approved by:
++                    </p>
++                    <ol className="mt-1 list-decimal space-y-0.5 pl-5">
++                        {data.steps.map((step) => (
++                            <li key={step.level}>
++                                <strong>{getPost(step)}</strong>
++                                {step.approver && ` (${step.approver})`}
++                                {step.standIn &&
++                                    ` (vacant, so the ${AUTHORITY_LABELS[step.standIn]} decides)`}
++                            </li>
++                        ))}
++                    </ol>
++                </div>
++            </div>
++        </ReviewNotice>
++    );
++}
+diff --git a/components/shared/announcements/decision-actions.tsx b/components/shared/announcements/decision-actions.tsx
+new file mode 100644
+index 0000000..b49d583
+--- /dev/null
++++ b/components/shared/announcements/decision-actions.tsx
+@@ -0,0 +1,90 @@
++"use client";
++
++import { useState } from "react";
++import { CheckCircle2, X } from "lucide-react";
++import { toast } from "sonner";
++
++import ConfirmSubmitDialog from "@/components/shared/ConfirmSubmitDialog";
++import { Button } from "@/components/ui/button";
++import { Textarea } from "@/components/ui/textarea";
++import { useApproveAnnouncement, useRejectAnnouncement } from "@/hooks/announcement.hook";
++import { getAudience } from "@/lib/announcement.utils";
++import { getApiError } from "@/lib/profile.utils";
++import type { IAnnouncementDetails } from "@/types/announcement.types";
++
++interface Props {
++    announcement: IAnnouncementDetails;
++    onDecided: () => void;
++}
++
++/** Approve or reject. Only below the full text, so nobody approves it unread. */
++export default function DecisionActions({ announcement, onDecided }: Props) {
++    const [dialog, setDialog] = useState<"approve" | "reject" | null>(null);
++    const [remarks, setRemarks] = useState("");
++    const { mutateAsync: approve, isPending: isApproving } = useApproveAnnouncement();
++    const { mutateAsync: reject, isPending: isRejecting } = useRejectAnnouncement();
++
++    const { id, revision, approvals } = announcement;
++    const isReject = dialog === "reject";
++    const isLastStep = !approvals?.some((step) => step.decision === "WAITING");
++
++    const handleDecide = async () => {
++        const payload = { id, revision, remarks: remarks.trim() || undefined };
++        try {
++            const { data } = await (isReject ? reject(payload) : approve(payload));
++            toast.success(
++                data.status === "PUBLISHED"
++                    ? "Approved and published."
++                    : data.status === "REJECTED"
++                        ? "Announcement rejected."
++                        : "Approved and sent to the next approver.",
++            );
++            onDecided();
++        } catch (error) {
++            setDialog(null);
++            toast.error(getApiError(error));
++        }
++    };
++
++    return (
++        <>
++            <Button variant="outline" onClick={() => setDialog("reject")}>
++                <X />
++                Reject
++            </Button>
++            <Button onClick={() => setDialog("approve")}>
++                <CheckCircle2 />
++                Approve
++            </Button>
++
++            <ConfirmSubmitDialog
++                open={dialog !== null}
++                onOpenChange={(open) => {
++                    if (!open) setDialog(null);
++                }}
++                onConfirm={handleDecide}
++                isLoading={isApproving || isRejecting}
++                title={isReject ? "Reject this announcement?" : "Approve this announcement?"}
++                description={
++                    isReject
++                        ? "Nobody else will see it. The author can correct it and submit it again."
++                        : isLastStep
++                            ? `It is published at once. Audience: ${getAudience(announcement)}.`
++                            : "It goes to the next approver and is not published yet."
++                }
++                confirmText={isReject ? "Reject" : "Approve"}
++            >
++                <label className="block text-sm font-medium">
++                    {isReject ? "Reason" : "Note"}{" "}
++                    <span className="font-normal text-muted-foreground">(optional, shown to the author)</span>
++                    <Textarea
++                        value={remarks}
++                        maxLength={500}
++                        onChange={(event) => setRemarks(event.target.value)}
++                        className="mt-2 font-normal"
++                    />
++                </label>
++            </ConfirmSubmitDialog>
++        </>
++    );
++}
+diff --git a/components/shared/announcements/latest-announcements-card.tsx b/components/shared/announcements/latest-announcements-card.tsx
+new file mode 100644
+index 0000000..f1a17e0
+--- /dev/null
++++ b/components/shared/announcements/latest-announcements-card.tsx
+@@ -0,0 +1,59 @@
++"use client";
++
++import Link from "next/link";
++import { ArrowUpRight, Megaphone } from "lucide-react";
++
++import ButtonLink from "@/components/shared/ButtonLink";
++import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
++import { useAnnouncementFeed } from "@/hooks/announcement.hook";
++import { getAudience } from "@/lib/announcement.utils";
++import { formatDay } from "@/lib/formateDate";
++
++/** The newest three on a dashboard. `href` is the portal's announcements page. */
++export default function LatestAnnouncementsCard({ href }: { href: string }) {
++    const { data, isPending, error } = useAnnouncementFeed({ limit: 3 });
++
++    return (
++        <Card>
++            <CardHeader className="flex flex-row items-center justify-between">
++                <CardTitle className="text-base text-foreground">Announcements</CardTitle>
++                <Megaphone size={19} className="text-primary" />
++            </CardHeader>
++            <CardContent className="space-y-4">
++                {isPending &&
++                    [0, 1, 2].map((i) => <div key={i} className="h-16 animate-pulse rounded-lg bg-muted" />)}
++                {error && (
++                    <p className="text-sm text-muted-foreground">The announcements could not be loaded.</p>
++                )}
++                {data && !data.data.length && (
++                    <p className="text-sm text-muted-foreground">There are no announcements yet.</p>
++                )}
++
++                {data?.data.map((announcement) => (
++                    <Link
++                        key={announcement.id}
++                        href={`${href}?id=${announcement.id}`}
++                        className="group flex gap-3 rounded-lg outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40"
++                    >
++                        <span className="mt-1 h-9 w-1 shrink-0 rounded-full bg-brand" />
++                        <span className="min-w-0 flex-1">
++                            <span className="block text-sm leading-5 font-semibold text-foreground group-hover:text-primary">
++                                {announcement.title}
++                            </span>
++                            <span className="mt-1 line-clamp-2 text-xs leading-5 text-muted-foreground">
++                                {announcement.excerpt}
++                            </span>
++                            <span className="mt-1 block text-[11px] text-muted-foreground">
++                                {getAudience(announcement)} · {formatDay(announcement.publishedAt ?? "")}
++                            </span>
++                        </span>
++                    </Link>
++                ))}
++
++                <ButtonLink href={href} variant="outline" className="w-full">
++                    View all <ArrowUpRight />
++                </ButtonLink>
++            </CardContent>
++        </Card>
++    );
++}
+diff --git a/components/shared/announcements/link-form.tsx b/components/shared/announcements/link-form.tsx
+new file mode 100644
+index 0000000..617498c
+--- /dev/null
++++ b/components/shared/announcements/link-form.tsx
+@@ -0,0 +1,83 @@
++"use client";
++
++import { useState } from "react";
++import type { ChainedCommands, Editor } from "@tiptap/react";
++
++import { Button } from "@/components/ui/button";
++import { Input } from "@/components/ui/input";
++
++const SCHEME = /^(https?:|mailto:|tel:)/i;
++
++/** "ku.ac.bd" -> "https://ku.ac.bd", null when it is not an address */
++const toUrl = (value: string) => {
++    const text = value.trim();
++    const url = SCHEME.test(text) ? text : `https://${text}`;
++    return text && !/\s/.test(text) && URL.canParse(url) ? url : null;
++};
++
++interface Props {
++    editor: Editor;
++    /** Starts a change in the text */
++    run: () => ChainedCommands;
++    onDone: () => void;
++}
++
++/** Adds, changes or removes the link at the cursor */
++export default function LinkForm({ editor, run, onDone }: Props) {
++    const current = (editor.getAttributes("link").href as string | undefined) ?? "";
++    const [value, setValue] = useState(current);
++    const url = toUrl(value);
++
++    const save = () => {
++        if (!url) return;
++        const chain = run().extendMarkRange("link");
++
++        if (editor.state.selection.empty && !current) {
++            // Nothing is selected, so the address becomes the text
++            chain
++                .insertContent({ type: "text", text: value.trim(), marks: [{ type: "link", attrs: { href: url } }] })
++                .run();
++        } else {
++            chain.setLink({ href: url }).run();
++        }
++        onDone();
++    };
++
++    return (
++        <form
++            className="space-y-3"
++            onSubmit={(event) => {
++                event.preventDefault();
++                save();
++            }}
++        >
++            <label className="block text-sm font-medium">
++                Web address
++                <Input
++                    autoFocus
++                    value={value}
++                    onChange={(event) => setValue(event.target.value)}
++                    placeholder="https://ku.ac.bd"
++                    className="mt-1.5 font-normal"
++                />
++            </label>
++            <div className="flex justify-end gap-2">
++                {current && (
++                    <Button
++                        variant="danger"
++                        size="sm"
++                        onClick={() => {
++                            run().extendMarkRange("link").unsetLink().run();
++                            onDone();
++                        }}
++                    >
++                        Remove
++                    </Button>
++                )}
++                <Button type="submit" size="sm" isDisabled={!url}>
++                    {current ? "Change" : "Add link"}
++                </Button>
++            </div>
++        </form>
++    );
++}
+diff --git a/components/shared/announcements/rich-text-editor.tsx b/components/shared/announcements/rich-text-editor.tsx
+new file mode 100644
+index 0000000..f4a3d94
+--- /dev/null
++++ b/components/shared/announcements/rich-text-editor.tsx
+@@ -0,0 +1,150 @@
++"use client";
++
++import { useState } from "react";
++import Image from "@tiptap/extension-image";
++import { TableKit } from "@tiptap/extension-table";
++import TextAlign from "@tiptap/extension-text-align";
++import { Color, TextStyle } from "@tiptap/extension-text-style";
++import { Placeholder } from "@tiptap/extensions";
++import { EditorContent, useEditor } from "@tiptap/react";
++import StarterKit from "@tiptap/starter-kit";
++import { toast } from "sonner";
++
++import { useUploadAnnouncementFile } from "@/hooks/announcement.hook";
++import { getFileError } from "@/lib/announcement.upload";
++import { getApiError } from "@/lib/profile.utils";
++import type { IUploadedAttachment } from "@/types/announcement.types";
++import RichTextToolbar from "./rich-text-toolbar";
++
++// The backend accepts exactly what these can produce (announcement.content.ts)
++const extensions = [
++    StarterKit.configure({
++        heading: { levels: [2, 3, 4] },
++        link: { openOnClick: false, defaultProtocol: "https" },
++    }),
++    TextAlign.configure({ types: ["heading", "paragraph"] }),
++    TextStyle,
++    Color,
++    TableKit,
++    Image,
++    Placeholder.configure({ placeholder: "Text body" }),
++];
++
++/** Images copied from other sites stay behind; ours are uploaded with a button */
++const dropForeignImages = (html: string) =>
++    html.replace(/<img\b[^>]*>/gi, (tag) => (tag.includes('src="https://res.cloudinary.com/') ? tag : ""));
++
++interface Props {
++    initialContent: string;
++    onChange: (html: string) => void;
++    onDocument: (document: IUploadedAttachment) => void;
++    /** How many more documents can be attached */
++    documentsLeft: number;
++    onUploadingChange: (isUploading: boolean) => void;
++}
++
++export default function RichTextEditor({
++    initialContent,
++    onChange,
++    onDocument,
++    documentsLeft,
++    onUploadingChange,
++}: Props) {
++    /** The HTML while it is edited by hand, null = normal view */
++    const [code, setCode] = useState<string | null>(null);
++    const [isUploading, setIsUploading] = useState(false);
++    const { mutateAsync: upload } = useUploadAnnouncementFile();
++
++    const editor = useEditor({
++        extensions,
++        content: initialContent,
++        immediatelyRender: false, // Next.js renders on the server first
++        editorProps: {
++            attributes: {
++                class: "rich-text min-h-56 px-4 py-3",
++                role: "textbox",
++                "aria-multiline": "true",
++                "aria-label": "Text block content",
++            },
++            transformPastedHTML: dropForeignImages,
++        },
++        onUpdate: ({ editor: current }) => onChange(current.isEmpty ? "" : current.getHTML()),
++    });
++
++    if (!editor) return <div className="h-80 animate-pulse rounded-lg border bg-card" />;
++
++    const uploadAll = async (
++        files: File[],
++        kind: "document" | "image",
++        onUploaded: (file: IUploadedAttachment) => void,
++    ) => {
++        setIsUploading(true);
++        onUploadingChange(true);
++
++        for (const file of files) {
++            const problem = getFileError(file, kind);
++            if (problem) {
++                toast.error(problem);
++                continue;
++            }
++            try {
++                onUploaded((await upload(file)).data);
++            } catch (error) {
++                toast.error(getApiError(error, `"${file.name}" could not be uploaded.`));
++            }
++        }
++
++        setIsUploading(false);
++        onUploadingChange(false);
++    };
++
++    const handleFiles = (files: File[]) => {
++        if (files.length > documentsLeft) {
++            toast.error(`Only ${documentsLeft} more files can be attached.`);
++            return;
++        }
++        void uploadAll(files, "document", onDocument);
++    };
++
++    const handleImages = (files: File[]) =>
++        void uploadAll(files, "image", ({ fileUrl, fileName }) => {
++            editor.chain().focus().setImage({ src: fileUrl, alt: fileName }).run();
++        });
++
++    const toggleCodeView = () => {
++        if (code === null) {
++            setCode(editor.isEmpty ? "" : editor.getHTML());
++            return;
++        }
++        // The editor keeps only what it knows, so nothing in here can run
++        editor.commands.setContent(code, { emitUpdate: true });
++        setCode(null);
++    };
++
++    return (
++        <div className="overflow-hidden rounded-lg border border-input bg-card focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/25">
++            <RichTextToolbar
++                editor={editor}
++                isCodeView={code !== null}
++                onToggleCodeView={toggleCodeView}
++                isUploading={isUploading}
++                onFiles={handleFiles}
++                onImages={handleImages}
++            />
++            {code === null ? (
++                <EditorContent editor={editor} className="max-h-[45dvh] overflow-y-auto" />
++            ) : (
++                <textarea
++                    aria-label="HTML of the text block"
++                    spellCheck={false}
++                    value={code}
++                    onChange={(event) => {
++                        setCode(event.target.value);
++                        onChange(event.target.value);
++                    }}
++                    className="block h-56 w-full resize-y bg-card px-4 py-3 font-mono text-xs leading-6 outline-none"
++                />
++            )}
++        </div>
++    );
++}
+diff --git a/components/shared/announcements/rich-text-toolbar.tsx b/components/shared/announcements/rich-text-toolbar.tsx
+new file mode 100644
+index 0000000..80a7ae0
+--- /dev/null
++++ b/components/shared/announcements/rich-text-toolbar.tsx
+@@ -0,0 +1,457 @@
++"use client";
++
++import { useRef, type ComponentProps, type ReactNode } from "react";
++import { useEditorState, type Editor } from "@tiptap/react";
++import {
++    AlignCenter,
++    AlignJustify,
++    AlignLeft,
++    AlignRight,
++    Bold,
++    ChevronDown,
++    Code,
++    IndentDecrease,
++    IndentIncrease,
++    Italic,
++    Link2,
++    List,
++    ListOrdered,
++    Omega,
++    Table2,
++    Underline,
++} from "lucide-react";
++import { Button as AriaButton, Dialog as AriaDialog } from "react-aria-components";
++
++import {
++    DropdownMenu,
++    DropdownMenuItem,
++    DropdownMenuSeparator,
++    DropdownMenuTrigger,
++} from "@/components/ui/dropdown-menu";
++import { Popover, PopoverTrigger } from "@/components/ui/popover";
++import { IMAGE_ACCEPT, PDF_ACCEPT, WORD_ACCEPT } from "@/lib/announcement.upload";
++import LinkForm from "./link-form";
++
++const COLORS = [
++    { name: "Dark blue", value: "#17364d" },
++    { name: "Blue", value: "#007fae" },
++    { name: "Green", value: "#15803d" },
++    { name: "Orange", value: "#a94d08" },
++    { name: "Red", value: "#dc2626" },
++    { name: "Purple", value: "#7e22ce" },
++    { name: "Grey", value: "#5a6e7e" },
++];
++
++const SPECIAL_CHARACTERS = Array.from("৳€£¥©®™§¶°±×÷≤≥≠≈∞√∑πΩμαβθλ→←↑↓•…–—“”‘’½¼¾²³");
++
++const buttonClass =
++    "inline-flex h-9 min-w-9 cursor-pointer items-center justify-center gap-1.5 px-2.5 text-muted-foreground transition-colors outline-none hover:bg-secondary hover:text-secondary-foreground focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40 aria-expanded:bg-secondary aria-pressed:bg-secondary aria-pressed:text-primary [&_svg]:size-4 [&_svg]:shrink-0";
++
++/** Buttons that belong together share one frame, like in the design */
++function Group({ children }: { children: ReactNode }) {
++    return (
++        <div className="flex divide-x divide-border border border-b-2 border-border bg-card">{children}</div>
++    );
++}
++
++interface ToolProps {
++    label: string;
++    isActive?: boolean;
++    isDisabled?: boolean;
++    onPress: () => void;
++    children: ReactNode;
++}
++
++function Tool({ label, isActive, isDisabled, onPress, children }: ToolProps) {
++    return (
++        <button
++            type="button"
++            title={label}
++            aria-label={label}
++            aria-pressed={isActive}
++            disabled={isDisabled}
++            // Keeps the cursor and the selection in the text
++            onMouseDown={(event) => event.preventDefault()}
++            onClick={onPress}
++            className={buttonClass}
++        >
++            {children}
++        </button>
++    );
++}
++
++/** Opens a menu or a popover */
++function MenuButton({ children, ...props }: ComponentProps<typeof AriaButton> & { children: ReactNode }) {
++    return (
++        <AriaButton {...props} className={`${buttonClass} text-sm italic`}>
++            {children}
++            <ChevronDown className="!size-3" />
++        </AriaButton>
++    );
++}
++
++interface Props {
++    editor: Editor;
++    /** The HTML itself is shown instead of the text */
++    isCodeView: boolean;
++    onToggleCodeView: () => void;
++    isUploading: boolean;
++    onFiles: (files: File[]) => void;
++    onImages: (files: File[]) => void;
++}
++
++export default function RichTextToolbar({
++    editor,
++    isCodeView,
++    onToggleCodeView,
++    isUploading,
++    onFiles,
++    onImages,
++}: Props) {
++    const fileInput = useRef<HTMLInputElement>(null);
++    const imageInput = useRef<HTMLInputElement>(null);
++
++    const state = useEditorState({
++        editor,
++        selector: ({ editor: current }) => ({
++            bold: current.isActive("bold"),
++            italic: current.isActive("italic"),
++            underline: current.isActive("underline"),
++            bulletList: current.isActive("bulletList"),
++            orderedList: current.isActive("orderedList"),
++            link: current.isActive("link"),
++            table: current.isActive("table"),
++            align: ["center", "right", "justify"].find((value) => current.isActive({ textAlign: value })) ?? "left",
++            color: current.getAttributes("textStyle").color as string | undefined,
++            canUndo: current.can().undo(),
++            canRedo: current.can().redo(),
++            canIndent: current.can().sinkListItem("listItem"),
++            canOutdent: current.can().liftListItem("listItem"),
++        }),
++    });
++
++    /**
++     * A menu gives the focus back to its button when it closes. After an action
++     * it belongs in the text, otherwise the next letters are lost.
++     */
++    const lastAction = useRef(0);
++    const returnToText = () => {
++        if (Date.now() - lastAction.current > 500) return;
++        lastAction.current = 0;
++        // After the button has finished handling its own focus event
++        setTimeout(() => editor.commands.focus());
++    };
++
++    const run = () => {
++        lastAction.current = Date.now();
++        return editor.chain().focus();
++    };
++    const locked = isCodeView;
++
++    const chooseFiles = (accept: string) => {
++        if (!fileInput.current) return;
++        fileInput.current.accept = accept;
++        fileInput.current.click();
++    };
++
++    const fileInputProps = (onChoose: (files: File[]) => void) => ({
++        type: "file",
++        multiple: true,
++        hidden: true,
++        onChange: (event: React.ChangeEvent<HTMLInputElement>) => {
++            const files = Array.from(event.target.files ?? []);
++            event.target.value = ""; // the same file can be chosen again
++            if (files.length) onChoose(files);
++        },
++    });
++
++    const formats: Record<string, () => void> = {
++        Paragraph: () => run().setParagraph().run(),
++        "Heading 1": () => run().toggleHeading({ level: 2 }).run(),
++        "Heading 2": () => run().toggleHeading({ level: 3 }).run(),
++        "Heading 3": () => run().toggleHeading({ level: 4 }).run(),
++        Quote: () => run().toggleBlockquote().run(),
++        "Code block": () => run().toggleCodeBlock().run(),
++    };
++
++    const tableActions: Record<string, () => void> = {
++        "Add row below": () => run().addRowAfter().run(),
++        "Add column after": () => run().addColumnAfter().run(),
++        "Delete row": () => run().deleteRow().run(),
++        "Delete column": () => run().deleteColumn().run(),
++        "Header row on or off": () => run().toggleHeaderRow().run(),
++        "Delete table": () => run().deleteTable().run(),
++    };
++
++    return (
++        <div
++            role="toolbar"
++            aria-label="Text formatting"
++            className="flex flex-wrap gap-2 border-b border-border bg-muted p-2"
++        >
++            <Group>
++                <DropdownMenuTrigger>
++                    <MenuButton onFocus={returnToText} isDisabled={locked}>Formats</MenuButton>
++                    <DropdownMenu>
++                        {Object.entries(formats).map(([label, action]) => (
++                            <DropdownMenuItem key={label} onAction={action}>
++                                {label}
++                            </DropdownMenuItem>
++                        ))}
++                    </DropdownMenu>
++                </DropdownMenuTrigger>
++            </Group>
++
++            <Group>
++                {(
++                    [
++                        ["left", "Align left", AlignLeft],
++                        ["center", "Align center", AlignCenter],
++                        ["right", "Align right", AlignRight],
++                        ["justify", "Justify", AlignJustify],
++                    ] as const
++                ).map(([value, label, Icon]) => (
++                    <Tool
++                        key={value}
++                        label={label}
++                        isActive={state.align === value}
++                        isDisabled={locked}
++                        onPress={() => run().setTextAlign(value).run()}
++                    >
++                        <Icon />
++                    </Tool>
++                ))}
++            </Group>
++
++            <Group>
++                <Tool label="Bold" isActive={state.bold} isDisabled={locked} onPress={() => run().toggleBold().run()}>
++                    <Bold />
++                </Tool>
++                <Tool label="Italic" isActive={state.italic} isDisabled={locked} onPress={() => run().toggleItalic().run()}>
++                    <Italic />
++                </Tool>
++                <Tool
++                    label="Underline"
++                    isActive={state.underline}
++                    isDisabled={locked}
++                    onPress={() => run().toggleUnderline().run()}
++                >
++                    <Underline />
++                </Tool>
++            </Group>
++
++            <Group>
++                <PopoverTrigger>
++                    <MenuButton onFocus={returnToText} isDisabled={locked} aria-label="Text color">
++                        <span
++                            className="border-b-[3px] px-0.5 leading-none font-bold not-italic"
++                            style={{ borderColor: state.color ?? "currentColor" }}
++                        >
++                            A
++                        </span>
++                    </MenuButton>
++                    <Popover className="w-auto">
++                        <AriaDialog aria-label="Text color" className="outline-none">
++                            {({ close }) => (
++                                <div className="flex items-center gap-2">
++                                    {COLORS.map(({ name, value }) => (
++                                        <button
++                                            key={value}
++                                            type="button"
++                                            title={name}
++                                            aria-label={name}
++                                            aria-pressed={state.color === value}
++                                            onClick={() => {
++                                                run().setColor(value).run();
++                                                close();
++                                            }}
++                                            style={{ backgroundColor: value }}
++                                            className="size-7 cursor-pointer rounded-full outline-none ring-offset-2 ring-offset-popover focus-visible:ring-2 focus-visible:ring-ring aria-pressed:ring-2 aria-pressed:ring-foreground"
++                                        />
++                                    ))}
++                                    <button
++                                        type="button"
++                                        onClick={() => {
++                                            run().unsetColor().run();
++                                            close();
++                                        }}
++                                        className="cursor-pointer px-2 text-xs font-semibold text-primary"
++                                    >
++                                        Default
++                                    </button>
++                                </div>
++                            )}
++                        </AriaDialog>
++                    </Popover>
++                </PopoverTrigger>
++            </Group>
++
++            <Group>
++                <DropdownMenuTrigger>
++                    <MenuButton onFocus={returnToText} isDisabled={locked}>Edit</MenuButton>
++                    <DropdownMenu>
++                        <DropdownMenuItem isDisabled={!state.canUndo} onAction={() => run().undo().run()}>
++                            Undo
++                        </DropdownMenuItem>
++                        <DropdownMenuItem isDisabled={!state.canRedo} onAction={() => run().redo().run()}>
++                            Redo
++                        </DropdownMenuItem>
++                        <DropdownMenuSeparator />
++                        <DropdownMenuItem onAction={() => run().selectAll().run()}>Select all</DropdownMenuItem>
++                        <DropdownMenuItem onAction={() => run().unsetAllMarks().clearNodes().run()}>
++                            Clear formatting
++                        </DropdownMenuItem>
++                    </DropdownMenu>
++                </DropdownMenuTrigger>
++            </Group>
++
++            <Group>
++                <DropdownMenuTrigger>
++                    <MenuButton onFocus={returnToText} isDisabled={locked} aria-label="Table">
++                        <Table2 />
++                    </MenuButton>
++                    <DropdownMenu>
++                        <DropdownMenuItem
++                            isDisabled={state.table}
++                            onAction={() => run().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()}
++                        >
++                            Insert table (3 × 3)
++                        </DropdownMenuItem>
++                        <DropdownMenuSeparator />
++                        {Object.entries(tableActions).map(([label, action]) => (
++                            <DropdownMenuItem key={label} isDisabled={!state.table} onAction={action}>
++                                {label}
++                            </DropdownMenuItem>
++                        ))}
++                    </DropdownMenu>
++                </DropdownMenuTrigger>
++            </Group>
++
++            <Group>
++                <PopoverTrigger>
++                    <AriaButton
++                        onFocus={returnToText}
++                        aria-label="Link"
++                        aria-pressed={state.link}
++                        isDisabled={locked}
++                        className={buttonClass}
++                    >
++                        <Link2 />
++                    </AriaButton>
++                    <Popover className="w-80">
++                        <AriaDialog aria-label="Link" className="outline-none">
++                            {({ close }) => <LinkForm editor={editor} run={run} onDone={close} />}
++                        </AriaDialog>
++                    </Popover>
++                </PopoverTrigger>
++            </Group>
++
++            <Group>
++                <PopoverTrigger>
++                    <AriaButton
++                        onFocus={returnToText}
++                        aria-label="Special characters"
++                        isDisabled={locked}
++                        className={buttonClass}
++                    >
++                        <Omega />
++                    </AriaButton>
++                    <Popover className="w-80">
++                        <AriaDialog aria-label="Special characters" className="outline-none">
++                            {({ close }) => (
++                                <div className="grid grid-cols-8 gap-1">
++                                    {SPECIAL_CHARACTERS.map((character) => (
++                                        <button
++                                            key={character}
++                                            type="button"
++                                            onClick={() => {
++                                                run().insertContent(character).run();
++                                                close();
++                                            }}
++                                            className="size-8 cursor-pointer rounded-md text-base outline-none hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring"
++                                        >
++                                            {character}
++                                        </button>
++                                    ))}
++                                </div>
++                            )}
++                        </AriaDialog>
++                    </Popover>
++                </PopoverTrigger>
++            </Group>
++
++            <Group>
++                <Tool
++                    label="Bulleted list"
++                    isActive={state.bulletList}
++                    isDisabled={locked}
++                    onPress={() => run().toggleBulletList().run()}
++                >
++                    <List />
++                </Tool>
++                <Tool
++                    label="Numbered list"
++                    isActive={state.orderedList}
++                    isDisabled={locked}
++                    onPress={() => run().toggleOrderedList().run()}
++                >
++                    <ListOrdered />
++                </Tool>
++            </Group>
++
++            <Group>
++                <Tool
++                    label="Indent list item"
++                    isDisabled={locked || !state.canIndent}
++                    onPress={() => run().sinkListItem("listItem").run()}
++                >
++                    <IndentIncrease />
++                </Tool>
++                <Tool
++                    label="Outdent list item"
++                    isDisabled={locked || !state.canOutdent}
++                    onPress={() => run().liftListItem("listItem").run()}
++                >
++                    <IndentDecrease />
++                </Tool>
++            </Group>
++
++            <Group>
++                <Tool label="Code view" isActive={isCodeView} onPress={onToggleCodeView}>
++                    <Code />
++                </Tool>
++            </Group>
++
++            <Group>
++                <DropdownMenuTrigger>
++                    <MenuButton isDisabled={isUploading}>Insert Files</MenuButton>
++                    <DropdownMenu>
++                        <DropdownMenuItem onAction={() => chooseFiles(PDF_ACCEPT)}>PDF (.pdf)</DropdownMenuItem>
++                        <DropdownMenuItem onAction={() => chooseFiles(WORD_ACCEPT)}>
++                            Word (.doc, .docx)
++                        </DropdownMenuItem>
++                    </DropdownMenu>
++                </DropdownMenuTrigger>
++            </Group>
++
++            <Group>
++                <button
++                    type="button"
++                    disabled={locked || isUploading}
++                    onClick={() => imageInput.current?.click()}
++                    className={`${buttonClass} text-sm italic`}
++                >
++                    Insert Images
++                </button>
++            </Group>
++
++            <input ref={fileInput} aria-label="Files to attach" {...fileInputProps(onFiles)} />
++            <input
++                ref={imageInput}
++                aria-label="Images to insert"
++                accept={IMAGE_ACCEPT}
++                {...fileInputProps(onImages)}
++            />
++        </div>
++    );
++}
+diff --git a/components/shared/announcements/target-fields.tsx b/components/shared/announcements/target-fields.tsx
+new file mode 100644
+index 0000000..6c3ff49
+--- /dev/null
++++ b/components/shared/announcements/target-fields.tsx
+@@ -0,0 +1,149 @@
++"use client";
++
++import { SCOPE_LABELS, SCOPES } from "@/lib/announcement.utils";
++import type { AnnouncementScope, IAnnouncementOptions, IAnnouncementTarget } from "@/types/announcement.types";
++
++export interface ITargetValues {
++    scope: AnnouncementScope;
++    admissionSession: string;
++    disciplineId: string;
++    schoolId: string;
++}
++
++const ALL = "ALL";
++const labelClass = "mb-1.5 block text-xs font-semibold text-muted-foreground uppercase";
++const selectClass =
++    "h-10 w-full rounded-lg border border-input bg-card px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/25 disabled:opacity-50";
++
++/** Staff and heads have one discipline and one school, so those are filled in */
++export const getInitialTarget = (options: IAnnouncementOptions): ITargetValues => ({
++    scope: options.disciplines.length ? "DISCIPLINE" : "UNIVERSITY",
++    admissionSession: "",
++    disciplineId: options.disciplines.length === 1 ? options.disciplines[0].id : "",
++    schoolId: options.schools.length === 1 ? options.schools[0].id : "",
++});
++
++/** Only the fields of the chosen scope, null while something is missing */
++export const toTarget = (values: ITargetValues): IAnnouncementTarget | null => {
++    const { scope, admissionSession, disciplineId, schoolId } = values;
++
++    if (scope === "UNIVERSITY") return { scope };
++    if (scope === "SCHOOL") return schoolId ? { scope, schoolId } : null;
++    if (!disciplineId) return null;
++    if (scope === "DISCIPLINE") return { scope, disciplineId };
++    if (!admissionSession) return null;
++
++    return disciplineId === ALL
++        ? { scope, admissionSession }
++        : { scope, admissionSession, disciplineId };
++};
++
++interface Props {
++    options: IAnnouncementOptions;
++    values: ITargetValues;
++    isDisabled: boolean;
++    onChange: (values: ITargetValues) => void;
++}
++
++export default function TargetFields({ options, values, isDisabled, onChange }: Props) {
++    const { scope, disciplineId } = values;
++    const isSession = scope === "ADMISSION_SESSION";
++    const canUseAll = isSession && options.canPostToWholeSession;
++
++    const sessions =
++        disciplineId === ALL
++            ? [...new Set(options.disciplines.flatMap((item) => item.admissionSessions))].sort().reverse()
++            : (options.disciplines.find((item) => item.id === disciplineId)?.admissionSessions ?? []);
++
++    const select = (key: keyof ITargetValues) => ({
++        id: `announcement-${key}`,
++        value: values[key],
++        disabled: isDisabled,
++        className: selectClass,
++    });
++
++    const changeScope = (next: AnnouncementScope) =>
++        onChange({
++            ...values,
++            scope: next,
++            disciplineId: disciplineId === ALL ? "" : disciplineId,
++            admissionSession: "",
++        });
++
++    return (
++        <div className="grid gap-4 sm:grid-cols-3">
++            <div>
++                <label htmlFor="announcement-scope" className={labelClass}>Visible to</label>
++                <select {...select("scope")} onChange={(event) => changeScope(event.target.value as AnnouncementScope)}>
++                    {SCOPES.map((value) => (
++                        <option key={value} value={value}>{SCOPE_LABELS[value]}</option>
++                    ))}
++                </select>
++            </div>
++
++            {(isSession || scope === "DISCIPLINE") && (
++                <div>
++                    <label htmlFor="announcement-disciplineId" className={labelClass}>Discipline</label>
++                    <select
++                        {...select("disciplineId")}
++                        onChange={(event) =>
++                            onChange({ ...values, disciplineId: event.target.value, admissionSession: "" })
++                        }
++                    >
++                        <option value="">Select a discipline</option>
++                        {canUseAll && <option value={ALL}>All disciplines</option>}
++                        {options.disciplines.map(({ id, name }) => (
++                            <option key={id} value={id}>{name}</option>
++                        ))}
++                    </select>
++                </div>
++            )}
++
++            {isSession && (
++                <div>
++                    <label htmlFor="announcement-admissionSession" className={labelClass}>Admission session</label>
++                    <select
++                        {...select("admissionSession")}
++                        disabled={isDisabled || !sessions.length}
++                        onChange={(event) => onChange({ ...values, admissionSession: event.target.value })}
++                    >
++                        <option value="">
++                            {disciplineId && !sessions.length ? "No students yet" : "Select a session"}
++                        </option>
++                        {sessions.map((session) => (
++                            <option key={session} value={session}>{session}</option>
++                        ))}
++                    </select>
++                </div>
++            )}
++
++            {scope === "SCHOOL" && (
++                <div>
++                    <label htmlFor="announcement-schoolId" className={labelClass}>School</label>
++                    <select
++                        {...select("schoolId")}
++                        onChange={(event) => onChange({ ...values, schoolId: event.target.value })}
++                    >
++                        <option value="">Select a school</option>
++                        {options.schools.map(({ id, name }) => (
++                            <option key={id} value={id}>{name}</option>
++                        ))}
++                    </select>
++                </div>
++            )}
++        </div>
++    );
++}
++
++/** The audience of a rejected announcement, to start the form with */
++export const toTargetValues = (target: {
++    scope: AnnouncementScope;
++    admissionSession: string | null;
++    discipline: { id: string } | null;
++    school: { id: string } | null;
++}): ITargetValues => ({
++    scope: target.scope,
++    admissionSession: target.admissionSession ?? "",
++    disciplineId: target.discipline?.id ?? (target.scope === "ADMISSION_SESSION" ? ALL : ""),
++    schoolId: target.school?.id ?? "",
++});
+diff --git a/hooks/announcement.hook.ts b/hooks/announcement.hook.ts
+new file mode 100644
+index 0000000..9a4144b
+--- /dev/null
++++ b/hooks/announcement.hook.ts
+@@ -0,0 +1,149 @@
++import {
++  approveAnnouncementApi,
++  createAnnouncementApi,
++  downloadAnnouncementFileApi,
++  getAnnouncementApi,
++  getAnnouncementApprovalsApi,
++  getAnnouncementFeedApi,
++  getAnnouncementOptionsApi,
++  getApprovalRouteApi,
++  getMyAnnouncementsApi,
++  rejectAnnouncementApi,
++  resubmitAnnouncementApi,
++  uploadAnnouncementFileApi,
++  withdrawAnnouncementApi,
++} from "@/api/announcement.api"
++import type {
++  IAnnouncementQuery,
++  IAnnouncementTarget,
++  ISaveAnnouncement,
++} from "@/types/announcement.types"
++import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
++
++/** Everything starts with "announcements", so one invalidation covers all of it */
++export const ANNOUNCEMENT_KEYS = {
++  all: ["announcements"] as const,
++  feed: ["announcements", "feed"] as const,
++  mine: ["announcements", "mine"] as const,
++  approvals: ["announcements", "approvals"] as const,
++  details: ["announcements", "details"] as const,
++  options: ["announcements", "options"] as const,
++  route: ["announcements", "route"] as const,
++}
++
++export function useAnnouncementFeed(query: IAnnouncementQuery) {
++  return useQuery({
++    queryKey: [...ANNOUNCEMENT_KEYS.feed, query],
++    queryFn: async () => (await getAnnouncementFeedApi(query)).data,
++    placeholderData: (previousData) => previousData,
++    retry: false,
++  })
++}
++
++export function useMyAnnouncements(query: IAnnouncementQuery) {
++  return useQuery({
++    queryKey: [...ANNOUNCEMENT_KEYS.mine, query],
++    queryFn: async () => (await getMyAnnouncementsApi(query)).data,
++    placeholderData: (previousData) => previousData,
++    retry: false,
++  })
++}
++
++export function useAnnouncementApprovals(
++  query: IAnnouncementQuery,
++  enabled = true
++) {
++  return useQuery({
++    queryKey: [...ANNOUNCEMENT_KEYS.approvals, query],
++    queryFn: async () => (await getAnnouncementApprovalsApi(query)).data,
++    placeholderData: (previousData) => previousData,
++    enabled,
++    retry: false,
++  })
++}
++
++export function useAnnouncement(id: string) {
++  return useQuery({
++    queryKey: [...ANNOUNCEMENT_KEYS.details, id],
++    queryFn: async () => (await getAnnouncementApi(id)).data,
++    enabled: !!id,
++    retry: false,
++  })
++}
++
++/** What the user may do, and the audiences they may post to */
++export function useAnnouncementOptions() {
++  return useQuery({
++    queryKey: ANNOUNCEMENT_KEYS.options,
++    queryFn: async () => (await getAnnouncementOptionsApi()).data,
++    retry: false,
++  })
++}
++
++/** Who has to approve. null = the audience is not chosen yet */
++export function useApprovalRoute(target: IAnnouncementTarget | null) {
++  return useQuery({
++    queryKey: [...ANNOUNCEMENT_KEYS.route, target],
++    queryFn: async () =>
++      (await getApprovalRouteApi(target as IAnnouncementTarget)).data,
++    enabled: !!target,
++    retry: false,
++  })
++}
++
++/** Refetches after a failure too: it usually means someone else was faster */
++function useAnnouncementInvalidation() {
++  const queryClient = useQueryClient()
++
++  return () =>
++    queryClient.invalidateQueries({ queryKey: ANNOUNCEMENT_KEYS.all })
++}
++
++/** Creates one, or submits a rejected one again when there is an id */
++export function useSaveAnnouncement(rejectedId?: string) {
++  const invalidate = useAnnouncementInvalidation()
++
++  return useMutation({
++    mutationFn: (payload: ISaveAnnouncement) =>
++      rejectedId
++        ? resubmitAnnouncementApi(rejectedId, payload)
++        : createAnnouncementApi(payload),
++    onSettled: invalidate,
++  })
++}
++
++export function useApproveAnnouncement() {
++  const invalidate = useAnnouncementInvalidation()
++
++  return useMutation({
++    mutationFn: approveAnnouncementApi,
++    onSettled: invalidate,
++  })
++}
++
++export function useRejectAnnouncement() {
++  const invalidate = useAnnouncementInvalidation()
++
++  return useMutation({
++    mutationFn: rejectAnnouncementApi,
++    onSettled: invalidate,
++  })
++}
++
++export function useWithdrawAnnouncement() {
++  const invalidate = useAnnouncementInvalidation()
++
++  return useMutation({
++    mutationFn: withdrawAnnouncementApi,
++    onSettled: invalidate,
++  })
++}
++
++/** Nothing to refetch: a file belongs to no announcement until it is saved */
++export function useUploadAnnouncementFile() {
++  return useMutation({ mutationFn: uploadAnnouncementFileApi })
++}
++
++export function useDownloadAnnouncementFile() {
++  return useMutation({ mutationFn: downloadAnnouncementFileApi })
++}
+diff --git a/lib/announcement.upload.ts b/lib/announcement.upload.ts
+new file mode 100644
+index 0000000..7b0ba1e
+--- /dev/null
++++ b/lib/announcement.upload.ts
+@@ -0,0 +1,45 @@
++// Keep in sync with backend/src/modules/announcement/announcement.upload.ts
++const MAX_FILE_SIZE = 4 * 1024 * 1024
++export const MAX_DOCUMENTS = 10
++
++type FileKind = "document" | "image"
++
++const MIME_TYPES: Record<FileKind, Record<string, string>> = {
++  document: {
++    pdf: "application/pdf",
++    doc: "application/msword",
++    docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
++  },
++  image: {
++    png: "image/png",
++    jpg: "image/jpeg",
++    jpeg: "image/jpeg",
++    webp: "image/webp",
++  },
++}
++
++/** Values for <input accept> */
++export const PDF_ACCEPT = ".pdf"
++export const WORD_ACCEPT = ".doc,.docx"
++export const IMAGE_ACCEPT = ".png,.jpg,.jpeg,.webp"
++
++/** Error message, or null when the file can be uploaded */
++export function getFileError(file: File, kind: FileKind) {
++  const extension = file.name.split(".").pop()?.toLowerCase() ?? ""
++  const mimeType = MIME_TYPES[kind][extension]
++
++  if (!mimeType) {
++    return kind === "document"
++      ? `"${file.name}" is not a PDF, DOC or DOCX file.`
++      : `"${file.name}" is not a PNG, JPG or WebP image.`
++  }
++  // Some computers don't know the type; the backend checks the content anyway
++  if (file.type && file.type.toLowerCase() !== mimeType) {
++    return `"${file.name}" does not look like a valid .${extension} file.`
++  }
++  if (!file.size) return `"${file.name}" is empty.`
++  if (file.size > MAX_FILE_SIZE) {
++    return `"${file.name}" is too large. The maximum is 4 MB.`
++  }
++  return null
++}
+diff --git a/lib/announcement.utils.ts b/lib/announcement.utils.ts
+new file mode 100644
+index 0000000..1fb3dff
+--- /dev/null
++++ b/lib/announcement.utils.ts
+@@ -0,0 +1,73 @@
++import type {
++  AnnouncementAuthority,
++  AnnouncementDecision,
++  AnnouncementScope,
++  AnnouncementStatus,
++  IAnnouncement,
++  IApprovalStep,
++} from "@/types/announcement.types"
++
++export const SCOPE_LABELS: Record<AnnouncementScope, string> = {
++  ADMISSION_SESSION: "Admission session",
++  DISCIPLINE: "Discipline",
++  SCHOOL: "School",
++  UNIVERSITY: "University",
++}
++
++export const SCOPES = Object.keys(SCOPE_LABELS) as AnnouncementScope[]
++
++export const AUTHORITY_LABELS: Record<AnnouncementAuthority, string> = {
++  STAFF: "Staff",
++  DISCIPLINE_HEAD: "Discipline Head",
++  SCHOOL_DEAN: "School Dean",
++  SUPER_ADMIN: "Super Admin",
++}
++
++export const ANNOUNCEMENT_STATUS: Record<
++  AnnouncementStatus,
++  { label: string; className: string }
++> = {
++  PENDING_APPROVAL: {
++    label: "Waiting for approval",
++    className: "bg-amber-100 text-amber-800",
++  },
++  PUBLISHED: {
++    label: "Published",
++    className: "bg-emerald-100 text-emerald-700",
++  },
++  REJECTED: { label: "Rejected", className: "bg-red-100 text-red-700" },
++  WITHDRAWN: {
++    label: "Withdrawn",
++    className: "bg-muted text-muted-foreground",
++  },
++}
++
++export const DECISION_LABELS: Record<AnnouncementDecision, string> = {
++  WAITING: "Next",
++  PENDING: "Waiting for a decision",
++  APPROVED: "Approved",
++  REJECTED: "Rejected",
++  SKIPPED: "Not needed",
++}
++
++/** "Session 2025-2026 · Computer Science and Engineering Discipline" */
++export function getAudience(
++  announcement: Pick<
++    IAnnouncement,
++    "scope" | "admissionSession" | "discipline" | "school"
++  >
++) {
++  const { scope, admissionSession, discipline, school } = announcement
++
++  if (scope === "UNIVERSITY") return "Whole university"
++  if (scope === "SCHOOL") return school?.name ?? SCOPE_LABELS.SCHOOL
++  if (scope === "DISCIPLINE") return discipline?.name ?? SCOPE_LABELS.DISCIPLINE
++  return `Session ${admissionSession} · ${discipline?.name ?? "All disciplines"}`
++}
++
++/** "School Dean, Life Science School" */
++export function getPost({ level, place }: IApprovalStep) {
++  return place
++    ? `${AUTHORITY_LABELS[level]}, ${place}`
++    : AUTHORITY_LABELS[level]
++}
+diff --git a/package-lock.json b/package-lock.json
+index 0d11b07..4a62e66 100644
+--- a/package-lock.json
++++ b/package-lock.json
+@@ -13,6 +13,14 @@
+         "@google/genai": "^3.7.0",
+         "@tanstack/react-form": "^1.33.5",
+         "@tanstack/react-query": "^5.104.5",
++        "@tiptap/extension-image": "^3.35.3",
++        "@tiptap/extension-table": "^3.35.3",
++        "@tiptap/extension-text-align": "^3.35.3",
++        "@tiptap/extension-text-style": "^3.35.3",
++        "@tiptap/extensions": "^3.35.3",
++        "@tiptap/pm": "^3.35.3",
++        "@tiptap/react": "^3.35.3",
++        "@tiptap/starter-kit": "^3.35.3",
+         "class-variance-authority": "^0.7.1",
+         "cn": "^0.5.0",
+         "date-fns": "^4.4.0",
+@@ -2607,6 +2615,489 @@
+         "url": "https://github.com/sponsors/tannerlinsley"
+       }
+     },
++    "node_modules/@tiptap/core": {
++      "version": "3.35.3",
++      "resolved": "https://registry.npmjs.org/@tiptap/core/-/core-3.35.3.tgz",
++      "integrity": "sha512-19yPUOZOP9lw3Jyok97qTHFM4mFgan7RoNmT8HXo4aPiH66opOzTSPDMwKhCkUBnDuS5/GEH9kjD8E8AFThXRQ==",
++      "license": "MIT",
++      "funding": {
++        "type": "github",
++        "url": "https://github.com/sponsors/ueberdosis"
++      },
++      "peerDependencies": {
++        "@tiptap/pm": "3.35.3"
++      }
++    },
++    "node_modules/@tiptap/extension-blockquote": {
++      "version": "3.35.3",
++      "resolved": "https://registry.npmjs.org/@tiptap/extension-blockquote/-/extension-blockquote-3.35.3.tgz",
++      "integrity": "sha512-qkdphFSgYENgiBF1o8YQ514b70v7Dj5DC7eZXInnkxORl76iKBc0Oz2/Hqj3JfLsAJR1dqwVRAwo/s5j6P26LA==",
++      "license": "MIT",
++      "funding": {
++        "type": "github",
++        "url": "https://github.com/sponsors/ueberdosis"
++      },
++      "peerDependencies": {
++        "@tiptap/core": "3.35.3",
++        "@tiptap/pm": "3.35.3"
++      }
++    },
++    "node_modules/@tiptap/extension-bold": {
++      "version": "3.35.3",
++      "resolved": "https://registry.npmjs.org/@tiptap/extension-bold/-/extension-bold-3.35.3.tgz",
++      "integrity": "sha512-462Ltz2x7UarED5Zr+mKc4oa4Jk6UrPsPdjvv0RrnhGwvIc76cLULMojZFfuagPXeIGjAGV5boRWmeSVNr1ggA==",
++      "license": "MIT",
++      "funding": {
++        "type": "github",
++        "url": "https://github.com/sponsors/ueberdosis"
++      },
++      "peerDependencies": {
++        "@tiptap/core": "3.35.3"
++      }
++    },
++    "node_modules/@tiptap/extension-bubble-menu": {
++      "version": "3.35.3",
++      "resolved": "https://registry.npmjs.org/@tiptap/extension-bubble-menu/-/extension-bubble-menu-3.35.3.tgz",
++      "integrity": "sha512-U7PSIwF7g/S/IjaxffPixFXch5amy0vrusM8E8Mb4hjJeLbT/ONv0R3Q+rj+3Woql7wcD6DE3kAAM/gY1jwM3A==",
++      "license": "MIT",
++      "optional": true,
++      "dependencies": {
++        "@floating-ui/dom": "^1.0.0"
++      },
++      "funding": {
++        "type": "github",
++        "url": "https://github.com/sponsors/ueberdosis"
++      },
++      "peerDependencies": {
++        "@tiptap/core": "3.35.3",
++        "@tiptap/pm": "3.35.3"
++      }
++    },
++    "node_modules/@tiptap/extension-bullet-list": {
++      "version": "3.35.3",
++      "resolved": "https://registry.npmjs.org/@tiptap/extension-bullet-list/-/extension-bullet-list-3.35.3.tgz",
++      "integrity": "sha512-BAFJVagHT/SOLi/7qWQCpS6urOD3+ZvccKVOZ7YEBD9bmYE8MqtRDCu274J/WefTxHtiM1NzmHICnA/OFyFevg==",
++      "license": "MIT",
++      "funding": {
++        "type": "github",
++        "url": "https://github.com/sponsors/ueberdosis"
++      },
++      "peerDependencies": {
++        "@tiptap/extension-list": "3.35.3"
++      }
++    },
++    "node_modules/@tiptap/extension-code": {
++      "version": "3.35.3",
++      "resolved": "https://registry.npmjs.org/@tiptap/extension-code/-/extension-code-3.35.3.tgz",
++      "integrity": "sha512-EHo7wJ0Jlzf/4pmBRtzB22F2cPshuzinZdIwPaezUq+em7JWLDjHewYH2tKg+nyph5QvrBLBrz1OjYt4SVMVjQ==",
++      "license": "MIT",
++      "funding": {
++        "type": "github",
++        "url": "https://github.com/sponsors/ueberdosis"
++      },
++      "peerDependencies": {
++        "@tiptap/core": "3.35.3"
++      }
++    },
++    "node_modules/@tiptap/extension-code-block": {
++      "version": "3.35.3",
++      "resolved": "https://registry.npmjs.org/@tiptap/extension-code-block/-/extension-code-block-3.35.3.tgz",
++      "integrity": "sha512-jRv53z5KjR9OvQSLMhBWGmYcSasAU2DIGCH3B0mAl/YR7dfvooo2djrbbsaV5w2X2uQGge61sXMYsVgseBgP8w==",
++      "license": "MIT",
++      "funding": {
++        "type": "github",
++        "url": "https://github.com/sponsors/ueberdosis"
++      },
++      "peerDependencies": {
++        "@tiptap/core": "3.35.3",
++        "@tiptap/pm": "3.35.3"
++      }
++    },
++    "node_modules/@tiptap/extension-document": {
++      "version": "3.35.3",
++      "resolved": "https://registry.npmjs.org/@tiptap/extension-document/-/extension-document-3.35.3.tgz",
++      "integrity": "sha512-vfWnaRDLfMWyc4L4FeqN9zsbXIXkUVnlpMzJ4bWuwS/awYveYIO1XIMxwpcRNHSdCyfc5DxNcIN1lS5Cny+Vhw==",
++      "license": "MIT",
++      "funding": {
++        "type": "github",
++        "url": "https://github.com/sponsors/ueberdosis"
++      },
++      "peerDependencies": {
++        "@tiptap/core": "3.35.3"
++      }
++    },
++    "node_modules/@tiptap/extension-dropcursor": {
++      "version": "3.35.3",
++      "resolved": "https://registry.npmjs.org/@tiptap/extension-dropcursor/-/extension-dropcursor-3.35.3.tgz",
++      "integrity": "sha512-H8LJSLc/ytGH50Dv09hYILe6Dbjkw2lqtgA89SPodS8MFcZhfESWF7vS/ymxYU8bYl53o3/jrCLaO+hC9hz+fQ==",
++      "license": "MIT",
++      "funding": {
++        "type": "github",
++        "url": "https://github.com/sponsors/ueberdosis"
++      },
++      "peerDependencies": {
++        "@tiptap/extensions": "3.35.3"
++      }
++    },
++    "node_modules/@tiptap/extension-floating-menu": {
++      "version": "3.35.3",
++      "resolved": "https://registry.npmjs.org/@tiptap/extension-floating-menu/-/extension-floating-menu-3.35.3.tgz",
++      "integrity": "sha512-Lu8Y91DPQ8VwuoGmyB3eNOFRQVKEBNoIN+oEjLtCgp/FwYbredTpWxYRFUYTpWP5gdyd2dSPBO9v5slE25Ly0w==",
++      "license": "MIT",
++      "optional": true,
++      "funding": {
++        "type": "github",
++        "url": "https://github.com/sponsors/ueberdosis"
++      },
++      "peerDependencies": {
++        "@floating-ui/dom": "^1.0.0",
++        "@tiptap/core": "3.35.3",
++        "@tiptap/pm": "3.35.3"
++      }
++    },
++    "node_modules/@tiptap/extension-gapcursor": {
++      "version": "3.35.3",
++      "resolved": "https://registry.npmjs.org/@tiptap/extension-gapcursor/-/extension-gapcursor-3.35.3.tgz",
++      "integrity": "sha512-IJFgGC8P+VYa9e2gawTJmoK477GGQPkCeSQg7LGiamK4NHsmRlu/T6qKeeFxpm6r3wmReZGAb19mDhn0t58h6Q==",
++      "license": "MIT",
++      "funding": {
++        "type": "github",
++        "url": "https://github.com/sponsors/ueberdosis"
++      },
++      "peerDependencies": {
++        "@tiptap/extensions": "3.35.3"
++      }
++    },
++    "node_modules/@tiptap/extension-hard-break": {
++      "version": "3.35.3",
++      "resolved": "https://registry.npmjs.org/@tiptap/extension-hard-break/-/extension-hard-break-3.35.3.tgz",
++      "integrity": "sha512-P/v1e305qLrpDjMlT+p3SiapSfC4Kf9cdvytga+du5IE6QNNu1BvpYCjoPzn2+a/nbOIsGMGWLRA9ccTw1FKLQ==",
++      "license": "MIT",
++      "funding": {
++        "type": "github",
++        "url": "https://github.com/sponsors/ueberdosis"
++      },
++      "peerDependencies": {
++        "@tiptap/core": "3.35.3"
++      }
++    },
++    "node_modules/@tiptap/extension-heading": {
++      "version": "3.35.3",
++      "resolved": "https://registry.npmjs.org/@tiptap/extension-heading/-/extension-heading-3.35.3.tgz",
++      "integrity": "sha512-Uxnnt2k0yDU+n7t7Ir9ph3qqFmEIAskJTwNc4e4iB3RjxRMuv+Jcc304YIZW8LXXT68v78VA9uq94qKK1QpEAw==",
++      "license": "MIT",
++      "funding": {
++        "type": "github",
++        "url": "https://github.com/sponsors/ueberdosis"
++      },
++      "peerDependencies": {
++        "@tiptap/core": "3.35.3"
++      }
++    },
++    "node_modules/@tiptap/extension-horizontal-rule": {
++      "version": "3.35.3",
++      "resolved": "https://registry.npmjs.org/@tiptap/extension-horizontal-rule/-/extension-horizontal-rule-3.35.3.tgz",
++      "integrity": "sha512-UVbduWvA3tqhu/fQqHrfEG8VrC9YxhKXj5tZjHM/hxhL2kCNEajP3l25KW5BL80Tb3JK5wf+83Jtv9zWGo2BjA==",
++      "license": "MIT",
++      "funding": {
++        "type": "github",
++        "url": "https://github.com/sponsors/ueberdosis"
++      },
++      "peerDependencies": {
++        "@tiptap/core": "3.35.3",
++        "@tiptap/pm": "3.35.3"
++      }
++    },
++    "node_modules/@tiptap/extension-image": {
++      "version": "3.35.3",
++      "resolved": "https://registry.npmjs.org/@tiptap/extension-image/-/extension-image-3.35.3.tgz",
++      "integrity": "sha512-7nEwvMGTmLEkhTHP0SVLhL8e8uS0VIFjbNcE6YUhif96tOS95AVYitlyqBb0LB7Inl8f7Juhm6hzSTvZr5c3+g==",
++      "license": "MIT",
++      "funding": {
++        "type": "github",
++        "url": "https://github.com/sponsors/ueberdosis"
++      },
++      "peerDependencies": {
++        "@tiptap/core": "3.35.3"
++      }
++    },
++    "node_modules/@tiptap/extension-italic": {
++      "version": "3.35.3",
++      "resolved": "https://registry.npmjs.org/@tiptap/extension-italic/-/extension-italic-3.35.3.tgz",
++      "integrity": "sha512-22dQ/mK6wa81lICPfJnd8XRXjZUix+uZDrOo7B6eg3G9enuPbwEhXVvKr97vcN25Fqa1XitV6L4KgpMnEsKkXQ==",
++      "license": "MIT",
++      "funding": {
++        "type": "github",
++        "url": "https://github.com/sponsors/ueberdosis"
++      },
++      "peerDependencies": {
++        "@tiptap/core": "3.35.3"
++      }
++    },
++    "node_modules/@tiptap/extension-link": {
++      "version": "3.35.3",
++      "resolved": "https://registry.npmjs.org/@tiptap/extension-link/-/extension-link-3.35.3.tgz",
++      "integrity": "sha512-Yb9l2EqH0Mu475m/bvnUVBWXo/ZQrmi3ZAco0jAOlVflwZ03/XHIQs3i5n43UUufuYSAyiiKdYDYy02tiQ0JoQ==",
++      "license": "MIT",
++      "dependencies": {
++        "linkifyjs": "^4.3.3"
++      },
++      "funding": {
++        "type": "github",
++        "url": "https://github.com/sponsors/ueberdosis"
++      },
++      "peerDependencies": {
++        "@tiptap/core": "3.35.3",
++        "@tiptap/pm": "3.35.3"
++      }
++    },
++    "node_modules/@tiptap/extension-list": {
++      "version": "3.35.3",
++      "resolved": "https://registry.npmjs.org/@tiptap/extension-list/-/extension-list-3.35.3.tgz",
++      "integrity": "sha512-+RbNb7rUN6lPBQSudFlTlCjr+uY0aWF37mnCRBQ6hKmHW/k5zUZzXmOBOu/nPnSUSpJyMVR6aHBkBC0tU6E6PA==",
++      "license": "MIT",
++      "funding": {
++        "type": "github",
++        "url": "https://github.com/sponsors/ueberdosis"
++      },
++      "peerDependencies": {
++        "@tiptap/core": "3.35.3",
++        "@tiptap/pm": "3.35.3"
++      }
++    },
++    "node_modules/@tiptap/extension-list-item": {
++      "version": "3.35.3",
++      "resolved": "https://registry.npmjs.org/@tiptap/extension-list-item/-/extension-list-item-3.35.3.tgz",
++      "integrity": "sha512-2oPpCjmjjEwZBP6TQCQkws7BIEFILoH16E1c8q9ngTTAq34Vo5p1USi/MMM4Kp4tI6K+97GDXgQOEb89x7YO9A==",
++      "license": "MIT",
++      "funding": {
++        "type": "github",
++        "url": "https://github.com/sponsors/ueberdosis"
++      },
++      "peerDependencies": {
++        "@tiptap/extension-list": "3.35.3"
++      }
++    },
++    "node_modules/@tiptap/extension-list-keymap": {
++      "version": "3.35.3",
++      "resolved": "https://registry.npmjs.org/@tiptap/extension-list-keymap/-/extension-list-keymap-3.35.3.tgz",
++      "integrity": "sha512-9woalZJOHSyD+Zpe9UD7VjxTgmFdyMhsC6TnaHLkNqJnL/Mmp7wt1WkjJE82HXQzElBSQKuzcp3wtVXMUC/9JQ==",
++      "license": "MIT",
++      "funding": {
++        "type": "github",
++        "url": "https://github.com/sponsors/ueberdosis"
++      },
++      "peerDependencies": {
++        "@tiptap/extension-list": "3.35.3"
++      }
++    },
++    "node_modules/@tiptap/extension-ordered-list": {
++      "version": "3.35.3",
++      "resolved": "https://registry.npmjs.org/@tiptap/extension-ordered-list/-/extension-ordered-list-3.35.3.tgz",
++      "integrity": "sha512-GPU2HCYJgH+HwcMwX2AVMlKwZQi9tmT8HGI0kohAcF3rEDX0mKOSQX0MWGljJDyYV9YFpw/hYD77Zjof62DqDg==",
++      "license": "MIT",
++      "funding": {
++        "type": "github",
++        "url": "https://github.com/sponsors/ueberdosis"
++      },
++      "peerDependencies": {
++        "@tiptap/extension-list": "3.35.3"
++      }
++    },
++    "node_modules/@tiptap/extension-paragraph": {
++      "version": "3.35.3",
++      "resolved": "https://registry.npmjs.org/@tiptap/extension-paragraph/-/extension-paragraph-3.35.3.tgz",
++      "integrity": "sha512-k1WtcSDCNqnSI2ceuIaXdnQqirQ/My4bajCfynVKL1Jpjr4Tm0Wk/C9+ul7yQeolcr1nYJRAXp3Dyh9q3HX8Ew==",
++      "license": "MIT",
++      "funding": {
++        "type": "github",
++        "url": "https://github.com/sponsors/ueberdosis"
++      },
++      "peerDependencies": {
++        "@tiptap/core": "3.35.3"
++      }
++    },
++    "node_modules/@tiptap/extension-strike": {
++      "version": "3.35.3",
++      "resolved": "https://registry.npmjs.org/@tiptap/extension-strike/-/extension-strike-3.35.3.tgz",
++      "integrity": "sha512-w+sAF+0DKTTYpigcSysjCeZ6/aw6RLexIybp9NUJg/hKugOU5Xb05ZpeUyFCWl1OkZICsqkTPPnL/kTmNtKhnA==",
++      "license": "MIT",
++      "funding": {
++        "type": "github",
++        "url": "https://github.com/sponsors/ueberdosis"
++      },
++      "peerDependencies": {
++        "@tiptap/core": "3.35.3"
++      }
++    },
++    "node_modules/@tiptap/extension-table": {
++      "version": "3.35.3",
++      "resolved": "https://registry.npmjs.org/@tiptap/extension-table/-/extension-table-3.35.3.tgz",
++      "integrity": "sha512-4egBl/+g5c3+QVNtH0r2X+U6WflDEEB/Or0FDs+48JXa4zwUi0wL+108y6gPHqYYZz5FyWop1Kg8NmaFOkC9qg==",
++      "license": "MIT",
++      "funding": {
++        "type": "github",
++        "url": "https://github.com/sponsors/ueberdosis"
++      },
++      "peerDependencies": {
++        "@tiptap/core": "3.35.3",
++        "@tiptap/pm": "3.35.3"
++      }
++    },
++    "node_modules/@tiptap/extension-text": {
++      "version": "3.35.3",
++      "resolved": "https://registry.npmjs.org/@tiptap/extension-text/-/extension-text-3.35.3.tgz",
++      "integrity": "sha512-WpF8yYta1vI1S7EooFEbfh1A+OMmxfnLBogVOg0oMpvdF7joxikUb0RdMQ7A20tiFTERvzdhPx9irPXMSFvr6g==",
++      "license": "MIT",
++      "funding": {
++        "type": "github",
++        "url": "https://github.com/sponsors/ueberdosis"
++      },
++      "peerDependencies": {
++        "@tiptap/core": "3.35.3"
++      }
++    },
++    "node_modules/@tiptap/extension-text-align": {
++      "version": "3.35.3",
++      "resolved": "https://registry.npmjs.org/@tiptap/extension-text-align/-/extension-text-align-3.35.3.tgz",
++      "integrity": "sha512-52DIubjvadA9JSutprLkCTA1fzWv8291ANCkJpichsan7e28oe9244ptCVG2bjx0OdqUNF+3NToLlueqUiVkag==",
++      "license": "MIT",
++      "funding": {
++        "type": "github",
++        "url": "https://github.com/sponsors/ueberdosis"
++      },
++      "peerDependencies": {
++        "@tiptap/core": "3.35.3"
++      }
++    },
++    "node_modules/@tiptap/extension-text-style": {
++      "version": "3.35.3",
++      "resolved": "https://registry.npmjs.org/@tiptap/extension-text-style/-/extension-text-style-3.35.3.tgz",
++      "integrity": "sha512-4K4j2te5YLzIiG55Kay9OP8NpsH8YvPKOZE+64UwZcbaihUTLRyDsT8q+hA20vtfRAdPW/enefARrySEubMobQ==",
++      "license": "MIT",
++      "funding": {
++        "type": "github",
++        "url": "https://github.com/sponsors/ueberdosis"
++      },
++      "peerDependencies": {
++        "@tiptap/core": "3.35.3"
++      }
++    },
++    "node_modules/@tiptap/extension-underline": {
++      "version": "3.35.3",
++      "resolved": "https://registry.npmjs.org/@tiptap/extension-underline/-/extension-underline-3.35.3.tgz",
++      "integrity": "sha512-1lP5TZil1Kbf4PmHYFKgKdCt0HguHUxaDtOot7IFJp5SY1iuyVowuamvx2EwAdSU+QYt3AzW6xK8JmaDFYPCMg==",
++      "license": "MIT",
++      "funding": {
++        "type": "github",
++        "url": "https://github.com/sponsors/ueberdosis"
++      },
++      "peerDependencies": {
++        "@tiptap/core": "3.35.3"
++      }
++    },
++    "node_modules/@tiptap/extensions": {
++      "version": "3.35.3",
++      "resolved": "https://registry.npmjs.org/@tiptap/extensions/-/extensions-3.35.3.tgz",
++      "integrity": "sha512-BE1WnssGBAmpRmJjsigauAImV29TQu8Fm9ovZrQv9MFLCg894Tefc7kPanhCvHfKm/gAP1ulHh7erynynCYgsw==",
++      "license": "MIT",
++      "funding": {
++        "type": "github",
++        "url": "https://github.com/sponsors/ueberdosis"
++      },
++      "peerDependencies": {
++        "@tiptap/core": "3.35.3",
++        "@tiptap/pm": "3.35.3"
++      }
++    },
++    "node_modules/@tiptap/pm": {
++      "version": "3.35.3",
++      "resolved": "https://registry.npmjs.org/@tiptap/pm/-/pm-3.35.3.tgz",
++      "integrity": "sha512-4zKEl6cjLywBCx0cgoEIswka2DzSFJLdYITWdcuGFJGo+kgIt+FqVaNgN/IUesW9Qbfl669JNEdELKsbzFwaHg==",
++      "license": "MIT",
++      "dependencies": {
++        "prosemirror-changeset": "^2.4.4",
++        "prosemirror-commands": "^1.7.2",
++        "prosemirror-dropcursor": "^1.8.4",
++        "prosemirror-gapcursor": "^1.4.1",
++        "prosemirror-history": "^1.5.1",
++        "prosemirror-inputrules": "^1.5.1",
++        "prosemirror-keymap": "^1.2.3",
++        "prosemirror-model": "^1.25.12",
++        "prosemirror-schema-list": "^1.5.1",
++        "prosemirror-state": "^1.4.4",
++        "prosemirror-tables": "^1.8.5",
++        "prosemirror-transform": "^1.12.2",
++        "prosemirror-view": "^1.42.6"
++      },
++      "funding": {
++        "type": "github",
++        "url": "https://github.com/sponsors/ueberdosis"
++      }
++    },
++    "node_modules/@tiptap/react": {
++      "version": "3.35.3",
++      "resolved": "https://registry.npmjs.org/@tiptap/react/-/react-3.35.3.tgz",
++      "integrity": "sha512-PQ8bCpfEddvU9rbJG24N9Pr0ijOV8vsh2Qm2qvOSO9Ppn8DxWrmLzCNI5HqYVv/anjPrOQZ5cCbnwHs7XTsbdA==",
++      "license": "MIT",
++      "dependencies": {
++        "@types/use-sync-external-store": "^0.0.6",
++        "fast-equals": "^5.3.3",
++        "use-sync-external-store": "^1.4.0"
++      },
++      "funding": {
++        "type": "github",
++        "url": "https://github.com/sponsors/ueberdosis"
++      },
++      "optionalDependencies": {
++        "@tiptap/extension-bubble-menu": "3.35.3",
++        "@tiptap/extension-floating-menu": "3.35.3"
++      },
++      "peerDependencies": {
++        "@tiptap/core": "3.35.3",
++        "@tiptap/pm": "3.35.3",
++        "@types/react": "^17.0.0 || ^18.0.0 || ^19.0.0",
++        "@types/react-dom": "^17.0.0 || ^18.0.0 || ^19.0.0",
++        "react": "^17.0.0 || ^18.0.0 || ^19.0.0",
++        "react-dom": "^17.0.0 || ^18.0.0 || ^19.0.0"
++      }
++    },
++    "node_modules/@tiptap/starter-kit": {
++      "version": "3.35.3",
++      "resolved": "https://registry.npmjs.org/@tiptap/starter-kit/-/starter-kit-3.35.3.tgz",
++      "integrity": "sha512-0cd72+ObEXmJHpnbuEuS76YGz208gIjT95jL/LjlkhV/YH4snWYBIbaM1RVCNjOz7oHGnQ+T4vYnt5iZE3XlWA==",
++      "license": "MIT",
++      "dependencies": {
++        "@tiptap/core": "3.35.3",
++        "@tiptap/extension-blockquote": "3.35.3",
++        "@tiptap/extension-bold": "3.35.3",
++        "@tiptap/extension-bullet-list": "3.35.3",
++        "@tiptap/extension-code": "3.35.3",
++        "@tiptap/extension-code-block": "3.35.3",
++        "@tiptap/extension-document": "3.35.3",
++        "@tiptap/extension-dropcursor": "3.35.3",
++        "@tiptap/extension-gapcursor": "3.35.3",
++        "@tiptap/extension-hard-break": "3.35.3",
++        "@tiptap/extension-heading": "3.35.3",
++        "@tiptap/extension-horizontal-rule": "3.35.3",
++        "@tiptap/extension-italic": "3.35.3",
++        "@tiptap/extension-link": "3.35.3",
++        "@tiptap/extension-list": "3.35.3",
++        "@tiptap/extension-list-item": "3.35.3",
++        "@tiptap/extension-list-keymap": "3.35.3",
++        "@tiptap/extension-ordered-list": "3.35.3",
++        "@tiptap/extension-paragraph": "3.35.3",
++        "@tiptap/extension-strike": "3.35.3",
++        "@tiptap/extension-text": "3.35.3",
++        "@tiptap/extension-underline": "3.35.3",
++        "@tiptap/extensions": "3.35.3",
++        "@tiptap/pm": "3.35.3"
++      },
++      "funding": {
++        "type": "github",
++        "url": "https://github.com/sponsors/ueberdosis"
++      }
++    },
+     "node_modules/@ts-morph/common": {
+       "version": "0.27.0",
+       "resolved": "https://registry.npmjs.org/@ts-morph/common/-/common-0.27.0.tgz",
+@@ -2803,7 +3294,6 @@
+       "version": "19.3.0",
+       "resolved": "https://registry.npmjs.org/@types/react/-/react-19.3.0.tgz",
+       "integrity": "sha512-N0rFCuH9YoxG9/m61l9MfpJKfmLOVU0em7ipIz6TRgSSkvReLB9vL85GB+yr8Bs5leqpvg96JSwF4ZS1s4viQg==",
+-      "dev": true,
+       "license": "MIT",
+       "dependencies": {
+         "csstype": "^3.2.2"
+@@ -2813,7 +3303,6 @@
+       "version": "19.3.0",
+       "resolved": "https://registry.npmjs.org/@types/react-dom/-/react-dom-19.3.0.tgz",
+       "integrity": "sha512-ZI7bU42mZXXKHn/qNLEw2IrbiINU7X5+vfgdixBHkCNpYWXjKgfQ/P+uyGb5CjOLB9UcnTeg3rylQtV2hym44Q==",
+-      "dev": true,
+       "license": "MIT",
+       "peerDependencies": {
+         "@types/react": "^19.3.0"
+@@ -4489,7 +4978,6 @@
+       "version": "3.2.3",
+       "resolved": "https://registry.npmjs.org/csstype/-/csstype-3.2.3.tgz",
+       "integrity": "sha512-z1HGKcYy2xA8AGQfwrn0PAy+PB7X/GSj3UVJW9qKyn43xWa+gl5nXmU4qqLMRzWVLFC8KusUX8T/0kCiOYpAIQ==",
+-      "dev": true,
+       "license": "MIT"
+     },
+     "node_modules/d3-array": {
+@@ -5850,6 +6338,15 @@
+       "integrity": "sha512-f3qQ9oQy9j2AhBe/H9VC91wLmKBCCU/gDOnKNAYG5hswO7BLKj09Hc5HYNz9cGI++xlpDCIgDaitVs03ATR84Q==",
+       "license": "MIT"
+     },
++    "node_modules/fast-equals": {
++      "version": "5.4.8",
++      "resolved": "https://registry.npmjs.org/fast-equals/-/fast-equals-5.4.8.tgz",
++      "integrity": "sha512-aQ2OHUgvlAydFy2mKLcUMWZNcFo4zUTBv2s+76hzCGfcYH0s+ZKEDUWTe21eEYBLlxbJBm8QOP77LV0YqZdNsg==",
++      "license": "MIT",
++      "engines": {
++        "node": ">=6.0.0"
++      }
++    },
+     "node_modules/fast-glob": {
+       "version": "3.3.1",
+       "resolved": "https://registry.npmjs.org/fast-glob/-/fast-glob-3.3.1.tgz",
+@@ -7896,6 +8393,12 @@
+         "url": "https://opencollective.com/parcel"
+       }
+     },
++    "node_modules/linkifyjs": {
++      "version": "4.4.0",
++      "resolved": "https://registry.npmjs.org/linkifyjs/-/linkifyjs-4.4.0.tgz",
++      "integrity": "sha512-InTexvtbai+2c+dEVGcc6O6P2DMVIiwD9a/i4zFroazOIYLOS6FSVmAJ7kFeumnCMx6/gQqNAkbUvgMubV4+MA==",
++      "license": "MIT"
++    },
+     "node_modules/locate-path": {
+       "version": "6.0.0",
+       "resolved": "https://registry.npmjs.org/locate-path/-/locate-path-6.0.0.tgz",
+@@ -8796,6 +9299,12 @@
+         "url": "https://github.com/chalk/strip-ansi?sponsor=1"
+       }
+     },
++    "node_modules/orderedmap": {
++      "version": "2.1.1",
++      "resolved": "https://registry.npmjs.org/orderedmap/-/orderedmap-2.1.1.tgz",
++      "integrity": "sha512-TvAWxi0nDe1j/rtMcWcIj94+Ffe6n7zhow33h40SKxmsmozs6dz/e+EajymfoFcHd7sxNn8yHM8839uixMOV6g==",
++      "license": "MIT"
++    },
+     "node_modules/own-keys": {
+       "version": "1.0.2",
+       "resolved": "https://registry.npmjs.org/own-keys/-/own-keys-1.0.2.tgz",
+@@ -9281,6 +9790,145 @@
+         "react-is": "^16.13.1"
+       }
+     },
++    "node_modules/prosemirror-changeset": {
++      "version": "2.5.1",
++      "resolved": "https://registry.npmjs.org/prosemirror-changeset/-/prosemirror-changeset-2.5.1.tgz",
++      "integrity": "sha512-QsFXLikkQypTLW06j62tH8Yzukw7CbSZJ17CnEuz/9zMDFlCB/riQcXXBHqS6P/ApQ9n91kNcbqd0zjAQFHEkg==",
++      "license": "MIT",
++      "dependencies": {
++        "prosemirror-transform": "^1.0.0"
++      }
++    },
++    "node_modules/prosemirror-commands": {
++      "version": "1.7.3",
++      "resolved": "https://registry.npmjs.org/prosemirror-commands/-/prosemirror-commands-1.7.3.tgz",
++      "integrity": "sha512-0qasJJL5b8qa12ofih8FNsEHHGND83CxKHTYqnkyBB0jZXyeoZCnknJW/TjSs9Tv3l5aHWTnCaPeYI8BdpCIJQ==",
++      "license": "MIT",
++      "dependencies": {
++        "prosemirror-model": "^1.0.0",
++        "prosemirror-state": "^1.0.0",
++        "prosemirror-transform": "^1.10.2"
++      }
++    },
++    "node_modules/prosemirror-dropcursor": {
++      "version": "1.8.4",
++      "resolved": "https://registry.npmjs.org/prosemirror-dropcursor/-/prosemirror-dropcursor-1.8.4.tgz",
++      "integrity": "sha512-VmKxhcA6a+h5oPSYmfF1ZNeQqPbyYaIxqZsKqeYCyTlPtrjUgNaHL3P8vVaO19oqAV0zuaM/axkowZHrB1P3Tg==",
++      "license": "MIT",
++      "dependencies": {
++        "prosemirror-state": "^1.0.0",
++        "prosemirror-transform": "^1.1.0",
++        "prosemirror-view": "^1.1.0"
++      }
++    },
++    "node_modules/prosemirror-gapcursor": {
++      "version": "1.4.1",
++      "resolved": "https://registry.npmjs.org/prosemirror-gapcursor/-/prosemirror-gapcursor-1.4.1.tgz",
++      "integrity": "sha512-pMdYaEnjNMSwl11yjEGtgTmLkR08m/Vl+Jj443167p9eB3HVQKhYCc4gmHVDsLPODfZfjr/MmirsdyZziXbQKw==",
++      "license": "MIT",
++      "dependencies": {
++        "prosemirror-keymap": "^1.0.0",
++        "prosemirror-model": "^1.0.0",
++        "prosemirror-state": "^1.0.0",
++        "prosemirror-view": "^1.0.0"
++      }
++    },
++    "node_modules/prosemirror-history": {
++      "version": "1.5.3",
++      "resolved": "https://registry.npmjs.org/prosemirror-history/-/prosemirror-history-1.5.3.tgz",
++      "integrity": "sha512-eVxyydMxDLDud1kfuLjv6TgNeu0gsjoSSZC88gRlZezUblmfhOjPPBI2Xe26619EwlO/0vdeeyio7DQTXj8GrA==",
++      "license": "MIT",
++      "dependencies": {
++        "prosemirror-state": "^1.2.2",
++        "prosemirror-transform": "^1.0.0",
++        "prosemirror-view": "^1.31.0",
++        "rope-sequence": "^1.3.0"
++      }
++    },
++    "node_modules/prosemirror-inputrules": {
++      "version": "1.7.0",
++      "resolved": "https://registry.npmjs.org/prosemirror-inputrules/-/prosemirror-inputrules-1.7.0.tgz",
++      "integrity": "sha512-8osbijqTD9BtFWbtWbrJ47zvwwiC4/+Y993VzCKRYjPw3jK+CixvRlFu7UgT6mExqPnu12WOh+IF9l6921vqhA==",
++      "license": "MIT",
++      "dependencies": {
++        "prosemirror-state": "^1.0.0",
++        "prosemirror-transform": "^1.0.0"
++      }
++    },
++    "node_modules/prosemirror-keymap": {
++      "version": "1.2.3",
++      "resolved": "https://registry.npmjs.org/prosemirror-keymap/-/prosemirror-keymap-1.2.3.tgz",
++      "integrity": "sha512-4HucRlpiLd1IPQQXNqeo81BGtkY8Ai5smHhKW9jjPKRc2wQIxksg7Hl1tTI2IfT2B/LgX6bfYvXxEpJl7aKYKw==",
++      "license": "MIT",
++      "dependencies": {
++        "prosemirror-state": "^1.0.0",
++        "w3c-keyname": "^2.2.0"
++      }
++    },
++    "node_modules/prosemirror-model": {
++      "version": "1.26.0",
++      "resolved": "https://registry.npmjs.org/prosemirror-model/-/prosemirror-model-1.26.0.tgz",
++      "integrity": "sha512-nCbqZZj862Szny6XpxDHRObBxENtGAX598t0bOecSJA0HznoeQ3fDRJAWZ2HYzdydexnnYgJBVBk9h9qLPCz1Q==",
++      "license": "MIT",
++      "dependencies": {
++        "orderedmap": "^2.0.0"
++      }
++    },
++    "node_modules/prosemirror-schema-list": {
++      "version": "1.6.1",
++      "resolved": "https://registry.npmjs.org/prosemirror-schema-list/-/prosemirror-schema-list-1.6.1.tgz",
++      "integrity": "sha512-QiL/QjgCWr+3Mhukm48E5d3XCC8lVEIanixGkXbWKUyxCUGy4ntVffFapmMwQ4vxhZw+8i7117W2N6FSyqyWfA==",
++      "license": "MIT",
++      "dependencies": {
++        "prosemirror-model": "^1.0.0",
++        "prosemirror-state": "^1.0.0",
++        "prosemirror-transform": "^1.7.3"
++      }
++    },
++    "node_modules/prosemirror-state": {
++      "version": "1.4.4",
++      "resolved": "https://registry.npmjs.org/prosemirror-state/-/prosemirror-state-1.4.4.tgz",
++      "integrity": "sha512-6jiYHH2CIGbCfnxdHbXZ12gySFY/fz/ulZE333G6bPqIZ4F+TXo9ifiR86nAHpWnfoNjOb3o5ESi7J8Uz1jXHw==",
++      "license": "MIT",
++      "dependencies": {
++        "prosemirror-model": "^1.0.0",
++        "prosemirror-transform": "^1.0.0",
++        "prosemirror-view": "^1.27.0"
++      }
++    },
++    "node_modules/prosemirror-tables": {
++      "version": "1.8.5",
++      "resolved": "https://registry.npmjs.org/prosemirror-tables/-/prosemirror-tables-1.8.5.tgz",
++      "integrity": "sha512-V/0cDCsHKHe/tfWkeCmthNUcEp1IVO3p6vwN8XtwE9PZQLAZJigbw3QoraAdfJPir4NKJtNvOB8oYGKRl+t0Dw==",
++      "license": "MIT",
++      "dependencies": {
++        "prosemirror-keymap": "^1.2.3",
++        "prosemirror-model": "^1.25.4",
++        "prosemirror-state": "^1.4.4",
++        "prosemirror-transform": "^1.10.5",
++        "prosemirror-view": "^1.41.4"
++      }
++    },
++    "node_modules/prosemirror-transform": {
++      "version": "1.14.0",
++      "resolved": "https://registry.npmjs.org/prosemirror-transform/-/prosemirror-transform-1.14.0.tgz",
++      "integrity": "sha512-jlK8a3GCPkk7KsFPR6I5FhSXL7PuwcIskvXXEFYf6GirCaXh7DIfkEO+fVgHSBRLVIIjuEOP7aZjeu/REJNYOA==",
++      "license": "MIT",
++      "dependencies": {
++        "prosemirror-model": "^1.26.0"
++      }
++    },
++    "node_modules/prosemirror-view": {
++      "version": "1.46.0",
++      "resolved": "https://registry.npmjs.org/prosemirror-view/-/prosemirror-view-1.46.0.tgz",
++      "integrity": "sha512-roml193dTwXi1JHxLjCWSxqrA1WEquhCE3czpXbOYwDOl0GKFXRBOZUq88tB/FxaVodDPukMF5BV62yjjnVisA==",
++      "license": "MIT",
++      "dependencies": {
++        "prosemirror-model": "^1.25.12",
++        "prosemirror-state": "^1.0.0",
++        "prosemirror-transform": "^1.13.0"
++      }
++    },
+     "node_modules/protobufjs": {
+       "version": "7.6.6",
+       "resolved": "https://registry.npmjs.org/protobufjs/-/protobufjs-7.6.6.tgz",
+@@ -9471,7 +10119,6 @@
+       "version": "16.13.1",
+       "resolved": "https://registry.npmjs.org/react-is/-/react-is-16.13.1.tgz",
+       "integrity": "sha512-24e6ynE2H+OKt4kqsOvNd8kBpV65zoxbA4BVsEOB3ARVWQki/DHzaUoC5KuON/BiccDaCCTZBuOcfZs70kR8bQ==",
+-      "dev": true,
+       "license": "MIT"
+     },
+     "node_modules/react-redux": {
+@@ -9772,6 +10419,12 @@
+         "node": ">= 0.8.15"
+       }
+     },
++    "node_modules/rope-sequence": {
++      "version": "1.3.4",
++      "resolved": "https://registry.npmjs.org/rope-sequence/-/rope-sequence-1.3.4.tgz",
++      "integrity": "sha512-UT5EDe2cu2E/6O4igUr5PSFs23nvvukicWHx6GnOPlHAiiYbzNuCRQCuiUdHJQcqKalLKlrYJnjY0ySGsXNQXQ==",
++      "license": "MIT"
++    },
+     "node_modules/router": {
+       "version": "2.2.0",
+       "resolved": "https://registry.npmjs.org/router/-/router-2.2.0.tgz",
+@@ -11307,6 +11960,12 @@
+         "d3-timer": "^3.0.1"
+       }
+     },
++    "node_modules/w3c-keyname": {
++      "version": "2.2.8",
++      "resolved": "https://registry.npmjs.org/w3c-keyname/-/w3c-keyname-2.2.8.tgz",
++      "integrity": "sha512-dpojBhNsCNN7T82Tm7k26A6G9ML3NkhDsnw9n/eoxSRlVBB4CEtIQ/KTCLI2Fwf3ataSXRhYFkQi3SlnFwPvPQ==",
++      "license": "MIT"
++    },
+     "node_modules/web-streams-polyfill": {
+       "version": "3.3.3",
+       "resolved": "https://registry.npmjs.org/web-streams-polyfill/-/web-streams-polyfill-3.3.3.tgz",
+diff --git a/package.json b/package.json
+index e016a43..a000385 100644
+--- a/package.json
++++ b/package.json
+@@ -17,6 +17,14 @@
+     "@google/genai": "^3.7.0",
+     "@tanstack/react-form": "^1.33.5",
+     "@tanstack/react-query": "^5.104.5",
++    "@tiptap/extension-image": "^3.35.3",
++    "@tiptap/extension-table": "^3.35.3",
++    "@tiptap/extension-text-align": "^3.35.3",
++    "@tiptap/extension-text-style": "^3.35.3",
++    "@tiptap/extensions": "^3.35.3",
++    "@tiptap/pm": "^3.35.3",
++    "@tiptap/react": "^3.35.3",
++    "@tiptap/starter-kit": "^3.35.3",
+     "class-variance-authority": "^0.7.1",
+     "cn": "^0.5.0",
+     "date-fns": "^4.4.0",
+diff --git a/types/announcement.types.ts b/types/announcement.types.ts
+new file mode 100644
+index 0000000..3b760fb
+--- /dev/null
++++ b/types/announcement.types.ts
+@@ -0,0 +1,128 @@
++import type { IPaginationMeta } from "./profile.types"
++
++export type AnnouncementScope =
++  "ADMISSION_SESSION" | "DISCIPLINE" | "SCHOOL" | "UNIVERSITY"
++
++/** Recipients only ever get PUBLISHED */
++export type AnnouncementStatus =
++  "PENDING_APPROVAL" | "PUBLISHED" | "REJECTED" | "WITHDRAWN"
++
++export type AnnouncementAuthority =
++  "STAFF" | "DISCIPLINE_HEAD" | "SCHOOL_DEAN" | "SUPER_ADMIN"
++
++/** WAITING = an earlier step comes first, SKIPPED = never reached */
++export type AnnouncementDecision =
++  "WAITING" | "PENDING" | "APPROVED" | "REJECTED" | "SKIPPED"
++
++interface IPlace {
++  id: string
++  name: string
++}
++
++export interface IAnnouncement {
++  id: string
++  title: string
++  /** Plain text */
++  excerpt: string
++  scope: AnnouncementScope
++  admissionSession: string | null
++  /** With a session: null = every discipline */
++  discipline: IPlace | null
++  school: IPlace | null
++  status: AnnouncementStatus
++  author: {
++    name: string
++    profileImage: string | null
++    postedAs: AnnouncementAuthority
++  }
++  attachmentCount: number
++  publishedAt: string | null
++  createdAt: string
++}
++
++export interface IAnnouncementAttachment {
++  id: string
++  kind: "DOCUMENT" | "IMAGE"
++  fileName: string
++  fileMimeType: string
++  fileSize: number
++}
++
++export interface IUploadedAttachment extends IAnnouncementAttachment {
++  fileUrl: string
++}
++
++export interface IApprovalStep {
++  level: AnnouncementAuthority
++  /** The discipline or school of the post */
++  place: string | null
++  /** Who holds the post, null = vacant or the super admin */
++  approver: string | null
++  /** Who decides because the post is vacant */
++  standIn: AnnouncementAuthority | null
++}
++
++export interface IApprovalDecision extends IApprovalStep {
++  id: string
++  decision: AnnouncementDecision
++  decidedBy: string | null
++  decidedAt: string | null
++  remarks: string | null
++}
++
++export interface IAnnouncementDetails extends IAnnouncement {
++  /** HTML, cleaned by the backend */
++  content: string
++  revision: number
++  attachments: IAnnouncementAttachment[]
++  /** null for recipients */
++  approvals: IApprovalDecision[] | null
++  can: { decide: boolean; edit: boolean; withdraw: boolean }
++}
++
++export interface IAnnouncementList {
++  data: IAnnouncement[]
++  meta: IPaginationMeta
++}
++
++export interface IAnnouncementQuery {
++  scope?: string
++  searchTerm?: string
++  status?: string
++  page?: number
++  limit?: number
++}
++
++export interface IAnnouncementTarget {
++  scope: AnnouncementScope
++  admissionSession?: string
++  disciplineId?: string
++  schoolId?: string
++}
++
++export interface IApprovalRoute {
++  postedAs: AnnouncementAuthority
++  /** Empty = published as soon as it is saved */
++  steps: IApprovalStep[]
++}
++
++export interface IAnnouncementOptions {
++  canPost: boolean
++  canApprove: boolean
++  canPostToWholeSession: boolean
++  disciplines: (IPlace & { admissionSessions: string[] })[]
++  schools: IPlace[]
++}
++
++export interface ISaveAnnouncement extends IAnnouncementTarget {
++  title: string
++  content: string
++  attachmentIds: string[]
++}
++
++export interface IDecideAnnouncement {
++  id: string
++  /** The version that was read: a newer one can't be approved unseen */
++  revision: number
++  remarks?: string
++}

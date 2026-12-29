@@ -18,7 +18,7 @@ import StatCard from "./profile/stat-card";
 import DashboardCoursesCard from "./profile/dashboard-courses-card";
 import TodaysClassesCard from "./profile/todays-classes-card";
 import AssessmentsCard from "./profile/assessments-card";
-import AnnouncementsCard from "./profile/announcements-card";
+import LatestAnnouncementsCard from "@/components/shared/announcements/latest-announcements-card";
 import { IAverageAttendanceData, IDailyAttendance } from "@/types/attendance.types";
 import { useAverageAttendance } from "@/hooks/attendance.hook";
 import { buildAttendanceMap } from "@/lib/attendance.utils";
@@ -104,7 +104,7 @@ export function StudentDashboardHome() {
         </div>
 
         <div className="space-y-6">
-          <AnnouncementsCard />
+          <LatestAnnouncementsCard href="/student/dashboard/announcements" />
         </div>
       </div>
 

@@ -302,3 +302,103 @@
     @apply font-sans;
   }
 }
+
+/* Announcement text: the same look in the editor and on the page */
+@utility rich-text {
+  font-size: 0.875rem;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+
+  & > * + * {
+    margin-top: 0.75rem;
+  }
+  & h2 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+  & h3 {
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.5;
+  }
+  & h4 {
+    font-size: 1rem;
+    font-weight: 600;
+  }
+  & ul {
+    list-style: disc;
+    padding-left: 1.5rem;
+  }
+  & ol {
+    list-style: decimal;
+    padding-left: 1.5rem;
+  }
+  & a {
+    color: var(--primary);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  & blockquote {
+    border-left: 3px solid var(--brand);
+    padding-left: 1rem;
+    color: var(--muted-foreground);
+  }
+  & code,
+  & pre {
+    background: var(--muted);
+    border-radius: var(--radius-sm);
+    font-family: ui-monospace, monospace;
+    font-size: 0.8125rem;
+  }
+  & code {
+    padding: 0.125rem 0.25rem;
+  }
+  & pre {
+    padding: 0.75rem 1rem;
+    overflow-x: auto;
+  }
+  & pre code {
+    padding: 0;
+  }
+  & img {
+    max-width: 100%;
+    height: auto;
+    border-radius: var(--radius-lg);
+  }
+  & table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  & th,
+  & td {
+    border: 1px solid var(--border);
+    padding: 0.5rem 0.75rem;
+    text-align: left;
+    vertical-align: top;
+  }
+  & th {
+    background: var(--muted);
+    font-weight: 600;
+  }
+}
+
+/* Only inside the editor */
+.ProseMirror {
+  outline: none;
+
+  & p.is-editor-empty:first-child::before {
+    content: attr(data-placeholder);
+    float: left;
+    height: 0;
+    font-style: italic;
+    color: var(--muted-foreground);
+    pointer-events: none;
+  }
+  & .selectedCell {
+    background: var(--secondary);
+  }
+  & img.ProseMirror-selectednode {
+    outline: 2px solid var(--ring);
+  }
+}

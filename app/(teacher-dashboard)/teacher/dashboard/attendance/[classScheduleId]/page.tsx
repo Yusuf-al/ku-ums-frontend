@@ -41,7 +41,7 @@ import BackButton from "@/components/shared/BackButton";
 
 
 
-const ATTENDANCE_HOME = "/teacher/dashboard/attendance";
+const SCHEDULE_PAGE = "/teacher/dashboard/schedule";
 
 const PAGE_CLASS =
     "mx-auto w-full max-w-[1800px] px-[clamp(0.5rem,1.5vw,1.5rem)] py-4";
@@ -335,9 +335,9 @@ export default function OfferedCourseAttendancePage() {
                     <Button
                         className="mt-4"
                         variant="outline"
-                        onClick={() => router.push(ATTENDANCE_HOME)}
+                        onClick={() => router.push(SCHEDULE_PAGE)}
                     >
-                        Back to attendance
+                        Back to class schedule
                     </Button>
                 </div>
             </div>
@@ -354,7 +354,7 @@ export default function OfferedCourseAttendancePage() {
 
     return (
         <div className={`${PAGE_CLASS} space-y-6`}>
-            <BackButton href={ATTENDANCE_HOME}>Back to attendance</BackButton>
+            <BackButton href={SCHEDULE_PAGE}>Back to class schedule</BackButton>
 
             {/* Course + class schedule banner */}
 

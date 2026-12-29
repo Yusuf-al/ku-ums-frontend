@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  LayoutDashboard, BookOpen, CalendarDays, ClipboardCheck, FileCheck,
+  LayoutDashboard, BookOpen, CalendarDays, FileCheck,
   Users, Megaphone, Settings, CircleHelp, GraduationCap, X, MessagesSquare, UserRound, UsersRound, Building2,
 } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
@@ -19,7 +19,6 @@ const navigation = [
   { label: "My Profile", href: `${rootRoute}/my-profile`, icon: UserRound },
   { label: "My Courses", href: `${rootRoute}/courses`, icon: BookOpen },
   { label: "Class Schedule", href: `${rootRoute}/schedule`, icon: CalendarDays },
-  { label: "Attendance", href: `${rootRoute}/attendance`, icon: ClipboardCheck },
   { label: "Assessments & Grades", href: `${rootRoute}/assessments`, icon: FileCheck },
   { label: "My Students", href: `${rootRoute}/my-students`, icon: Users },
   { label: "Discipline Students", href: `${rootRoute}/students`, icon: GraduationCap },

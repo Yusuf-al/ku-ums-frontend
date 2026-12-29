@@ -1,9 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { Mail, Phone } from "lucide-react";
-
-
+import { ArrowUpRight, Mail, Phone } from "lucide-react";
 
 import {
     Avatar,
@@ -13,10 +11,45 @@ import {
 
 import { Badge } from "@/components/ui/badge";
 import { ITeacherAssignedStudent } from "@/types/teacher.types";
+import ButtonLink from "@/components/shared/ButtonLink";
 import { Column, DataTable } from "@/components/shared/DataTable";
+import { getAttendanceLevel, LEVEL_COLORS } from "@/lib/attendance.utils";
 import { formatStatus } from "@/lib/formatStatus";
 
 
+
+/** One line per course that this teacher teaches the student */
+function CourseAttendance({ courses }: Pick<ITeacherAssignedStudent, "courses">) {
+    return (
+        <ul className="space-y-1.5">
+            {courses.map(({ offeredCourseId, course, attendance }) => {
+                const { percentage, totalPresent, totalClasses } = attendance;
+
+                return (
+                    <li key={offeredCourseId} className="flex items-center gap-2 text-xs">
+                        <span className="w-16 shrink-0 font-medium text-foreground" title={course.title}>
+                            {course.courseCode}
+                        </span>
+                        {percentage === null ? (
+                            <span className="text-muted-foreground">No classes yet</span>
+                        ) : (
+                            <>
+                                <span
+                                    className={`font-semibold ${LEVEL_COLORS[getAttendanceLevel(percentage)].text}`}
+                                >
+                                    {percentage}%
+                                </span>
+                                <span className="text-muted-foreground">
+                                    ({totalPresent}/{totalClasses})
+                                </span>
+                            </>
+                        )}
+                    </li>
+                );
+            })}
+        </ul>
+    );
+}
 
 interface TeacherStudentsListProps {
     students: ITeacherAssignedStudent[];
@@ -33,7 +66,7 @@ export function TeacherStudentsList({
                 key: "student",
                 label: "Student",
                 sortable: true,
-                width: "260px",
+                width: "230px",
                 sortValue: (row) => row.user.name,
                 render: (row) => {
                     const initials = row.user.name
@@ -70,7 +103,7 @@ export function TeacherStudentsList({
             {
                 key: "contact",
                 label: "Contact Details",
-                width: "250px",
+                width: "230px",
                 render: (row) => (
                     <div className="space-y-1.5">
                         <div className="flex items-center gap-2 text-xs text-muted-foreground">
@@ -91,7 +124,7 @@ export function TeacherStudentsList({
                 key: "status",
                 label: "Status",
                 sortable: true,
-                width: "130px",
+                width: "120px",
                 align: "center",
                 sortValue: (row) => row.user.status,
                 render: (row) => (
@@ -110,12 +143,42 @@ export function TeacherStudentsList({
             {
                 key: "attendance",
                 label: "Attendance",
-                width: "150px",
+                width: "200px",
+                render: (row) => <CourseAttendance courses={row.courses} />,
+            },
+            {
+                key: "cgpa",
+                label: "CGPA",
+                sortable: true,
+                width: "90px",
                 align: "center",
-                render: () => (
-                    <span className="text-xs text-muted-foreground/70">
-                        Coming soon
-                    </span>
+                sortValue: (row) => row.cumulativeGpa ?? -1,
+                render: (row) =>
+                    row.cumulativeGpa === null ? (
+                        <span className="text-xs text-muted-foreground" title="No published result yet">
+                            —
+                        </span>
+                    ) : (
+                        <span className="font-semibold text-foreground">
+                            {row.cumulativeGpa.toFixed(2)}
+                        </span>
+                    ),
+            },
+            {
+                key: "action",
+                label: "Action",
+                width: "170px",
+                align: "center",
+                render: (row) => (
+                    <ButtonLink
+                        href={`/teacher/dashboard/my-students/${row.id}`}
+                        variant="outline"
+                        size="sm"
+                        aria-label={`View profile of ${row.user.name}`}
+                    >
+                        View profile
+                        <ArrowUpRight className="opacity-60" />
+                    </ButtonLink>
                 ),
             },
         ],
@@ -132,7 +195,7 @@ export function TeacherStudentsList({
             defaultSort={{ key: "student", direction: "asc" }}
             emptyMessage="No students found"
             caption="Students enrolled in teacher assigned courses"
-            minWidth={850}
+            minWidth={1040}
         />
     );
 }

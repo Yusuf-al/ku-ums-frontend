@@ -17,9 +17,9 @@ interface Props {
 }
 
 const linkActions = [
-    { label: "Take Attendance", icon: ClipboardCheck, href: "/teacher/attendance", color: "#00AEEF", tint: "#E5F7FD" },
-    { label: "Enter Grades", icon: FileCheck, href: "/teacher/assessments", color: "#7C6CE0", tint: "#F0EDFF" },
-    { label: "View Students", icon: Users, href: "/teacher/students", color: "#159D78", tint: "#E4F7EF" },
+    { label: "Take Attendance", icon: ClipboardCheck, href: "/teacher/dashboard/schedule", color: "#00AEEF", tint: "#E5F7FD" },
+    { label: "Enter Grades", icon: FileCheck, href: "/teacher/dashboard/assessments", color: "#7C6CE0", tint: "#F0EDFF" },
+    { label: "View Students", icon: Users, href: "/teacher/dashboard/my-students", color: "#159D78", tint: "#E4F7EF" },
 ];
 
 const tileClass =

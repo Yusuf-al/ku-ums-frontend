@@ -182,8 +182,16 @@ export interface ITeacherAssignedStudent {
       name: string
       academicSession: string
     }
+    /** percentage is null until the first class is held */
+    attendance: {
+      totalClasses: number
+      totalPresent: number
+      percentage: number | null
+    }
   }[]
   totalAssignedCourses: number
+  /** null until the first result is published */
+  cumulativeGpa: number | null
 }
 
 export interface ITeacherAssignedStudentsResponse {

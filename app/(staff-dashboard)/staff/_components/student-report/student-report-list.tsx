@@ -16,10 +16,11 @@ const GRID = "lg:grid lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1.1fr)_minmax(0,1fr
 
 interface Props {
     students: IReportStudent[];
+    studentsHref: string | null;
     onNotify: (student: IReportStudent) => void;
 }
 
-export default function StudentReportList({ students, onNotify }: Props) {
+export default function StudentReportList({ students, studentsHref, onNotify }: Props) {
     const [openId, setOpenId] = useState<string | null>(null);
 
     return (
@@ -79,13 +80,15 @@ export default function StudentReportList({ students, onNotify }: Props) {
                             {isOpen && (
                                 <div className="space-y-4 bg-muted/50 px-5 pb-5 pt-4">
                                     <ReportCourseTable courses={student.courses} />
-                                    <ButtonLink
-                                        href={`/staff/dashboard/students/${student.id}`}
-                                        variant="outline"
-                                        size="sm"
-                                    >
-                                        View profile
-                                    </ButtonLink>
+                                    {studentsHref && (
+                                        <ButtonLink
+                                            href={`${studentsHref}/${student.id}`}
+                                            variant="outline"
+                                            size="sm"
+                                        >
+                                            View profile
+                                        </ButtonLink>
+                                    )}
                                 </div>
                             )}
                         </li>

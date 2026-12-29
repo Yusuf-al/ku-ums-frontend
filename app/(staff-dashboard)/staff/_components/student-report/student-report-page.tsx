@@ -22,16 +22,22 @@ const TABS: { value: StudentReportTab; label: string }[] = [
     { value: "NO_DATA", label: "No data yet" },
 ];
 
-export default function StudentReportPage() {
+interface Props {
+    /** Where the student profiles are; null = this user cannot open them */
+    studentsHref: string | null;
+}
+
+/** Shared by the staff portal and, for discipline heads, the teacher portal */
+export default function StudentReportPage({ studentsHref }: Props) {
     // The filters live in the URL
     return (
         <Suspense>
-            <StudentReport />
+            <StudentReport studentsHref={studentsHref} />
         </Suspense>
     );
 }
 
-function StudentReport() {
+function StudentReport({ studentsHref }: Props) {
     // Same filters as the result review: year, term, admission session, course and search
     const { data: report, isPending, isFetching, error } = useStudentReport(useReviewQuery());
 
@@ -56,12 +62,17 @@ function StudentReport() {
                     are on the student profiles.
                 </ReviewNotice>
             )}
-            {report?.term && <Report report={report} isFetching={isFetching} />}
+            {report?.term && <Report report={report} isFetching={isFetching} studentsHref={studentsHref} />}
         </main>
     );
 }
 
-function Report({ report, isFetching }: { report: IStudentReport; isFetching: boolean }) {
+interface ReportProps extends Props {
+    report: IStudentReport;
+    isFetching: boolean;
+}
+
+function Report({ report, isFetching, studentsHref }: ReportProps) {
     const { getQuery, updateQueries } = useQueryFilter();
     const [notifying, setNotifying] = useState<IReportStudent | null>(null);
 
@@ -94,7 +105,11 @@ function Report({ report, isFetching }: { report: IStudentReport; isFetching: bo
                 </div>
 
                 {report.students.length ? (
-                    <StudentReportList students={report.students} onNotify={setNotifying} />
+                    <StudentReportList
+                        students={report.students}
+                        studentsHref={studentsHref}
+                        onNotify={setNotifying}
+                    />
                 ) : (
                     <p className="px-5 py-10 text-center text-sm text-muted-foreground">
                         {report.filterOptions.academicYears.length

@@ -4,15 +4,18 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   LayoutDashboard, BookOpen, CalendarDays, FileCheck,
-  Users, Megaphone, Settings, CircleHelp, GraduationCap, X, MessagesSquare, UserRound, UsersRound, Building2,
+  Users, Megaphone, Settings, CircleHelp, GraduationCap, X, MessagesSquare, UserRound, UsersRound, Building2, ClipboardCheck,
 } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { useTeacherChatCourses } from "@/hooks/teacher-chat.hooks";
 import { ChatGroupsNav } from "@/app/(student-dashboard)/student/_components/chat_components/chat-groups-nav";
 import SidebarUser from "@/components/shared/SidebarUser";
+import { useUserProfile } from "@/hooks/user.hook";
+import type { ICurrentUser } from "@/types/user.types";
 
 const rootRoute = "/teacher/dashboard";
 const chatsRoute = `${rootRoute}/chats`;
+const reportRoute = `${rootRoute}/attendance-report`;
 
 const navigation = [
   { label: "Dashboard", href: `${rootRoute}`, icon: LayoutDashboard },
@@ -23,6 +26,7 @@ const navigation = [
   { label: "My Students", href: `${rootRoute}/my-students`, icon: Users },
   { label: "Discipline Students", href: `${rootRoute}/students`, icon: GraduationCap },
   { label: "Discipline Teachers", href: `${rootRoute}/teachers`, icon: UsersRound },
+  { label: "Attendance Reports", href: reportRoute, icon: ClipboardCheck },
   { label: "Chat Groups", href: chatsRoute, icon: MessagesSquare },
   { label: "Schools & Disciplines", href: "/schools", icon: Building2 },
   { label: "Announcements", href: `${rootRoute}/announcements`, icon: Megaphone },
@@ -37,6 +41,11 @@ export function TeacherSidebar({
   onClose: () => void;
 }) {
   const pathname = usePathname();
+
+  // Only discipline heads get the attendance report
+  const { data } = useUserProfile();
+  const isHead = !!(data?.data as ICurrentUser | undefined)?.headOfDiscipline;
+  const links = navigation.filter(({ href }) => href !== reportRoute || isHead);
 
   // Only courses that already have a chat group get a link.
   const { items: chatCourses, isLoading: chatsLoading } = useTeacherChatCourses();
@@ -78,7 +87,7 @@ export function TeacherSidebar({
         </div>
 
         <nav aria-label="Teacher navigation" className="flex-1 space-y-1 overflow-y-auto px-3">
-          {navigation.map(({ label, href, icon: Icon }) => {
+          {links.map(({ label, href, icon: Icon }) => {
             if (href === chatsRoute) {
               return (
                 <ChatGroupsNav

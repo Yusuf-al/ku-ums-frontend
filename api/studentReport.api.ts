@@ -8,7 +8,7 @@ import type { IApiResponse } from "@/types/termResult.types"
 
 const BASE = "/student-report"
 
-/** Always the current term of the staff member's own discipline */
+/** Always the current term of the discipline of the staff member or head */
 export function getStudentReportApi(query: IStudentReportQuery) {
   return apiClinet<IApiResponse<IStudentReport>>(BASE, {
     credentials: "include",

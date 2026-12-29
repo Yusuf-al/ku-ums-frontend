@@ -23,6 +23,8 @@ export interface ICurrentUser {
   role: UserRole
   profileImage: string | null
   student: IWithDiscipline | null
-  teacher: IWithDiscipline | null
+  teacher: (IWithDiscipline & { disciplineId: string }) | null
   staffProfile: IWithDiscipline | null
+  /** Set for a teacher who is the head of a discipline */
+  headOfDiscipline?: { id: string; name: string } | null
 }

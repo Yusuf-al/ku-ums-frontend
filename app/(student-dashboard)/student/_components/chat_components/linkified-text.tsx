@@ -16,7 +16,7 @@ export function LinkifiedText({ text, mine }: { text: string; mine: boolean }) {
             className={`break-all rounded px-0.5 font-medium underline decoration-2 underline-offset-2 transition ${
               mine
                 ? "bg-white/20 text-white decoration-white/70 hover:bg-white/30"
-                : "bg-secondary text-primary decoration-brand hover:bg-[#d3f0fb]"
+                : "bg-secondary text-primary decoration-brand hover:bg-[#d3f0fb] dark:hover:bg-primary/20"
             }`}
           >
             {part.value}

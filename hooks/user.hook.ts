@@ -1,6 +1,7 @@
 import { getUserDataApi } from "@/api/auth.api"
 import { createUserApi } from "@/api/user.api"
 import { changeUserPasswordApi } from "@/api/user.api"
+import { reconnectChatSocket } from "@/lib/chat.socket"
 import { useMutation, useQuery } from "@tanstack/react-query"
 
 export function useCreateUser() {
@@ -21,5 +22,6 @@ export function useUserProfile() {
 export function useChangePassword() {
   return useMutation({
     mutationFn: changeUserPasswordApi,
+    onSuccess: reconnectChatSocket,
   })
 }

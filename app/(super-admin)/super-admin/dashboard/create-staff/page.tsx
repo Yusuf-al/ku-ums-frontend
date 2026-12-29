@@ -59,7 +59,7 @@ export default function CreateStaffPage() {
                 </div>
             ) : (
                 <>
-                    <div className="flex items-center gap-3 rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-300">
+                    <div className="flex items-center gap-3 rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-300">
                         <CheckCircle2 className="size-5 shrink-0" />
 
                         <div>

@@ -87,7 +87,7 @@ export default function LoginForm() {
     };
 
     return (
-        <section className="relative flex min-h-screen flex-1 items-center justify-center overflow-hidden bg-gradient-to-br from-white via-white to-[#eef9fe] px-5 py-8 sm:px-10 lg:px-8 xl:px-12">
+        <section className="relative flex min-h-screen flex-1 items-center justify-center overflow-hidden bg-gradient-to-br from-white via-white to-[#eef9fe] dark:from-background dark:via-background dark:to-secondary px-5 py-8 sm:px-10 lg:px-8 xl:px-12">
             {/* Soft decorative background accents */}
             <div className="pointer-events-none absolute -right-28 -top-28 h-72 w-72 rounded-full bg-primary/[0.07] blur-2xl" />
             <div className="pointer-events-none absolute -bottom-28 -right-20 h-72 w-72 rounded-full bg-highlight/[0.08] blur-2xl" />
@@ -110,7 +110,7 @@ export default function LoginForm() {
                     </div>
                 </div>
 
-                <div className="rounded-xl border border-white bg-card p-6 shadow-sm sm:p-9">
+                <div className="rounded-xl border border-white bg-card dark:border-border p-6 shadow-sm sm:p-9">
                     <div className="mb-8 text-center">
                         <div className="mx-auto mb-5 flex h-[76px] w-[76px] items-center justify-center rounded-xl bg-secondary">
                             <img
@@ -226,7 +226,7 @@ export default function LoginForm() {
                         <span className="mx-1">|</span> Live
                     </p>
 
-                    <div className="mt-6 rounded-xl bg-[#eaf7fd] px-3 py-3 text-center text-xs leading-5 text-[#32617c]">
+                    <div className="mt-6 rounded-xl bg-[#eaf7fd] dark:bg-secondary px-3 py-3 text-center text-xs leading-5 text-[#32617c] dark:text-secondary-foreground">
                         For technical support, contact your institution administrator.
                     </div>
                 </div>

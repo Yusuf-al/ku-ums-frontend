@@ -21,7 +21,7 @@ export default function CampusPanel() {
     return (
         <section
             aria-label="Khulna University campus highlights"
-            className="relative isolate hidden min-h-screen overflow-hidden rounded-r-[7rem] bg-primary lg:flex lg:w-[60%] lg:shrink-0"
+            className="relative isolate hidden min-h-screen overflow-hidden rounded-r-[7rem] bg-primary dark:bg-action lg:flex lg:w-[60%] lg:shrink-0"
             onMouseEnter={() => setPaused(true)}
             onMouseLeave={() => setPaused(false)}
             onFocusCapture={() => setPaused(true)}
@@ -32,7 +32,7 @@ export default function CampusPanel() {
             }}
         >
             {/* Layered backgrounds keep the panel stable while images load */}
-            <div className="absolute inset-0 -z-30 bg-primary" />
+            <div className="absolute inset-0 -z-30 bg-primary dark:bg-action" />
 
             {SLIDES.map((item, index) => (
                 <div

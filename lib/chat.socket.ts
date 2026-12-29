@@ -39,6 +39,11 @@ export function getChatSocket(): Socket {
   return socket
 }
 
+/** The server closes every connection of a user whose tokens changed */
+export function reconnectChatSocket() {
+  socket?.disconnect().connect()
+}
+
 /**
  * Emits an event and resolves with the `data` of the server acknowledgement.
  *

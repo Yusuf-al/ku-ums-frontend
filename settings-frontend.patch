@@ -1,0 +1,1085 @@
+diff --git a/api/auth.api.ts b/api/auth.api.ts
+index 42f1c02..cc5c370 100644
+--- a/api/auth.api.ts
++++ b/api/auth.api.ts
+@@ -14,6 +14,11 @@ export function LogOutApi() {
+   })
+ }
+ 
++/** The backend answers with new cookies, so this device stays logged in */
++export function logoutOtherDevicesApi() {
++  return apiClinet("/auth/logout-other-devices", { method: "POST" })
++}
++
+ export function getUserDataApi() {
+   return apiClinet(`/user/user-data`, {
+     credentials: "include",
+diff --git a/api/user.api.ts b/api/user.api.ts
+index 5951bc6..ea91ecc 100644
+--- a/api/user.api.ts
++++ b/api/user.api.ts
+@@ -23,7 +23,6 @@ export function createUserApi(payload: IUser) {
+ export function changeUserPasswordApi(payload: {
+   oldPassword: string
+   newPassword: string
+-  email: string
+ }) {
+   return apiClinet("/user/change-password", {
+     method: "POST",
+diff --git a/app/(public)/change-password/page.tsx b/app/(public)/change-password/page.tsx
+index c7ac89e..724d68f 100644
+--- a/app/(public)/change-password/page.tsx
++++ b/app/(public)/change-password/page.tsx
+@@ -56,7 +56,6 @@ function ChangePasswordPage() {
+         onSubmit: async ({ value }) => {
+             try {
+                 await changePassword({
+-                    email: value.email,
+                     oldPassword: value.oldPassword,
+                     newPassword: value.newPassword,
+                 });
+diff --git a/app/(public)/change-password/password.validation.ts b/app/(public)/change-password/password.validation.ts
+index 05106d5..a025f00 100644
+--- a/app/(public)/change-password/password.validation.ts
++++ b/app/(public)/change-password/password.validation.ts
+@@ -1,21 +1,39 @@
+ import { z } from "zod"
+ 
++const newPasswordSchema = z
++  .string()
++  .min(6, "Password must be at least 6 characters long.")
++  .regex(/[a-z]/, "Password must contain at least 1 lowercase letter.")
++  .regex(/[A-Z]/, "Password must contain at least 1 uppercase letter.")
++  .regex(/[0-9]/, "Password must contain at least 1 number.")
++  .regex(
++    /[^A-Za-z0-9]/,
++    "Password must contain at least 1 special character."
++  )
++
++/** The form on the settings page */
++export const settingsPasswordSchema = z
++  .object({
++    oldPassword: z.string().min(1, "Current password is required."),
++    newPassword: newPasswordSchema,
++    confirmPassword: z.string().min(1, "Please confirm your password."),
++  })
++  .refine((data) => data.newPassword !== data.oldPassword, {
++    message: "New password must be different from the current password.",
++    path: ["newPassword"],
++  })
++  .refine((data) => data.newPassword === data.confirmPassword, {
++    message: "Passwords do not match.",
++    path: ["confirmPassword"],
++  })
++
+ export const changePasswordValidationSchema = z
+   .object({
+     email: z.string("Invalid email address."),
+ 
+     oldPassword: z.string().min(1, "Current password is required."),
+ 
+-    newPassword: z
+-      .string()
+-      .min(6, "Password must be at least 6 characters long.")
+-      .regex(/[a-z]/, "Password must contain at least 1 lowercase letter.")
+-      .regex(/[A-Z]/, "Password must contain at least 1 uppercase letter.")
+-      .regex(/[0-9]/, "Password must contain at least 1 number.")
+-      .regex(
+-        /[^A-Za-z0-9]/,
+-        "Password must contain at least 1 special character."
+-      ),
++    newPassword: newPasswordSchema,
+ 
+     confirmPassword: z.string().min(1, "Please confirm your password."),
+   })
+diff --git a/app/(public)/login/_components/campusPanel.tsx b/app/(public)/login/_components/campusPanel.tsx
+index fbb1e03..5d42f22 100644
+--- a/app/(public)/login/_components/campusPanel.tsx
++++ b/app/(public)/login/_components/campusPanel.tsx
+@@ -21,7 +21,7 @@ export default function CampusPanel() {
+     return (
+         <section
+             aria-label="Khulna University campus highlights"
+-            className="relative isolate hidden min-h-screen overflow-hidden rounded-r-[7rem] bg-primary lg:flex lg:w-[60%] lg:shrink-0"
++            className="relative isolate hidden min-h-screen overflow-hidden rounded-r-[7rem] bg-primary dark:bg-action lg:flex lg:w-[60%] lg:shrink-0"
+             onMouseEnter={() => setPaused(true)}
+             onMouseLeave={() => setPaused(false)}
+             onFocusCapture={() => setPaused(true)}
+@@ -32,7 +32,7 @@ export default function CampusPanel() {
+             }}
+         >
+             {/* Layered backgrounds keep the panel stable while images load */}
+-            <div className="absolute inset-0 -z-30 bg-primary" />
++            <div className="absolute inset-0 -z-30 bg-primary dark:bg-action" />
+ 
+             {SLIDES.map((item, index) => (
+                 <div
+diff --git a/app/(public)/login/_components/loginForm.tsx b/app/(public)/login/_components/loginForm.tsx
+index 58967cf..bdfaf5a 100644
+--- a/app/(public)/login/_components/loginForm.tsx
++++ b/app/(public)/login/_components/loginForm.tsx
+@@ -87,7 +87,7 @@ export default function LoginForm() {
+     };
+ 
+     return (
+-        <section className="relative flex min-h-screen flex-1 items-center justify-center overflow-hidden bg-gradient-to-br from-white via-white to-[#eef9fe] px-5 py-8 sm:px-10 lg:px-8 xl:px-12">
++        <section className="relative flex min-h-screen flex-1 items-center justify-center overflow-hidden bg-gradient-to-br from-white via-white to-[#eef9fe] dark:from-background dark:via-background dark:to-secondary px-5 py-8 sm:px-10 lg:px-8 xl:px-12">
+             {/* Soft decorative background accents */}
+             <div className="pointer-events-none absolute -right-28 -top-28 h-72 w-72 rounded-full bg-primary/[0.07] blur-2xl" />
+             <div className="pointer-events-none absolute -bottom-28 -right-20 h-72 w-72 rounded-full bg-highlight/[0.08] blur-2xl" />
+@@ -110,7 +110,7 @@ export default function LoginForm() {
+                     </div>
+                 </div>
+ 
+-                <div className="rounded-xl border border-white bg-card p-6 shadow-sm sm:p-9">
++                <div className="rounded-xl border border-white bg-card dark:border-border p-6 shadow-sm sm:p-9">
+                     <div className="mb-8 text-center">
+                         <div className="mx-auto mb-5 flex h-[76px] w-[76px] items-center justify-center rounded-xl bg-secondary">
+                             <img
+@@ -226,7 +226,7 @@ export default function LoginForm() {
+                         <span className="mx-1">|</span> Live
+                     </p>
+ 
+-                    <div className="mt-6 rounded-xl bg-[#eaf7fd] px-3 py-3 text-center text-xs leading-5 text-[#32617c]">
++                    <div className="mt-6 rounded-xl bg-[#eaf7fd] dark:bg-secondary px-3 py-3 text-center text-xs leading-5 text-[#32617c] dark:text-secondary-foreground">
+                         For technical support, contact your institution administrator.
+                     </div>
+                 </div>
+diff --git a/app/(public)/reset-password/page.tsx b/app/(public)/reset-password/page.tsx
+index fc6203a..0e9679e 100644
+--- a/app/(public)/reset-password/page.tsx
++++ b/app/(public)/reset-password/page.tsx
+@@ -342,7 +342,7 @@ function ResetPasswordContent() {
+                         </div>
+ 
+                         {/* Registered email */}
+-                        <div className="mb-4 flex items-center gap-3 rounded-xl border border-[#BCEBFA] bg-secondary px-3.5 py-2.5">
++                        <div className="mb-4 flex items-center gap-3 rounded-xl border border-[#BCEBFA] dark:border-border bg-secondary px-3.5 py-2.5">
+                             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-card text-primary shadow-sm">
+                                 <Mail size={17} />
+                             </div>
+diff --git a/app/(staff-dashboard)/staff/_components/offered-courses/offered-course-view.tsx b/app/(staff-dashboard)/staff/_components/offered-courses/offered-course-view.tsx
+index 4156f62..6425a0f 100644
+--- a/app/(staff-dashboard)/staff/_components/offered-courses/offered-course-view.tsx
++++ b/app/(staff-dashboard)/staff/_components/offered-courses/offered-course-view.tsx
+@@ -164,7 +164,7 @@ export default function OfferedCourseView({
+                         <div className="mt-4 flex flex-wrap items-center gap-2">
+                             <Badge
+                                 variant="outline"
+-                                className={`rounded-full bg-white ${statusStyle.badge}`}
++                                className={`rounded-full bg-card ${statusStyle.badge}`}
+                             >
+                                 <span
+                                     className={`mr-1.5 h-1.5 w-1.5 rounded-full ${statusStyle.dot}`}
+diff --git a/app/(staff-dashboard)/staff/_components/registration-request/registration-request-details-modal.tsx b/app/(staff-dashboard)/staff/_components/registration-request/registration-request-details-modal.tsx
+index d90696e..f791df9 100644
+--- a/app/(staff-dashboard)/staff/_components/registration-request/registration-request-details-modal.tsx
++++ b/app/(staff-dashboard)/staff/_components/registration-request/registration-request-details-modal.tsx
+@@ -271,7 +271,7 @@ export function RegistrationDetailsModal({
+                             </div>
+ 
+                             {/* Total Credit */}
+-                            <div className="flex items-center justify-between border-t bg-[#F0F9FD] px-4 py-4">
++                            <div className="flex items-center justify-between border-t bg-[#F0F9FD] dark:bg-secondary px-4 py-4">
+                                 <div>
+                                     <p className="text-sm font-bold text-foreground">
+                                         Total Registered Credit
+diff --git a/app/(staff-dashboard)/staff/_components/staff-sidebar.tsx b/app/(staff-dashboard)/staff/_components/staff-sidebar.tsx
+index cde138a..c02190b 100644
+--- a/app/(staff-dashboard)/staff/_components/staff-sidebar.tsx
++++ b/app/(staff-dashboard)/staff/_components/staff-sidebar.tsx
+@@ -50,7 +50,7 @@ const navigation: NavItem[] = [
+     ],
+   },
+   { label: "Attendance Reports", href: "/staff/dashboard/attendance", icon: ClipboardCheck },
+-  { label: "Settings", href: "/staff/settings", icon: Settings },
++  { label: "Settings", href: "/staff/dashboard/settings", icon: Settings },
+ ];
+ 
+ export function StaffSidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
+diff --git a/app/(staff-dashboard)/staff/_components/staff-tables.tsx b/app/(staff-dashboard)/staff/_components/staff-tables.tsx
+index a834db9..8dacc27 100644
+--- a/app/(staff-dashboard)/staff/_components/staff-tables.tsx
++++ b/app/(staff-dashboard)/staff/_components/staff-tables.tsx
+@@ -101,7 +101,7 @@ function StudentRow({ student }: { student: Student }) {
+       {/* Student */}
+       <div role="cell" className="flex min-w-0 items-center gap-3">
+         <div
+-          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-sm font-bold ring-4 ring-white ${getAvatarColor(name)}`}
++          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-sm font-bold ring-4 ring-card ${getAvatarColor(name)}`}
+         >
+           {getInitials(name)}
+         </div>
+diff --git a/app/(staff-dashboard)/staff/_components/teachers/teacher-table.tsx b/app/(staff-dashboard)/staff/_components/teachers/teacher-table.tsx
+index 1e02683..1fc44ce 100644
+--- a/app/(staff-dashboard)/staff/_components/teachers/teacher-table.tsx
++++ b/app/(staff-dashboard)/staff/_components/teachers/teacher-table.tsx
+@@ -38,7 +38,7 @@ function TeacherAvatar({ name, src }: { name: string; src?: string | null }) {
+     const [failed, setFailed] = useState(false);
+ 
+     return (
+-        <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-secondary text-xs font-bold text-primary ring-2 ring-white">
++        <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-secondary text-xs font-bold text-primary ring-2 ring-card">
+             {src && !failed ? (
+                 // eslint-disable-next-line @next/next/no-img-element
+                 <img
+diff --git a/app/(staff-dashboard)/staff/dashboard/create-teacher/page.tsx b/app/(staff-dashboard)/staff/dashboard/create-teacher/page.tsx
+index 2cc8550..4fd64e9 100644
+--- a/app/(staff-dashboard)/staff/dashboard/create-teacher/page.tsx
++++ b/app/(staff-dashboard)/staff/dashboard/create-teacher/page.tsx
+@@ -54,7 +54,7 @@ export default function CreateTeacherPage() {
+                 </div>
+             ) : (
+                 <>
+-                    <div className="flex items-center gap-3 rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-300">
++                    <div className="flex items-center gap-3 rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-300">
+                         <CheckCircle2 className="size-5 shrink-0" />
+                         <div>
+                             <p className="text-sm font-semibold">
+diff --git a/app/(staff-dashboard)/staff/dashboard/settings/page.tsx b/app/(staff-dashboard)/staff/dashboard/settings/page.tsx
+new file mode 100644
+index 0000000..18c0e08
+--- /dev/null
++++ b/app/(staff-dashboard)/staff/dashboard/settings/page.tsx
+@@ -0,0 +1,5 @@
++import SettingsPage from "@/components/shared/settings/settings-page";
++
++export default function Page() {
++    return <SettingsPage />;
++}
+diff --git a/app/(student-dashboard)/student/_components/chat_components/linkified-text.tsx b/app/(student-dashboard)/student/_components/chat_components/linkified-text.tsx
+index cd9d424..b87bb80 100644
+--- a/app/(student-dashboard)/student/_components/chat_components/linkified-text.tsx
++++ b/app/(student-dashboard)/student/_components/chat_components/linkified-text.tsx
+@@ -16,7 +16,7 @@ export function LinkifiedText({ text, mine }: { text: string; mine: boolean }) {
+             className={`break-all rounded px-0.5 font-medium underline decoration-2 underline-offset-2 transition ${
+               mine
+                 ? "bg-white/20 text-white decoration-white/70 hover:bg-white/30"
+-                : "bg-secondary text-primary decoration-brand hover:bg-[#d3f0fb]"
++                : "bg-secondary text-primary decoration-brand hover:bg-[#d3f0fb] dark:hover:bg-primary/20"
+             }`}
+           >
+             {part.value}
+diff --git a/app/(student-dashboard)/student/_components/chat_components/read-receipt.tsx b/app/(student-dashboard)/student/_components/chat_components/read-receipt.tsx
+index 8ac0eee..e391c3d 100644
+--- a/app/(student-dashboard)/student/_components/chat_components/read-receipt.tsx
++++ b/app/(student-dashboard)/student/_components/chat_components/read-receipt.tsx
+@@ -70,7 +70,7 @@ export function ReadReceipt({
+             <MemberAvatar
+               key={member.id}
+               user={member.user}
+-              className="h-4 w-4 ring-2 ring-white [&>span]:text-[7px]"
++              className="h-4 w-4 ring-2 ring-card [&>span]:text-[7px]"
+             />
+           ))}
+         </span>
+diff --git a/app/(student-dashboard)/student/_components/term_registration/offered-course-list.tsx b/app/(student-dashboard)/student/_components/term_registration/offered-course-list.tsx
+index 0955cdb..549ceee 100644
+--- a/app/(student-dashboard)/student/_components/term_registration/offered-course-list.tsx
++++ b/app/(student-dashboard)/student/_components/term_registration/offered-course-list.tsx
+@@ -235,7 +235,7 @@ export default function OfferedCourseList({
+             <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-muted/50 px-4 py-3 text-sm text-muted-foreground">
+                 <span>
+                     Selected courses:{" "}
+-                    <span className="font-bold text-[#008fbe]">{selectedCourseIds.length}</span>
++                    <span className="font-bold text-primary">{selectedCourseIds.length}</span>
+                     <span className="text-muted-foreground/70"> of {courses.length}</span>
+                 </span>
+                 <span className="inline-flex items-center gap-1.5">
+diff --git a/app/(student-dashboard)/student/dashboard/settings/page.tsx b/app/(student-dashboard)/student/dashboard/settings/page.tsx
+new file mode 100644
+index 0000000..18c0e08
+--- /dev/null
++++ b/app/(student-dashboard)/student/dashboard/settings/page.tsx
+@@ -0,0 +1,5 @@
++import SettingsPage from "@/components/shared/settings/settings-page";
++
++export default function Page() {
++    return <SettingsPage />;
++}
+diff --git a/app/(super-admin)/super-admin/_components/superadmin-dashboard-shell.tsx b/app/(super-admin)/super-admin/_components/superadmin-dashboard-shell.tsx
+index 9298821..bf853d5 100644
+--- a/app/(super-admin)/super-admin/_components/superadmin-dashboard-shell.tsx
++++ b/app/(super-admin)/super-admin/_components/superadmin-dashboard-shell.tsx
+@@ -44,7 +44,7 @@ function getPageTitle(pathname: string) {
+ 
+     if (pathname.includes("/audit-logs")) return "Audit Logs";
+ 
+-    if (pathname.includes("/settings")) return "System Settings";
++    if (pathname.includes("/settings")) return "Settings";
+ 
+     return "Dashboard";
+ }
+diff --git a/app/(super-admin)/super-admin/_components/superadmin-sidebar.tsx b/app/(super-admin)/super-admin/_components/superadmin-sidebar.tsx
+index c8283b8..ea45b4d 100644
+--- a/app/(super-admin)/super-admin/_components/superadmin-sidebar.tsx
++++ b/app/(super-admin)/super-admin/_components/superadmin-sidebar.tsx
+@@ -119,7 +119,7 @@ const navigation = [
+         icon: ClipboardList,
+     },
+     {
+-        label: "System Settings",
++        label: "Settings",
+         href: "/super-admin/dashboard/settings",
+         icon: Settings,
+     },
+diff --git a/app/(super-admin)/super-admin/dashboard/create-staff/page.tsx b/app/(super-admin)/super-admin/dashboard/create-staff/page.tsx
+index e8f3c9b..78d28c3 100644
+--- a/app/(super-admin)/super-admin/dashboard/create-staff/page.tsx
++++ b/app/(super-admin)/super-admin/dashboard/create-staff/page.tsx
+@@ -59,7 +59,7 @@ export default function CreateStaffPage() {
+                 </div>
+             ) : (
+                 <>
+-                    <div className="flex items-center gap-3 rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-300">
++                    <div className="flex items-center gap-3 rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-300">
+                         <CheckCircle2 className="size-5 shrink-0" />
+ 
+                         <div>
+diff --git a/app/(super-admin)/super-admin/dashboard/settings/page.tsx b/app/(super-admin)/super-admin/dashboard/settings/page.tsx
+new file mode 100644
+index 0000000..18c0e08
+--- /dev/null
++++ b/app/(super-admin)/super-admin/dashboard/settings/page.tsx
+@@ -0,0 +1,5 @@
++import SettingsPage from "@/components/shared/settings/settings-page";
++
++export default function Page() {
++    return <SettingsPage />;
++}
+diff --git a/app/(teacher-dashboard)/teacher/_components/attendance/attendance-toggle.tsx b/app/(teacher-dashboard)/teacher/_components/attendance/attendance-toggle.tsx
+index eb568c4..28d1f37 100644
+--- a/app/(teacher-dashboard)/teacher/_components/attendance/attendance-toggle.tsx
++++ b/app/(teacher-dashboard)/teacher/_components/attendance/attendance-toggle.tsx
+@@ -38,7 +38,7 @@ export default function AttendanceToggle({
+                     aria-pressed={status === value}
+                     disabled={disabled}
+                     onClick={() => onChange(value)}
+-                    className={`relative rounded-full py-1.5 text-xs font-semibold focus-visible:outline-2 focus-visible:outline-primary ${status === value ? "text-white" : "text-muted-foreground"} ${disabled ? "cursor-default" : "cursor-pointer"}`}
++                    className={`relative rounded-full py-1.5 text-xs font-semibold focus-visible:outline-2 focus-visible:outline-primary ${status === value ? "text-white dark:text-slate-950" : "text-muted-foreground"} ${disabled ? "cursor-default" : "cursor-pointer"}`}
+                 >
+                     {value === "ABSENT" ? "Absent" : "Present"}
+                 </button>
+diff --git a/app/(teacher-dashboard)/teacher/_components/course-assessment/assessment-info-card.tsx b/app/(teacher-dashboard)/teacher/_components/course-assessment/assessment-info-card.tsx
+index 2ebddcd..c9ae3c7 100644
+--- a/app/(teacher-dashboard)/teacher/_components/course-assessment/assessment-info-card.tsx
++++ b/app/(teacher-dashboard)/teacher/_components/course-assessment/assessment-info-card.tsx
+@@ -47,7 +47,7 @@ export default function AssessmentInfoCard({ data }: Props) {
+                             <div className="mt-4 flex flex-wrap items-center gap-2">
+                                 <Badge
+                                     variant="outline"
+-                                    className={`rounded-full bg-white ${statusStyle.badge}`}
++                                    className={`rounded-full bg-card ${statusStyle.badge}`}
+                                 >
+                                     <span
+                                         className={`mr-1.5 h-1.5 w-1.5 rounded-full ${statusStyle.dot}`}
+diff --git a/app/(teacher-dashboard)/teacher/_components/quiz/import-json-dialog.tsx b/app/(teacher-dashboard)/teacher/_components/quiz/import-json-dialog.tsx
+index c9729e7..e6eb99b 100644
+--- a/app/(teacher-dashboard)/teacher/_components/quiz/import-json-dialog.tsx
++++ b/app/(teacher-dashboard)/teacher/_components/quiz/import-json-dialog.tsx
+@@ -269,7 +269,7 @@ export default function ImportJsonDialog({ onImported, disabled }: Props) {
+                             </li>
+                         </ul>
+ 
+-                        <pre className="mt-3 max-h-64 overflow-auto rounded-lg bg-slate-900 p-3 text-xs leading-5 text-slate-100">
++                        <pre className="mt-3 max-h-64 overflow-auto rounded-lg bg-slate-900 p-3 text-xs leading-5 text-white">
+                             {SAMPLE_JSON}
+                         </pre>
+                     </details>
+diff --git a/app/(teacher-dashboard)/teacher/dashboard/settings/page.tsx b/app/(teacher-dashboard)/teacher/dashboard/settings/page.tsx
+new file mode 100644
+index 0000000..18c0e08
+--- /dev/null
++++ b/app/(teacher-dashboard)/teacher/dashboard/settings/page.tsx
+@@ -0,0 +1,5 @@
++import SettingsPage from "@/components/shared/settings/settings-page";
++
++export default function Page() {
++    return <SettingsPage />;
++}
+diff --git a/app/globals.css b/app/globals.css
+index 4fc70e3..cd69cab 100644
+--- a/app/globals.css
++++ b/app/globals.css
+@@ -303,6 +303,137 @@
+   }
+ }
+ 
++/* Dark mode for the status colors (bg-amber-50 text-amber-800, ...). The pages
++   use them for light mode; here the light tints become dark ones and the dark
++   text becomes light, so the pages need no dark: classes for them. */
++.dark {
++  --color-slate-50: var(--muted);
++  --color-slate-100: var(--muted);
++  --color-slate-200: var(--border);
++  --color-slate-600: var(--muted-foreground);
++
++  --color-red-50: color-mix(in oklab, var(--color-red-500) 13%, var(--card));
++  --color-red-100: color-mix(in oklab, var(--color-red-500) 22%, var(--card));
++  --color-red-200: color-mix(in oklab, var(--color-red-500) 38%, var(--card));
++  --color-red-600: var(--color-red-400);
++  --color-red-700: var(--color-red-300);
++  --color-red-800: var(--color-red-300);
++  --color-red-900: var(--color-red-300);
++  --color-rose-50: color-mix(in oklab, var(--color-rose-500) 13%, var(--card));
++  --color-rose-100: color-mix(in oklab, var(--color-rose-500) 22%, var(--card));
++  --color-rose-200: color-mix(in oklab, var(--color-rose-500) 38%, var(--card));
++  --color-rose-600: var(--color-rose-400);
++  --color-rose-700: var(--color-rose-300);
++  --color-rose-800: var(--color-rose-300);
++  --color-rose-900: var(--color-rose-300);
++  --color-orange-50: color-mix(in oklab, var(--color-orange-500) 13%, var(--card));
++  --color-orange-100: color-mix(in oklab, var(--color-orange-500) 22%, var(--card));
++  --color-orange-200: color-mix(in oklab, var(--color-orange-500) 38%, var(--card));
++  --color-orange-600: var(--color-orange-400);
++  --color-orange-700: var(--color-orange-300);
++  --color-orange-800: var(--color-orange-300);
++  --color-orange-900: var(--color-orange-300);
++  --color-amber-50: color-mix(in oklab, var(--color-amber-500) 13%, var(--card));
++  --color-amber-100: color-mix(in oklab, var(--color-amber-500) 22%, var(--card));
++  --color-amber-200: color-mix(in oklab, var(--color-amber-500) 38%, var(--card));
++  --color-amber-600: var(--color-amber-400);
++  --color-amber-700: var(--color-amber-300);
++  --color-amber-800: var(--color-amber-300);
++  --color-amber-900: var(--color-amber-300);
++  --color-yellow-50: color-mix(in oklab, var(--color-yellow-500) 13%, var(--card));
++  --color-yellow-100: color-mix(in oklab, var(--color-yellow-500) 22%, var(--card));
++  --color-yellow-200: color-mix(in oklab, var(--color-yellow-500) 38%, var(--card));
++  --color-yellow-600: var(--color-yellow-400);
++  --color-yellow-700: var(--color-yellow-300);
++  --color-yellow-800: var(--color-yellow-300);
++  --color-yellow-900: var(--color-yellow-300);
++  --color-emerald-50: color-mix(in oklab, var(--color-emerald-500) 13%, var(--card));
++  --color-emerald-100: color-mix(in oklab, var(--color-emerald-500) 22%, var(--card));
++  --color-emerald-200: color-mix(in oklab, var(--color-emerald-500) 38%, var(--card));
++  --color-emerald-600: var(--color-emerald-400);
++  --color-emerald-700: var(--color-emerald-300);
++  --color-emerald-800: var(--color-emerald-300);
++  --color-emerald-900: var(--color-emerald-300);
++  --color-green-50: color-mix(in oklab, var(--color-green-500) 13%, var(--card));
++  --color-green-100: color-mix(in oklab, var(--color-green-500) 22%, var(--card));
++  --color-green-200: color-mix(in oklab, var(--color-green-500) 38%, var(--card));
++  --color-green-600: var(--color-green-400);
++  --color-green-700: var(--color-green-300);
++  --color-green-800: var(--color-green-300);
++  --color-green-900: var(--color-green-300);
++  --color-sky-50: color-mix(in oklab, var(--color-sky-500) 13%, var(--card));
++  --color-sky-100: color-mix(in oklab, var(--color-sky-500) 22%, var(--card));
++  --color-sky-200: color-mix(in oklab, var(--color-sky-500) 38%, var(--card));
++  --color-sky-600: var(--color-sky-400);
++  --color-sky-700: var(--color-sky-300);
++  --color-sky-800: var(--color-sky-300);
++  --color-sky-900: var(--color-sky-300);
++  --color-blue-50: color-mix(in oklab, var(--color-blue-500) 13%, var(--card));
++  --color-blue-100: color-mix(in oklab, var(--color-blue-500) 22%, var(--card));
++  --color-blue-200: color-mix(in oklab, var(--color-blue-500) 38%, var(--card));
++  --color-blue-600: var(--color-blue-400);
++  --color-blue-700: var(--color-blue-300);
++  --color-blue-800: var(--color-blue-300);
++  --color-blue-900: var(--color-blue-300);
++  --color-indigo-50: color-mix(in oklab, var(--color-indigo-500) 13%, var(--card));
++  --color-indigo-100: color-mix(in oklab, var(--color-indigo-500) 22%, var(--card));
++  --color-indigo-200: color-mix(in oklab, var(--color-indigo-500) 38%, var(--card));
++  --color-indigo-600: var(--color-indigo-400);
++  --color-indigo-700: var(--color-indigo-300);
++  --color-indigo-800: var(--color-indigo-300);
++  --color-indigo-900: var(--color-indigo-300);
++  --color-violet-50: color-mix(in oklab, var(--color-violet-500) 13%, var(--card));
++  --color-violet-100: color-mix(in oklab, var(--color-violet-500) 22%, var(--card));
++  --color-violet-200: color-mix(in oklab, var(--color-violet-500) 38%, var(--card));
++  --color-violet-600: var(--color-violet-400);
++  --color-violet-700: var(--color-violet-300);
++  --color-violet-800: var(--color-violet-300);
++  --color-violet-900: var(--color-violet-300);
++  --color-purple-50: color-mix(in oklab, var(--color-purple-500) 13%, var(--card));
++  --color-purple-100: color-mix(in oklab, var(--color-purple-500) 22%, var(--card));
++  --color-purple-200: color-mix(in oklab, var(--color-purple-500) 38%, var(--card));
++  --color-purple-600: var(--color-purple-400);
++  --color-purple-700: var(--color-purple-300);
++  --color-purple-800: var(--color-purple-300);
++  --color-purple-900: var(--color-purple-300);
++  --color-pink-50: color-mix(in oklab, var(--color-pink-500) 13%, var(--card));
++  --color-pink-100: color-mix(in oklab, var(--color-pink-500) 22%, var(--card));
++  --color-pink-200: color-mix(in oklab, var(--color-pink-500) 38%, var(--card));
++  --color-pink-600: var(--color-pink-400);
++  --color-pink-700: var(--color-pink-300);
++  --color-pink-800: var(--color-pink-300);
++  --color-pink-900: var(--color-pink-300);
++}
++
++/* White text needs a deeper blue than the light --primary of dark mode */
++.dark .bg-primary.text-white {
++  background-color: var(--action);
++}
++
++/* Text size from the settings page. Sizes in rem follow the root font size;
++   the ones the pages set in px are repeated here in rem. */
++html[data-text-size="small"] {
++  font-size: 93.75%;
++}
++html[data-text-size="large"] {
++  font-size: 112.5%;
++}
++html[data-text-size="extra-large"] {
++  font-size: 125%;
++}
++.text-\[9px\] {
++  font-size: 0.5625rem;
++}
++.text-\[10px\] {
++  font-size: 0.625rem;
++}
++.text-\[11px\] {
++  font-size: 0.6875rem;
++}
++.text-\[13px\] {
++  font-size: 0.8125rem;
++}
++
+ /* Announcement text: the same look in the editor and on the page */
+ @utility rich-text {
+   font-size: 0.875rem;
+diff --git a/app/layout.tsx b/app/layout.tsx
+index 4b7c820..c1e5089 100644
+--- a/app/layout.tsx
++++ b/app/layout.tsx
+@@ -3,6 +3,7 @@ import { Geist, Geist_Mono, Public_Sans, Figtree } from "next/font/google"
+ import "./globals.css"
+ import { ThemeProvider } from "@/components/theme-provider"
+ import { cn } from "@/lib/utils";
++import { TEXT_SIZE_SCRIPT } from "@/lib/textSize";
+ import Providers from "@/providers";
+ import { Toaster } from "@/components/ui/sonner";
+ 
+@@ -27,6 +28,7 @@ export default function RootLayout({
+       className={cn("antialiased", fontMono.variable, "font-sans", publicSans.variable, figtreeHeading.variable)}
+     >
+       <body>
++        <script dangerouslySetInnerHTML={{ __html: TEXT_SIZE_SCRIPT }} />
+         <Providers>
+           <ThemeProvider>
+ 
+diff --git a/components/shared/DatePicker.tsx b/components/shared/DatePicker.tsx
+index 8a7cbaa..08e4989 100644
+--- a/components/shared/DatePicker.tsx
++++ b/components/shared/DatePicker.tsx
+@@ -250,10 +250,10 @@ export function DatePicker({
+                                     className={`mx-auto flex h-9 w-9 items-center justify-center rounded-full text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50 ${isSelected
+                                         ? "bg-primary font-semibold text-white shadow-sm"
+                                         : off
+-                                            ? "cursor-not-allowed text-slate-300 line-through decoration-slate-200"
++                                            ? "cursor-not-allowed text-slate-300 dark:text-muted-foreground/40 line-through decoration-slate-200"
+                                             : inMonth
+                                                 ? "text-foreground hover:bg-secondary hover:text-primary"
+-                                                : "text-slate-300 hover:bg-muted/50"
++                                                : "text-slate-300 dark:text-muted-foreground/40 hover:bg-muted/50"
+                                         } ${isToday && !isSelected ? "ring-1 ring-brand font-semibold text-primary" : ""}`}
+                                 >
+                                     {date.getDate()}
+@@ -268,7 +268,7 @@ export function DatePicker({
+                             type="button"
+                             disabled={isDisabledDay(todayISO)}
+                             onClick={() => pick(today)}
+-                            className="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-primary transition hover:bg-secondary disabled:cursor-not-allowed disabled:text-slate-300 disabled:hover:bg-transparent"
++                            className="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-primary transition hover:bg-secondary disabled:cursor-not-allowed disabled:text-slate-300 dark:disabled:text-muted-foreground/40 disabled:hover:bg-transparent"
+                         >
+                             Today
+                         </button>
+@@ -280,7 +280,7 @@ export function DatePicker({
+                                     onChange("");
+                                     close(true);
+                                 }}
+-                                className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-muted-foreground transition hover:bg-muted disabled:cursor-not-allowed disabled:text-slate-300 disabled:hover:bg-transparent"
++                                className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-muted-foreground transition hover:bg-muted disabled:cursor-not-allowed disabled:text-slate-300 dark:disabled:text-muted-foreground/40 disabled:hover:bg-transparent"
+                             >
+                                 Clear
+                             </button>
+diff --git a/components/shared/SidebarUser.tsx b/components/shared/SidebarUser.tsx
+index b171f8c..0bc6b2f 100644
+--- a/components/shared/SidebarUser.tsx
++++ b/components/shared/SidebarUser.tsx
+@@ -33,7 +33,7 @@ export default function SidebarUser() {
+                             </AvatarFallback>
+                         </Avatar>
+                         {/* online indicator */}
+-                        <span className="absolute -bottom-0.5 -right-0.5 size-3 rounded-full border-2 border-white bg-emerald-500" />
++                        <span className="absolute -bottom-0.5 -right-0.5 size-3 rounded-full border-2 border-card bg-emerald-500" />
+                     </div>
+ 
+                     <div className="min-w-0 flex-1">
+diff --git a/components/shared/logOut.tsx b/components/shared/logOut.tsx
+index b7a68ed..626f490 100644
+--- a/components/shared/logOut.tsx
++++ b/components/shared/logOut.tsx
+@@ -8,6 +8,7 @@ import { toast } from "sonner";
+ 
+ import { useLogout } from "@/hooks/auth.hooks";
+ import { Button } from "@/components/ui/button";
++import { TEXT_SIZE_KEY } from "@/lib/textSize";
+ import ConfirmSubmitDialog from "./ConfirmSubmitDialog";
+ import { createPortal } from "react-dom";
+ 
+@@ -62,10 +63,17 @@ function clearClientCookies() {
+     }
+ }
+ 
+-/** Removes everything the app may have stored in the browser. */
++/** Appearance settings belong to the device, so they stay after a logout */
++const KEPT_KEYS = ["theme", TEXT_SIZE_KEY];
++
++/** Removes everything else the app may have stored in the browser. */
+ function clearClientStorage() {
+     try {
++        const kept = KEPT_KEYS.map((key) => [key, window.localStorage.getItem(key)] as const);
+         window.localStorage.clear();
++        kept.forEach(([key, value]) => {
++            if (value !== null) window.localStorage.setItem(key, value);
++        });
+         window.sessionStorage.clear();
+     } catch {
+         // Storage can be unavailable (private mode / blocked) - safe to ignore.
+diff --git a/components/shared/settings/appearance-settings.tsx b/components/shared/settings/appearance-settings.tsx
+new file mode 100644
+index 0000000..7a72d16
+--- /dev/null
++++ b/components/shared/settings/appearance-settings.tsx
+@@ -0,0 +1,93 @@
++"use client";
++
++import { useState, type ReactNode } from "react";
++import { Moon, Palette, Sun } from "lucide-react";
++import { useTheme } from "next-themes";
++
++import SectionCard from "@/components/shared/profile/section-card";
++import { getTextSize, setTextSize, TEXT_SIZES, type TextSize } from "@/lib/textSize";
++
++const THEMES = [
++    { value: "light", label: "Light", icon: Sun },
++    { value: "dark", label: "Dark", icon: Moon },
++] as const;
++
++interface ChoiceProps {
++    name: string;
++    checked: boolean;
++    onSelect: () => void;
++    label: string;
++    children: ReactNode;
++}
++
++function Choice({ name, checked, onSelect, label, children }: ChoiceProps) {
++    return (
++        <label className="flex cursor-pointer flex-col items-center gap-2 rounded-lg border border-border px-3 py-4 text-muted-foreground transition-colors hover:border-primary/40 has-checked:border-primary has-checked:bg-secondary has-checked:text-primary has-focus-visible:ring-[3px] has-focus-visible:ring-ring/40">
++            <input
++                type="radio"
++                name={name}
++                checked={checked}
++                onChange={onSelect}
++                className="sr-only"
++            />
++            <span className="flex h-7 items-center" aria-hidden>
++                {children}
++            </span>
++            <span className="text-center text-sm font-medium">{label}</span>
++        </label>
++    );
++}
++
++export default function AppearanceSettings() {
++    // Settings are shown only after the login check in the browser, so the saved
++    // values are known on the first render
++    const { theme, setTheme } = useTheme();
++    const [size, setSize] = useState<TextSize>(getTextSize);
++
++    return (
++        <SectionCard
++            icon={Palette}
++            title="Appearance"
++            description="Saved on this device and applied right away"
++        >
++            <div className="space-y-6">
++                <fieldset>
++                    <legend className="mb-3 text-sm font-semibold text-foreground">Mode</legend>
++                    <div className="grid max-w-md grid-cols-2 gap-3">
++                        {THEMES.map(({ value, label, icon: Icon }) => (
++                            <Choice
++                                key={value}
++                                name="theme"
++                                label={label}
++                                checked={theme === value}
++                                onSelect={() => setTheme(value)}
++                            >
++                                <Icon className="size-5" />
++                            </Choice>
++                        ))}
++                    </div>
++                </fieldset>
++
++                <fieldset>
++                    <legend className="mb-3 text-sm font-semibold text-foreground">Text size</legend>
++                    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
++                        {TEXT_SIZES.map(({ value, label, sample }) => (
++                            <Choice
++                                key={value}
++                                name="text-size"
++                                label={label}
++                                checked={size === value}
++                                onSelect={() => {
++                                    setTextSize(value);
++                                    setSize(value);
++                                }}
++                            >
++                                <span className={`font-semibold ${sample}`}>Aa</span>
++                            </Choice>
++                        ))}
++                    </div>
++                </fieldset>
++            </div>
++        </SectionCard>
++    );
++}
+diff --git a/components/shared/settings/security-settings.tsx b/components/shared/settings/security-settings.tsx
+new file mode 100644
+index 0000000..3ad94f5
+--- /dev/null
++++ b/components/shared/settings/security-settings.tsx
+@@ -0,0 +1,160 @@
++"use client";
++
++import { useState } from "react";
++import { useForm } from "@tanstack/react-form";
++import { Eye, EyeOff, Loader2, LogOut, ShieldCheck } from "lucide-react";
++import { toast } from "sonner";
++
++import { settingsPasswordSchema } from "@/app/(public)/change-password/password.validation";
++import ConfirmSubmitDialog from "@/components/shared/ConfirmSubmitDialog";
++import SectionCard from "@/components/shared/profile/section-card";
++import { Button } from "@/components/ui/button";
++import { Input } from "@/components/ui/input";
++import { Label } from "@/components/ui/label";
++import { useLogoutOtherDevices } from "@/hooks/auth.hooks";
++import { useChangePassword } from "@/hooks/user.hook";
++
++const FIELDS = [
++    { name: "oldPassword", label: "Current password", autoComplete: "current-password" },
++    { name: "newPassword", label: "New password", autoComplete: "new-password" },
++    { name: "confirmPassword", label: "Confirm new password", autoComplete: "new-password" },
++] as const;
++
++const messageOf = (error: unknown, fallback: string) =>
++    error instanceof Error && error.message ? error.message : fallback;
++
++function ChangePasswordForm() {
++    const [visible, setVisible] = useState(false);
++    const { mutateAsync: changePassword, isPending } = useChangePassword();
++
++    const form = useForm({
++        defaultValues: { oldPassword: "", newPassword: "", confirmPassword: "" },
++        validators: { onSubmit: settingsPasswordSchema },
++        onSubmit: async ({ value }) => {
++            try {
++                await changePassword({
++                    oldPassword: value.oldPassword,
++                    newPassword: value.newPassword,
++                });
++                form.reset();
++                toast.success("Password changed.", {
++                    description: "Your other devices have been logged out.",
++                });
++            } catch (error) {
++                toast.error(messageOf(error, "Failed to change password."));
++            }
++        },
++    });
++
++    return (
++        <form
++            noValidate
++            onSubmit={(event) => {
++                event.preventDefault();
++                void form.handleSubmit();
++            }}
++            className="max-w-md space-y-4"
++        >
++            {FIELDS.map(({ name, label, autoComplete }) => (
++                <form.Field key={name} name={name}>
++                    {(field) => {
++                        const error = field.state.meta.errors[0]?.message;
++
++                        return (
++                            <div className="space-y-2">
++                                <Label htmlFor={name}>{label}</Label>
++                                <Input
++                                    id={name}
++                                    type={visible ? "text" : "password"}
++                                    autoComplete={autoComplete}
++                                    value={field.state.value}
++                                    onBlur={field.handleBlur}
++                                    onChange={(event) => field.handleChange(event.target.value)}
++                                    aria-invalid={!!error}
++                                    aria-describedby={error ? `${name}-error` : undefined}
++                                />
++                                {error && (
++                                    <p id={`${name}-error`} className="text-xs text-destructive">
++                                        {error}
++                                    </p>
++                                )}
++                            </div>
++                        );
++                    }}
++                </form.Field>
++            ))}
++
++            <p className="text-xs leading-5 text-muted-foreground">
++                Use at least 6 characters, with an uppercase and a lowercase letter, a number and a
++                special character. Changing it also logs out your other devices.
++            </p>
++
++            <div className="flex flex-wrap gap-3">
++                <Button type="submit" isDisabled={isPending}>
++                    {isPending && <Loader2 className="animate-spin" />}
++                    {isPending ? "Saving..." : "Change password"}
++                </Button>
++                <Button type="button" variant="ghost" onClick={() => setVisible(!visible)}>
++                    {visible ? <EyeOff /> : <Eye />}
++                    {visible ? "Hide" : "Show"}
++                </Button>
++            </div>
++        </form>
++    );
++}
++
++function OtherDevices() {
++    const [open, setOpen] = useState(false);
++    const { mutateAsync: logoutOthers, isPending } = useLogoutOtherDevices();
++
++    const handleConfirm = async () => {
++        try {
++            await logoutOthers();
++            toast.success("Your other devices have been logged out.");
++        } catch (error) {
++            toast.error(messageOf(error, "Failed to log out your other devices."));
++        } finally {
++            setOpen(false);
++        }
++    };
++
++    return (
++        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
++            <div>
++                <h3 className="text-sm font-semibold text-foreground">Other devices</h3>
++                <p className="mt-1 text-sm text-muted-foreground">
++                    Log out everywhere else, including the mobile app. You stay logged in here.
++                </p>
++            </div>
++
++            <Button type="button" variant="danger" onClick={() => setOpen(true)}>
++                <LogOut />
++                Log out other devices
++            </Button>
++
++            <ConfirmSubmitDialog
++                open={open}
++                onOpenChange={setOpen}
++                onConfirm={handleConfirm}
++                title="Log out other devices?"
++                description="Every other browser and phone will need your password to log in again."
++                confirmText="Log out"
++                isLoading={isPending}
++            />
++        </div>
++    );
++}
++
++export default function SecuritySettings() {
++    return (
++        <SectionCard
++            icon={ShieldCheck}
++            title="Password and security"
++            description="Change your password and control where you are logged in"
++        >
++            <ChangePasswordForm />
++            <div className="my-6 border-t border-border" />
++            <OtherDevices />
++        </SectionCard>
++    );
++}
+diff --git a/components/shared/settings/settings-page.tsx b/components/shared/settings/settings-page.tsx
+new file mode 100644
+index 0000000..40058f1
+--- /dev/null
++++ b/components/shared/settings/settings-page.tsx
+@@ -0,0 +1,19 @@
++import AppearanceSettings from "./appearance-settings";
++import SecuritySettings from "./security-settings";
++
++/** The same settings for every role */
++export default function SettingsPage() {
++    return (
++        <main className="mx-auto max-w-4xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
++            <div>
++                <h1 className="text-2xl font-bold tracking-tight text-foreground">Settings</h1>
++                <p className="mt-1 text-sm text-muted-foreground">
++                    Keep your account secure and choose how the portal looks.
++                </p>
++            </div>
++
++            <SecuritySettings />
++            <AppearanceSettings />
++        </main>
++    );
++}
+diff --git a/components/ui/button.tsx b/components/ui/button.tsx
+index 9254a75..da97410 100644
+--- a/components/ui/button.tsx
++++ b/components/ui/button.tsx
+@@ -36,7 +36,7 @@ const buttonVariants = cva(
+           "text-muted-foreground hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground",
+         inverse: "border-white/40 bg-white/10 text-white hover:bg-white/20",
+         destructive:
+-          "bg-destructive font-bold text-white hover:bg-destructive/90 focus-visible:ring-destructive/30",
++          "bg-destructive font-bold text-white hover:bg-destructive/90 focus-visible:ring-destructive/30 dark:bg-destructive/60",
+         danger:
+           "border-destructive/30 bg-card text-destructive hover:bg-destructive/10 focus-visible:ring-destructive/30",
+         link: "text-primary underline-offset-4 hover:underline",
+diff --git a/hooks/auth.hooks.ts b/hooks/auth.hooks.ts
+index eb6b989..76255c2 100644
+--- a/hooks/auth.hooks.ts
++++ b/hooks/auth.hooks.ts
+@@ -2,11 +2,13 @@ import {
+   forgetPasswordApi,
+   LoginApi,
+   LogOutApi,
++  logoutOtherDevicesApi,
+   resendOtpApi,
+   resetPasswordApi,
+   sendVerificationOTPApi,
+   verifyEmailApi,
+ } from "@/api/auth.api"
++import { reconnectChatSocket } from "@/lib/chat.socket"
+ import { useMutation } from "@tanstack/react-query"
+ 
+ export function useLogin() {
+@@ -39,6 +41,13 @@ export function useLogout() {
+   })
+ }
+ 
++export function useLogoutOtherDevices() {
++  return useMutation({
++    mutationFn: logoutOtherDevicesApi,
++    onSuccess: reconnectChatSocket,
++  })
++}
++
+ export function useVerifyEmail() {
+   return useMutation({
+     mutationFn: verifyEmailApi,
+diff --git a/hooks/user.hook.ts b/hooks/user.hook.ts
+index b1e12cd..71cbb3f 100644
+--- a/hooks/user.hook.ts
++++ b/hooks/user.hook.ts
+@@ -1,6 +1,7 @@
+ import { getUserDataApi } from "@/api/auth.api"
+ import { createUserApi } from "@/api/user.api"
+ import { changeUserPasswordApi } from "@/api/user.api"
++import { reconnectChatSocket } from "@/lib/chat.socket"
+ import { useMutation, useQuery } from "@tanstack/react-query"
+ 
+ export function useCreateUser() {
+@@ -21,5 +22,6 @@ export function useUserProfile() {
+ export function useChangePassword() {
+   return useMutation({
+     mutationFn: changeUserPasswordApi,
++    onSuccess: reconnectChatSocket,
+   })
+ }
+diff --git a/lib/chat.socket.ts b/lib/chat.socket.ts
+index a351052..7dbdd77 100644
+--- a/lib/chat.socket.ts
++++ b/lib/chat.socket.ts
+@@ -39,6 +39,11 @@ export function getChatSocket(): Socket {
+   return socket
+ }
+ 
++/** The server closes every connection of a user whose tokens changed */
++export function reconnectChatSocket() {
++  socket?.disconnect().connect()
++}
++
+ /**
+  * Emits an event and resolves with the `data` of the server acknowledgement.
+  *
+diff --git a/lib/textSize.ts b/lib/textSize.ts
+new file mode 100644
+index 0000000..85ed000
+--- /dev/null
++++ b/lib/textSize.ts
+@@ -0,0 +1,28 @@
++/** The text size chosen on the settings page, kept in this browser like the theme */
++export const TEXT_SIZE_KEY = "text-size"
++
++export const TEXT_SIZES = [
++  { value: "small", label: "Small", sample: "text-[13px]" },
++  { value: "default", label: "Default", sample: "text-base" },
++  { value: "large", label: "Large", sample: "text-lg" },
++  { value: "extra-large", label: "Extra large", sample: "text-xl" },
++] as const
++
++export type TextSize = (typeof TEXT_SIZES)[number]["value"]
++
++/** Runs before the first paint, so the page does not jump to another size */
++export const TEXT_SIZE_SCRIPT = `try{var s=localStorage.getItem("${TEXT_SIZE_KEY}");if(s)document.documentElement.dataset.textSize=s}catch(e){}`
++
++export function getTextSize(): TextSize {
++  const current = document.documentElement.dataset.textSize
++  return TEXT_SIZES.find((size) => size.value === current)?.value ?? "default"
++}
++
++export function setTextSize(size: TextSize) {
++  document.documentElement.dataset.textSize = size
++  try {
++    localStorage.setItem(TEXT_SIZE_KEY, size)
++  } catch {
++    // Storage can be blocked: the size then lasts until the page is reloaded
++  }
++}
+diff --git a/providers/query.provider.tsx b/providers/query.provider.tsx
+index 79ce357..cafd472 100644
+--- a/providers/query.provider.tsx
++++ b/providers/query.provider.tsx
+@@ -2,20 +2,35 @@
+ "use client";
+ 
+ import {
++  QueryCache,
+   QueryClient,
+   QueryClientProvider,
+ } from "@tanstack/react-query";
+ import { isServer } from "@tanstack/react-query";
+ import { ReactNode } from "react";
+ 
++const AUTH_KEY = "auth-user";
++
+ function makeQueryClient() {
+-  return new QueryClient({
++  const queryClient: QueryClient = new QueryClient({
++    // A 401 here means the session could not be renewed, e.g. after "Log out other
++    // devices". Checking the user again lets AuthGuard open the login page.
++    queryCache: new QueryCache({
++      onError: (error, query) => {
++        const isLoggedOut = (error as { status?: number }).status === 401;
++        if (isLoggedOut && query.queryKey[0] !== AUTH_KEY) {
++          void queryClient.invalidateQueries({ queryKey: [AUTH_KEY] });
++        }
++      },
++    }),
+     defaultOptions: {
+       queries: {
+         staleTime: 60 * 1000, // 1 minute
+       },
+     },
+   });
++
++  return queryClient;
+ }
+ 
+ let browserQueryClient: QueryClient | undefined = undefined;

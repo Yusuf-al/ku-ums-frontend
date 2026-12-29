@@ -56,7 +56,6 @@ function ChangePasswordPage() {
         onSubmit: async ({ value }) => {
             try {
                 await changePassword({
-                    email: value.email,
                     oldPassword: value.oldPassword,
                     newPassword: value.newPassword,
                 });

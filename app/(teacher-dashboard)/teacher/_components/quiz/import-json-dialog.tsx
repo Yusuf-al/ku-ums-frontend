@@ -269,7 +269,7 @@ export default function ImportJsonDialog({ onImported, disabled }: Props) {
                             </li>
                         </ul>
 
-                        <pre className="mt-3 max-h-64 overflow-auto rounded-lg bg-slate-900 p-3 text-xs leading-5 text-slate-100">
+                        <pre className="mt-3 max-h-64 overflow-auto rounded-lg bg-slate-900 p-3 text-xs leading-5 text-white">
                             {SAMPLE_JSON}
                         </pre>
                     </details>

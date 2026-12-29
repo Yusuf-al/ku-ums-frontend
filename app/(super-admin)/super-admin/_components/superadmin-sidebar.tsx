@@ -119,7 +119,7 @@ const navigation = [
         icon: ClipboardList,
     },
     {
-        label: "System Settings",
+        label: "Settings",
         href: "/super-admin/dashboard/settings",
         icon: Settings,
     },

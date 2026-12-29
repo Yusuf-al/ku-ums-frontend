@@ -8,6 +8,7 @@ import { toast } from "sonner";
 
 import { useLogout } from "@/hooks/auth.hooks";
 import { Button } from "@/components/ui/button";
+import { TEXT_SIZE_KEY } from "@/lib/textSize";
 import ConfirmSubmitDialog from "./ConfirmSubmitDialog";
 import { createPortal } from "react-dom";
 
@@ -62,10 +63,17 @@ function clearClientCookies() {
     }
 }
 
-/** Removes everything the app may have stored in the browser. */
+/** Appearance settings belong to the device, so they stay after a logout */
+const KEPT_KEYS = ["theme", TEXT_SIZE_KEY];
+
+/** Removes everything else the app may have stored in the browser. */
 function clearClientStorage() {
     try {
+        const kept = KEPT_KEYS.map((key) => [key, window.localStorage.getItem(key)] as const);
         window.localStorage.clear();
+        kept.forEach(([key, value]) => {
+            if (value !== null) window.localStorage.setItem(key, value);
+        });
         window.sessionStorage.clear();
     } catch {
         // Storage can be unavailable (private mode / blocked) - safe to ignore.

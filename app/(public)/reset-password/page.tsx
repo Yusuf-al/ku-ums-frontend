@@ -342,7 +342,7 @@ function ResetPasswordContent() {
                         </div>
 
                         {/* Registered email */}
-                        <div className="mb-4 flex items-center gap-3 rounded-xl border border-[#BCEBFA] bg-secondary px-3.5 py-2.5">
+                        <div className="mb-4 flex items-center gap-3 rounded-xl border border-[#BCEBFA] dark:border-border bg-secondary px-3.5 py-2.5">
                             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-card text-primary shadow-sm">
                                 <Mail size={17} />
                             </div>

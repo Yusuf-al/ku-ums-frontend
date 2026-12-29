@@ -33,7 +33,7 @@ export default function SidebarUser() {
                             </AvatarFallback>
                         </Avatar>
                         {/* online indicator */}
-                        <span className="absolute -bottom-0.5 -right-0.5 size-3 rounded-full border-2 border-white bg-emerald-500" />
+                        <span className="absolute -bottom-0.5 -right-0.5 size-3 rounded-full border-2 border-card bg-emerald-500" />
                     </div>
 
                     <div className="min-w-0 flex-1">

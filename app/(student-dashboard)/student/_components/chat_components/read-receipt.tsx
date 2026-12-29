@@ -70,7 +70,7 @@ export function ReadReceipt({
             <MemberAvatar
               key={member.id}
               user={member.user}
-              className="h-4 w-4 ring-2 ring-white [&>span]:text-[7px]"
+              className="h-4 w-4 ring-2 ring-card [&>span]:text-[7px]"
             />
           ))}
         </span>

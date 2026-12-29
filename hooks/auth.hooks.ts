@@ -2,11 +2,13 @@ import {
   forgetPasswordApi,
   LoginApi,
   LogOutApi,
+  logoutOtherDevicesApi,
   resendOtpApi,
   resetPasswordApi,
   sendVerificationOTPApi,
   verifyEmailApi,
 } from "@/api/auth.api"
+import { reconnectChatSocket } from "@/lib/chat.socket"
 import { useMutation } from "@tanstack/react-query"
 
 export function useLogin() {
@@ -36,6 +38,13 @@ export function useResendOtp() {
 export function useLogout() {
   return useMutation({
     mutationFn: LogOutApi,
+  })
+}
+
+export function useLogoutOtherDevices() {
+  return useMutation({
+    mutationFn: logoutOtherDevicesApi,
+    onSuccess: reconnectChatSocket,
   })
 }
 

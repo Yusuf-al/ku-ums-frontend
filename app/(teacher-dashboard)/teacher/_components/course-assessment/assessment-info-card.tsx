@@ -47,7 +47,7 @@ export default function AssessmentInfoCard({ data }: Props) {
                             <div className="mt-4 flex flex-wrap items-center gap-2">
                                 <Badge
                                     variant="outline"
-                                    className={`rounded-full bg-white ${statusStyle.badge}`}
+                                    className={`rounded-full bg-card ${statusStyle.badge}`}
                                 >
                                     <span
                                         className={`mr-1.5 h-1.5 w-1.5 rounded-full ${statusStyle.dot}`}

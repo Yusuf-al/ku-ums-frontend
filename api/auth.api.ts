@@ -14,6 +14,11 @@ export function LogOutApi() {
   })
 }
 
+/** The backend answers with new cookies, so this device stays logged in */
+export function logoutOtherDevicesApi() {
+  return apiClinet("/auth/logout-other-devices", { method: "POST" })
+}
+
 export function getUserDataApi() {
   return apiClinet(`/user/user-data`, {
     credentials: "include",

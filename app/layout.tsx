@@ -3,6 +3,7 @@ import { Geist, Geist_Mono, Public_Sans, Figtree } from "next/font/google"
 import "./globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
 import { cn } from "@/lib/utils";
+import { TEXT_SIZE_SCRIPT } from "@/lib/textSize";
 import Providers from "@/providers";
 import { Toaster } from "@/components/ui/sonner";
 
@@ -27,6 +28,7 @@ export default function RootLayout({
       className={cn("antialiased", fontMono.variable, "font-sans", publicSans.variable, figtreeHeading.variable)}
     >
       <body>
+        <script dangerouslySetInnerHTML={{ __html: TEXT_SIZE_SCRIPT }} />
         <Providers>
           <ThemeProvider>
 

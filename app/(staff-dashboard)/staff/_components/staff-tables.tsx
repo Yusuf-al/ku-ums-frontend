@@ -101,7 +101,7 @@ function StudentRow({ student }: { student: Student }) {
       {/* Student */}
       <div role="cell" className="flex min-w-0 items-center gap-3">
         <div
-          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-sm font-bold ring-4 ring-white ${getAvatarColor(name)}`}
+          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-sm font-bold ring-4 ring-card ${getAvatarColor(name)}`}
         >
           {getInitials(name)}
         </div>

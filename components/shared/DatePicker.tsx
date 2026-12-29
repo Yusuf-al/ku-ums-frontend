@@ -250,10 +250,10 @@ export function DatePicker({
                                     className={`mx-auto flex h-9 w-9 items-center justify-center rounded-full text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50 ${isSelected
                                         ? "bg-primary font-semibold text-white shadow-sm"
                                         : off
-                                            ? "cursor-not-allowed text-slate-300 line-through decoration-slate-200"
+                                            ? "cursor-not-allowed text-slate-300 dark:text-muted-foreground/40 line-through decoration-slate-200"
                                             : inMonth
                                                 ? "text-foreground hover:bg-secondary hover:text-primary"
-                                                : "text-slate-300 hover:bg-muted/50"
+                                                : "text-slate-300 dark:text-muted-foreground/40 hover:bg-muted/50"
                                         } ${isToday && !isSelected ? "ring-1 ring-brand font-semibold text-primary" : ""}`}
                                 >
                                     {date.getDate()}
@@ -268,7 +268,7 @@ export function DatePicker({
                             type="button"
                             disabled={isDisabledDay(todayISO)}
                             onClick={() => pick(today)}
-                            className="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-primary transition hover:bg-secondary disabled:cursor-not-allowed disabled:text-slate-300 disabled:hover:bg-transparent"
+                            className="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-primary transition hover:bg-secondary disabled:cursor-not-allowed disabled:text-slate-300 dark:disabled:text-muted-foreground/40 disabled:hover:bg-transparent"
                         >
                             Today
                         </button>
@@ -280,7 +280,7 @@ export function DatePicker({
                                     onChange("");
                                     close(true);
                                 }}
-                                className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-muted-foreground transition hover:bg-muted disabled:cursor-not-allowed disabled:text-slate-300 disabled:hover:bg-transparent"
+                                className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-muted-foreground transition hover:bg-muted disabled:cursor-not-allowed disabled:text-slate-300 dark:disabled:text-muted-foreground/40 disabled:hover:bg-transparent"
                             >
                                 Clear
                             </button>

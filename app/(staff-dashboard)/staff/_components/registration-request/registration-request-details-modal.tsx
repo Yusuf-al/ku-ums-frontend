@@ -271,7 +271,7 @@ export function RegistrationDetailsModal({
                             </div>
 
                             {/* Total Credit */}
-                            <div className="flex items-center justify-between border-t bg-[#F0F9FD] px-4 py-4">
+                            <div className="flex items-center justify-between border-t bg-[#F0F9FD] dark:bg-secondary px-4 py-4">
                                 <div>
                                     <p className="text-sm font-bold text-foreground">
                                         Total Registered Credit

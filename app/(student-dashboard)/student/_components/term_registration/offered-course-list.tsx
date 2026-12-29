@@ -235,7 +235,7 @@ export default function OfferedCourseList({
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-muted/50 px-4 py-3 text-sm text-muted-foreground">
                 <span>
                     Selected courses:{" "}
-                    <span className="font-bold text-[#008fbe]">{selectedCourseIds.length}</span>
+                    <span className="font-bold text-primary">{selectedCourseIds.length}</span>
                     <span className="text-muted-foreground/70"> of {courses.length}</span>
                 </span>
                 <span className="inline-flex items-center gap-1.5">

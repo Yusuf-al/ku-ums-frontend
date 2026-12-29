@@ -50,7 +50,7 @@ const navigation: NavItem[] = [
     ],
   },
   { label: "Attendance Reports", href: "/staff/dashboard/attendance", icon: ClipboardCheck },
-  { label: "Settings", href: "/staff/settings", icon: Settings },
+  { label: "Settings", href: "/staff/dashboard/settings", icon: Settings },
 ];
 
 export function StaffSidebar({ open, onClose }: { open: boolean; onClose: () => void }) {

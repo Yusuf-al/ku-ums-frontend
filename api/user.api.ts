@@ -23,7 +23,6 @@ export function createUserApi(payload: IUser) {
 export function changeUserPasswordApi(payload: {
   oldPassword: string
   newPassword: string
-  email: string
 }) {
   return apiClinet("/user/change-password", {
     method: "POST",

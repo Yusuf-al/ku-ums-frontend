@@ -38,7 +38,7 @@ function TeacherAvatar({ name, src }: { name: string; src?: string | null }) {
     const [failed, setFailed] = useState(false);
 
     return (
-        <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-secondary text-xs font-bold text-primary ring-2 ring-white">
+        <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-secondary text-xs font-bold text-primary ring-2 ring-card">
             {src && !failed ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img

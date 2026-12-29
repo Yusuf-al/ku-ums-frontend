@@ -44,7 +44,7 @@ function getPageTitle(pathname: string) {
 
     if (pathname.includes("/audit-logs")) return "Audit Logs";
 
-    if (pathname.includes("/settings")) return "System Settings";
+    if (pathname.includes("/settings")) return "Settings";
 
     return "Dashboard";
 }

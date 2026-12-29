@@ -17,7 +17,6 @@ import {
     ChevronDown,
     ChevronRight,
     X,
-    LogOut,
     UserCog,
     School,
     CalendarPlus,
@@ -29,7 +28,7 @@ import {
     UserRound,
 } from "lucide-react";
 
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import SidebarUser from "@/components/shared/SidebarUser";
 import { Separator } from "@/components/ui/separator";
 
 interface SuperAdminSidebarProps {
@@ -277,33 +276,12 @@ export function SuperAdminSidebar({
                     })}
                 </nav>
 
-                {/* Profile */}
-                <div className="border-t border-border p-4">
-                    <div className="flex items-center gap-3 rounded-xl bg-muted/50 p-3">
-                        <Avatar className="h-10 w-10">
-                            <AvatarFallback className="bg-secondary text-sm font-bold text-primary">
-                                SA
-                            </AvatarFallback>
-                        </Avatar>
+                <Separator />
+                <SidebarUser />
 
-                        <div className="min-w-0 flex-1">
-                            <p className="truncate text-sm font-semibold text-foreground">
-                                Super Admin
-                            </p>
-                            <p className="text-[11px] text-muted-foreground">
-                                System Administrator
-                            </p>
-                        </div>
-
-                        <LogOut size={17} className="text-muted-foreground/70" />
-                    </div>
-
-                    <Separator className="my-4" />
-
-                    <p className="text-center text-[10px] text-muted-foreground/70">
-                        © {new Date().getFullYear()} Khulna University
-                    </p>
-                </div>
+                <p className="pb-4 text-center text-[10px] text-muted-foreground/70">
+                    © {new Date().getFullYear()} Khulna University
+                </p>
             </aside>
         </>
     );

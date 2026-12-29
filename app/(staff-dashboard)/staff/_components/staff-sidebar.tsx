@@ -16,9 +16,8 @@ import {
   FilePenLine,
   UserRound,
 } from "lucide-react";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
-import LogoutButton from "@/components/shared/logOut";
+import SidebarUser from "@/components/shared/SidebarUser";
 
 type NavChild = { label: string; href: string; icon: LucideIcon };
 type NavItem = { label: string; icon: LucideIcon; href?: string; children?: NavChild[] };
@@ -135,24 +134,7 @@ export function StaffSidebar({ open, onClose }: { open: boolean; onClose: () => 
       </nav>
       <div className="m-3 rounded-xl bg-secondary p-4"><div className="flex items-center gap-2"><div className="rounded-lg bg-card p-2 text-primary"><Building2 size={20} /></div><div><p className="text-xs font-semibold text-foreground">University services</p><p className="mt-1 text-[10px] text-muted-foreground">Staff administration</p></div></div><p className="mt-3 text-xs leading-5 text-muted-foreground">Manage academic information, people, and campus-wide notices in one place.</p></div>
       <Separator />
-      <div className="space-y-3 p-4">
-        {/* User info */}
-        <div className="flex items-center gap-3 rounded-xl bg-muted/50 p-3">
-          <div className="relative">
-            <Avatar className="size-10">
-              <AvatarFallback className="bg-secondary font-semibold text-primary">
-                SA
-              </AvatarFallback>
-            </Avatar>
-            {/* online indicator */}
-            <span className="absolute -bottom-0.5 -right-0.5 size-3 rounded-full border-2 border-white bg-emerald-500" />
-          </div>
-        </div>
-        <LogoutButton
-          variant="danger"
-          className="w-full"
-        />
-      </div>
+      <SidebarUser />
     </aside>
   </>;
 }

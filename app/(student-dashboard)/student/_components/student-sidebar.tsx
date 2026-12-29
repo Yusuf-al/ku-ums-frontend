@@ -10,11 +10,10 @@ import {
   FileText, Megaphone, Settings, CircleHelp, X, ChevronDown, MessagesSquare,
   ClipboardPenLineIcon, CalendarClock, UserRound, Building2,
 } from "lucide-react";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
 import { useStudentRegisterCourses } from "@/hooks/use-student";
 import { IRegisteredCourse } from "@/types/course.types";
-import LogoutButton from "@/components/shared/logOut";
+import SidebarUser from "@/components/shared/SidebarUser";
 
 const rootRoute = "/student/dashboard";
 const chatsRoute = `${rootRoute}/chats`;
@@ -145,24 +144,7 @@ export function StudentSidebar({ open, onClose }: { open: boolean; onClose: () =
           <p className="mt-3 text-xs leading-5 text-muted-foreground">Find help with courses, assessments, and university services.</p>
         </div>
         <Separator />
-        <div className="space-y-3 p-4">
-          {/* User info */}
-          <div className="flex items-center gap-3 rounded-xl bg-muted/50 p-3">
-            <div className="relative">
-              <Avatar className="size-10">
-                <AvatarFallback className="bg-secondary font-semibold text-primary">
-                  SA
-                </AvatarFallback>
-              </Avatar>
-              {/* online indicator */}
-              <span className="absolute -bottom-0.5 -right-0.5 size-3 rounded-full border-2 border-white bg-emerald-500" />
-            </div>
-          </div>
-          <LogoutButton
-            variant="danger"
-            className="w-full"
-          />
-        </div>
+        <SidebarUser />
       </aside>
     </>
   );

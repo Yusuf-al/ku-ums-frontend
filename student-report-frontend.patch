@@ -1,0 +1,795 @@
+diff --git a/api/studentReport.api.ts b/api/studentReport.api.ts
+new file mode 100644
+index 0000000..83b8d29
+--- /dev/null
++++ b/api/studentReport.api.ts
+@@ -0,0 +1,27 @@
++import apiClinet from "@/lib/apiCilent"
++import type {
++  INotifyStudentPayload,
++  IStudentReport,
++  IStudentReportQuery,
++} from "@/types/studentReport.types"
++import type { IApiResponse } from "@/types/termResult.types"
++
++const BASE = "/student-report"
++
++/** Always the current term of the staff member's own discipline */
++export function getStudentReportApi(query: IStudentReportQuery) {
++  return apiClinet<IApiResponse<IStudentReport>>(BASE, {
++    credentials: "include",
++    query,
++  })
++}
++
++export function notifyStudentApi(
++  studentId: string,
++  payload: INotifyStudentPayload
++) {
++  return apiClinet<IApiResponse<{ studentId: string }>>(
++    `${BASE}/students/${studentId}/notify`,
++    { method: "POST", credentials: "include", body: payload }
++  )
++}
+diff --git a/app/(staff-dashboard)/staff/_components/student-report/notify-student-dialog.tsx b/app/(staff-dashboard)/staff/_components/student-report/notify-student-dialog.tsx
+new file mode 100644
+index 0000000..b7724d6
+--- /dev/null
++++ b/app/(staff-dashboard)/staff/_components/student-report/notify-student-dialog.tsx
+@@ -0,0 +1,88 @@
++"use client";
++
++import { useState } from "react";
++import { toast } from "sonner";
++
++import ConfirmSubmitDialog from "@/components/shared/ConfirmSubmitDialog";
++import { Textarea } from "@/components/ui/textarea";
++import { useNotifyStudent } from "@/hooks/studentReport.hook";
++import { getApiError } from "@/lib/profile.utils";
++import { ALERT_TOPICS, getDefaultMessage, getDefaultTopic } from "@/lib/studentReport.utils";
++import type { IReportStudent, StudentAlertTopic } from "@/types/studentReport.types";
++
++// Same limits as studentReport.validation.ts in the backend
++const MIN_LENGTH = 10;
++const MAX_LENGTH = 500;
++
++const TOPICS = Object.keys(ALERT_TOPICS) as StudentAlertTopic[];
++
++interface Props {
++    student: IReportStudent;
++    onClose: () => void;
++}
++
++export default function NotifyStudentDialog({ student, onClose }: Props) {
++    const [topic, setTopic] = useState(() => getDefaultTopic(student));
++    // null = not edited yet, so it follows the topic
++    const [edited, setEdited] = useState<string | null>(null);
++    const { mutateAsync: notify, isPending } = useNotifyStudent();
++
++    const message = edited ?? getDefaultMessage(student, topic).slice(0, MAX_LENGTH);
++
++    const handleSend = async () => {
++        try {
++            await notify({ studentId: student.id, payload: { topic, message: message.trim() } });
++            toast.success(`${student.name} was notified.`);
++            onClose();
++        } catch (error) {
++            toast.error(getApiError(error));
++        }
++    };
++
++    return (
++        <ConfirmSubmitDialog
++            open
++            onOpenChange={(open) => {
++                if (!open) onClose();
++            }}
++            onConfirm={handleSend}
++            isLoading={isPending}
++            confirmDisabled={message.trim().length < MIN_LENGTH}
++            title={`Notify ${student.name}`}
++            description="The student gets this in their notifications right away."
++            confirmText="Send"
++        >
++            <fieldset>
++                <legend className="text-sm font-medium">What should improve?</legend>
++                <div className="mt-2 flex flex-wrap gap-x-5 gap-y-2">
++                    {TOPICS.map((value) => (
++                        <label key={value} className="flex cursor-pointer items-center gap-2 text-sm">
++                            <input
++                                type="radio"
++                                name="topic"
++                                checked={topic === value}
++                                onChange={() => setTopic(value)}
++                                className="size-4 accent-primary"
++                            />
++                            {ALERT_TOPICS[value]}
++                        </label>
++                    ))}
++                </div>
++            </fieldset>
++
++            <label className="mt-4 block text-sm font-medium">
++                Message
++                <Textarea
++                    value={message}
++                    rows={5}
++                    maxLength={MAX_LENGTH}
++                    onChange={(event) => setEdited(event.target.value)}
++                    className="mt-2 font-normal"
++                />
++            </label>
++            <p className="mt-1 text-right text-xs tabular-nums text-muted-foreground">
++                {message.length}/{MAX_LENGTH}
++            </p>
++        </ConfirmSubmitDialog>
++    );
++}
+diff --git a/app/(staff-dashboard)/staff/_components/student-report/report-course-table.tsx b/app/(staff-dashboard)/staff/_components/student-report/report-course-table.tsx
+new file mode 100644
+index 0000000..6a43b1f
+--- /dev/null
++++ b/app/(staff-dashboard)/staff/_components/student-report/report-course-table.tsx
+@@ -0,0 +1,78 @@
++import { LEVEL_COLORS, type AttendanceLevel } from "@/lib/attendance.utils";
++import type { IReportCourse, IReportSection } from "@/types/studentReport.types";
++
++/** "Missed": others in the course have a mark, so for this student it counts as 0 */
++const sectionText = ({ marks, isAssessed }: IReportSection) =>
++    marks ?? (isAssessed ? <span className="font-semibold text-red-700">Missed</span> : "–");
++
++export default function ReportCourseTable({ courses }: { courses: IReportCourse[] }) {
++    return (
++        <div className="overflow-x-auto rounded-xl border border-border bg-card">
++            <table className="w-full min-w-[860px] text-sm">
++                <thead className="bg-muted/50 text-left text-xs text-muted-foreground">
++                    <tr>
++                        <th className="px-4 py-2.5 font-semibold">Course</th>
++                        <th className="px-3 py-2.5 font-semibold">Attendance</th>
++                        <th className="px-3 py-2.5 text-right font-semibold">Marks /10</th>
++                        <th className="px-3 py-2.5 text-right font-semibold">Section 1 /30</th>
++                        <th className="px-3 py-2.5 text-right font-semibold">Section 2 /30</th>
++                        <th className="px-3 py-2.5 text-right font-semibold">CT so far /30</th>
++                        <th className="px-4 py-2.5 font-semibold">Assessments</th>
++                    </tr>
++                </thead>
++                <tbody className="divide-y divide-border align-top tabular-nums">
++                    {courses.map(({ offeredCourseId, courseCode, title, attendance, assessment }) => (
++                        <tr key={offeredCourseId}>
++                            <td className="px-4 py-3">
++                                <span className="block font-semibold text-foreground">{courseCode}</span>
++                                <span className="block text-xs text-muted-foreground">{title}</span>
++                            </td>
++                            <td className="whitespace-nowrap px-3 py-3">
++                                {attendance.percentage === null ? (
++                                    <span className="text-xs text-muted-foreground">No classes yet</span>
++                                ) : (
++                                    <>
++                                        <Level level={attendance.level}>{attendance.percentage}%</Level>
++                                        <span className="ml-2 text-xs text-muted-foreground">
++                                            {attendance.attended}/{attendance.totalClasses}
++                                        </span>
++                                    </>
++                                )}
++                            </td>
++                            <td className="px-3 py-3 text-right">{attendance.marks ?? "–"}</td>
++                            {assessment.sections.map((section) => (
++                                <td key={section.section} className="px-3 py-3 text-right">
++                                    {sectionText(section)}
++                                </td>
++                            ))}
++                            <td className="px-3 py-3 text-right">
++                                <Level level={assessment.level}>{assessment.marks ?? "–"}</Level>
++                            </td>
++                            <td className="px-4 py-3 text-xs leading-5">
++                                {!assessment.items.length && (
++                                    <span className="text-muted-foreground">No assessment created</span>
++                                )}
++                                {assessment.items.map((item) => (
++                                    <span key={item.componentId} className="block text-muted-foreground">
++                                        {item.name}{" "}
++                                        <span className={item.selected ? "font-semibold text-foreground" : ""}>
++                                            {item.obtained ?? "–"}/{item.maxMarks}
++                                        </span>
++                                        {item.selected && " · counts"}
++                                    </span>
++                                ))}
++                            </td>
++                        </tr>
++                    ))}
++                </tbody>
++            </table>
++        </div>
++    );
++}
++
++function Level({ level, children }: { level: AttendanceLevel | null; children: React.ReactNode }) {
++    if (!level) return children;
++    const { bg, text } = LEVEL_COLORS[level];
++
++    return <span className={`inline-flex rounded-full px-2 py-0.5 font-semibold ${bg} ${text}`}>{children}</span>;
++}
+diff --git a/app/(staff-dashboard)/staff/_components/student-report/student-report-list.tsx b/app/(staff-dashboard)/staff/_components/student-report/student-report-list.tsx
+new file mode 100644
+index 0000000..7885653
+--- /dev/null
++++ b/app/(staff-dashboard)/staff/_components/student-report/student-report-list.tsx
+@@ -0,0 +1,180 @@
++"use client";
++
++import { useState } from "react";
++import { BellRing, ChevronDown } from "lucide-react";
++import { formatDistanceToNow } from "date-fns";
++
++import ButtonLink from "@/components/shared/ButtonLink";
++import { Button } from "@/components/ui/button";
++import { LEVEL_COLORS, type AttendanceLevel } from "@/lib/attendance.utils";
++import { getLowCourses, REPORT_STATUS } from "@/lib/studentReport.utils";
++import type { IReportStudent } from "@/types/studentReport.types";
++import ReportCourseTable from "./report-course-table";
++
++/** One line per student on a wide screen, a card on a phone */
++const GRID = "lg:grid lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1.1fr)_minmax(0,1fr)_minmax(0,1.5fr)_auto] lg:items-center lg:gap-5";
++
++interface Props {
++    students: IReportStudent[];
++    onNotify: (student: IReportStudent) => void;
++}
++
++export default function StudentReportList({ students, onNotify }: Props) {
++    const [openId, setOpenId] = useState<string | null>(null);
++
++    return (
++        <>
++            <div
++                aria-hidden
++                className={`hidden border-b border-border bg-muted/50 px-5 py-3 text-xs font-semibold text-muted-foreground ${GRID}`}
++            >
++                <span>Student</span>
++                <span>Attendance</span>
++                <span>CT / assessments</span>
++                <span>Status</span>
++                <span className="w-[244px]">Action</span>
++            </div>
++
++            <ul className="divide-y divide-border">
++                {students.map((student) => {
++                    const isOpen = openId === student.id;
++
++                    return (
++                        <li key={student.id}>
++                            <div className={`space-y-4 px-5 py-4 lg:space-y-0 ${GRID}`}>
++                                <div className="min-w-0">
++                                    <p className="text-sm font-semibold text-foreground">{student.name}</p>
++                                    <p className="mt-0.5 text-xs leading-5 text-muted-foreground">
++                                        {[
++                                            student.studentId,
++                                            student.academicYear,
++                                            student.academicTerm,
++                                            student.admissionSession && `Session ${student.admissionSession}`,
++                                        ]
++                                            .filter(Boolean)
++                                            .join(" · ")}
++                                    </p>
++                                </div>
++                                <AttendanceSummary student={student} />
++                                <AssessmentSummary student={student} />
++                                <StatusSummary student={student} />
++
++                                <div className="flex items-center gap-2 lg:w-[244px]">
++                                    <Button variant="outline" size="sm" onClick={() => onNotify(student)}>
++                                        <BellRing />
++                                        Notify student
++                                    </Button>
++                                    <Button
++                                        variant="ghost"
++                                        size="icon-sm"
++                                        aria-expanded={isOpen}
++                                        aria-label={`${isOpen ? "Hide" : "Show"} the courses of ${student.name}`}
++                                        onClick={() => setOpenId(isOpen ? null : student.id)}
++                                    >
++                                        <ChevronDown className={`transition-transform ${isOpen ? "rotate-180" : ""}`} />
++                                    </Button>
++                                </div>
++                            </div>
++
++                            {isOpen && (
++                                <div className="space-y-4 bg-muted/50 px-5 pb-5 pt-4">
++                                    <ReportCourseTable courses={student.courses} />
++                                    <ButtonLink
++                                        href={`/staff/dashboard/students/${student.id}`}
++                                        variant="outline"
++                                        size="sm"
++                                    >
++                                        View profile
++                                    </ButtonLink>
++                                </div>
++                            )}
++                        </li>
++                    );
++                })}
++            </ul>
++        </>
++    );
++}
++
++const textColor = (level: AttendanceLevel | null) =>
++    level ? LEVEL_COLORS[level].text : "text-muted-foreground";
++
++/** On a phone there is no table header, so each value brings its own label */
++function MobileLabel({ children }: { children: string }) {
++    return <p className="mb-1 text-xs font-semibold text-muted-foreground lg:hidden">{children}</p>;
++}
++
++function AttendanceSummary({ student: { attendance } }: { student: IReportStudent }) {
++    const { attended, totalClasses, percentage, marks, level } = attendance;
++
++    return (
++        <div>
++            <MobileLabel>Attendance</MobileLabel>
++            {percentage === null || !level ? (
++                <p className="text-xs text-muted-foreground">No classes yet</p>
++            ) : (
++                <>
++                    <p className="flex items-baseline justify-between gap-2 text-xs tabular-nums text-muted-foreground">
++                        <span className={`text-sm font-semibold ${textColor(level)}`}>{percentage}%</span>
++                        {attended} of {totalClasses} classes
++                    </p>
++                    <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-muted">
++                        <div
++                            className={`h-full rounded-full ${LEVEL_COLORS[level].bar}`}
++                            style={{ width: `${percentage}%` }}
++                        />
++                    </div>
++                </>
++            )}
++            {marks !== null && (
++                <p className="mt-1.5 text-xs tabular-nums text-muted-foreground">
++                    Marks <span className="font-semibold text-foreground">{marks}</span>/10
++                </p>
++            )}
++        </div>
++    );
++}
++
++function AssessmentSummary({ student: { assessment } }: { student: IReportStudent }) {
++    return (
++        <div>
++            <MobileLabel>CT / assessments</MobileLabel>
++            {assessment.marks === null ? (
++                <p className="text-xs text-muted-foreground">No marks yet</p>
++            ) : (
++                <p className="text-xs tabular-nums text-muted-foreground">
++                    <span className={`text-sm font-semibold ${textColor(assessment.level)}`}>
++                        {assessment.marks}
++                    </span>
++                    /30
++                </p>
++            )}
++        </div>
++    );
++}
++
++function StatusSummary({ student }: { student: IReportStudent }) {
++    const { label, className } = REPORT_STATUS[student.status];
++    const low = getLowCourses(student);
++
++    return (
++        <div className="space-y-1.5 text-xs leading-5">
++            <span className={`inline-flex rounded-full px-2.5 py-0.5 font-semibold ${className}`}>{label}</span>
++            {low.attendance.length > 0 && (
++                <p className="text-red-700">
++                    Low attendance: {low.attendance.map((course) => course.courseCode).join(", ")}
++                </p>
++            )}
++            {low.assessment.length > 0 && (
++                <p className="text-red-700">
++                    Weak CT: {low.assessment.map((course) => course.courseCode).join(", ")}
++                </p>
++            )}
++            {student.lastNotifiedAt && (
++                <p className="text-muted-foreground">
++                    Notified {formatDistanceToNow(new Date(student.lastNotifiedAt), { addSuffix: true })}
++                </p>
++            )}
++        </div>
++    );
++}
+diff --git a/app/(staff-dashboard)/staff/_components/student-report/student-report-page.tsx b/app/(staff-dashboard)/staff/_components/student-report/student-report-page.tsx
+new file mode 100644
+index 0000000..bb719f6
+--- /dev/null
++++ b/app/(staff-dashboard)/staff/_components/student-report/student-report-page.tsx
+@@ -0,0 +1,126 @@
++"use client";
++
++import { Suspense, useState } from "react";
++
++import { DataPagination } from "@/components/shared/customePagination";
++import ReviewFilters, { REVIEW_LIMIT, useReviewQuery } from "@/components/shared/result-review/review-filters";
++import ReviewNotice from "@/components/shared/result-review/review-notice";
++import { useQueryFilter } from "@/hooks/queries.hook";
++import { useStudentReport } from "@/hooks/studentReport.hook";
++import { getApiError } from "@/lib/profile.utils";
++import type { IReportStudent, IStudentReport, StudentReportTab } from "@/types/studentReport.types";
++import NotifyStudentDialog from "./notify-student-dialog";
++import StudentReportList from "./student-report-list";
++
++const TABS: { value: StudentReportTab; label: string }[] = [
++    { value: "ALL", label: "All" },
++    { value: "AT_RISK", label: "At risk" },
++    { value: "LOW_ATTENDANCE", label: "Low attendance" },
++    { value: "WEAK_ASSESSMENT", label: "Weak CT" },
++    { value: "WATCH", label: "Watch" },
++    { value: "ON_TRACK", label: "On track" },
++    { value: "NO_DATA", label: "No data yet" },
++];
++
++export default function StudentReportPage() {
++    // The filters live in the URL
++    return (
++        <Suspense>
++            <StudentReport />
++        </Suspense>
++    );
++}
++
++function StudentReport() {
++    // Same filters as the result review: year, term, admission session, course and search
++    const { data: report, isPending, isFetching, error } = useStudentReport(useReviewQuery());
++
++    return (
++        <main className="container mx-auto space-y-6 p-4 md:p-6">
++            <div>
++                <h1 className="text-2xl font-bold tracking-tight text-foreground">
++                    Attendance &amp; Performance Report
++                </h1>
++                <p className="mt-1 text-sm text-muted-foreground">
++                    {report?.term
++                        ? `Registered students of your discipline in ${report.term.name}, ${report.term.academicSession}. Students who need help come first.`
++                        : "Registered students of your discipline in the current term."}
++                </p>
++            </div>
++
++            {isPending && <ReviewNotice tone="neutral">Loading the report...</ReviewNotice>}
++            {error && <ReviewNotice tone="error">{getApiError(error)}</ReviewNotice>}
++            {report && !report.term && (
++                <ReviewNotice tone="neutral">
++                    There is no active term. The report of a completed term is deleted; its published results
++                    are on the student profiles.
++                </ReviewNotice>
++            )}
++            {report?.term && <Report report={report} isFetching={isFetching} />}
++        </main>
++    );
++}
++
++function Report({ report, isFetching }: { report: IStudentReport; isFetching: boolean }) {
++    const { getQuery, updateQueries } = useQueryFilter();
++    const [notifying, setNotifying] = useState<IReportStudent | null>(null);
++
++    const status = getQuery("status");
++    const tab = TABS.find(({ value }) => value === status)?.value ?? "ALL";
++
++    return (
++        <div className="space-y-4">
++            <ReviewFilters options={report.filterOptions} />
++
++            <section
++                aria-busy={isFetching}
++                className="overflow-hidden rounded-xl border border-border bg-card shadow-sm"
++            >
++                <div className="flex flex-wrap gap-2 border-b border-border p-4">
++                    {TABS.map(({ value, label }) => (
++                        <button
++                            key={value}
++                            type="button"
++                            aria-pressed={tab === value}
++                            onClick={() => updateQueries({ status: value === "ALL" ? null : value, page: null })}
++                            className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${tab === value
++                                ? "bg-primary text-white"
++                                : "bg-muted text-muted-foreground hover:bg-slate-200"
++                                }`}
++                        >
++                            {label} <span className="tabular-nums">{report.statusCounts[value]}</span>
++                        </button>
++                    ))}
++                </div>
++
++                {report.students.length ? (
++                    <StudentReportList students={report.students} onNotify={setNotifying} />
++                ) : (
++                    <p className="px-5 py-10 text-center text-sm text-muted-foreground">
++                        {report.filterOptions.academicYears.length
++                            ? "No students match the search and filters."
++                            : "No student of your discipline has registered for this term yet."}
++                    </p>
++                )}
++            </section>
++
++            <DataPagination
++                totalItems={report.meta.total}
++                defaultLimit={REVIEW_LIMIT}
++                itemLabel="students"
++                isLoading={isFetching}
++                syncUrl
++            />
++
++            <p className="text-xs leading-5 text-muted-foreground">
++                At risk: attendance below 75% or CT marks below 40% in at least one course. Watch: attendance up to
++                85% or CT marks below 60%. CT marks count the best assessment of each section, and a section counts
++                once its first marks are entered.
++            </p>
++
++            {notifying && (
++                <NotifyStudentDialog student={notifying} onClose={() => setNotifying(null)} />
++            )}
++        </div>
++    );
++}
+diff --git a/app/(staff-dashboard)/staff/_components/view-term/complete-term-dialog.tsx b/app/(staff-dashboard)/staff/_components/view-term/complete-term-dialog.tsx
+index e11d36a..5ba34a2 100644
+--- a/app/(staff-dashboard)/staff/_components/view-term/complete-term-dialog.tsx
++++ b/app/(staff-dashboard)/staff/_components/view-term/complete-term-dialog.tsx
+@@ -75,6 +75,8 @@ export default function CompleteTermDialog({ term, onClose }: CompleteTermDialog
+                             [check.willDelete.classSessions, "class sessions with attendance"],
+                             [check.willDelete.examSessions, "exam sessions"],
+                             [check.willDelete.assessments, "assessments with raw marks"],
++                            [check.willDelete.studentAlerts, "reminders sent to students"],
++                            ["All", "data of the attendance and performance report"],
+                         ]}
+                     />
+                     <Summary
+diff --git a/app/(staff-dashboard)/staff/dashboard/attendance/page.tsx b/app/(staff-dashboard)/staff/dashboard/attendance/page.tsx
+new file mode 100644
+index 0000000..65ed943
+--- /dev/null
++++ b/app/(staff-dashboard)/staff/dashboard/attendance/page.tsx
+@@ -0,0 +1,5 @@
++import StudentReportPage from "../../_components/student-report/student-report-page";
++
++export default function Page() {
++    return <StudentReportPage />;
++}
+diff --git a/components/shared/notifications/notification-item.tsx b/components/shared/notifications/notification-item.tsx
+index cc6a93c..3b08b9f 100644
+--- a/components/shared/notifications/notification-item.tsx
++++ b/components/shared/notifications/notification-item.tsx
+@@ -6,6 +6,7 @@ import {
+     ClipboardList,
+     GraduationCap,
+     Megaphone,
++    TriangleAlert,
+     UserRoundCheck,
+     type LucideIcon,
+ } from "lucide-react";
+@@ -28,6 +29,7 @@ const ICONS: Record<NotificationType, LucideIcon> = {
+     REGISTRATION_OPENED: CalendarClock,
+     REGISTRATION_APPROVED: CircleCheck,
+     REGISTRATION_REJECTED: CircleX,
++    STUDENT_ALERT: TriangleAlert,
+ };
+ 
+ interface Props {
+diff --git a/hooks/studentReport.hook.ts b/hooks/studentReport.hook.ts
+new file mode 100644
+index 0000000..7502a1a
+--- /dev/null
++++ b/hooks/studentReport.hook.ts
+@@ -0,0 +1,34 @@
++import { getStudentReportApi, notifyStudentApi } from "@/api/studentReport.api"
++import type {
++  INotifyStudentPayload,
++  IStudentReportQuery,
++} from "@/types/studentReport.types"
++import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
++
++export const STUDENT_REPORT_KEY = ["student-report"] as const
++
++export function useStudentReport(query: IStudentReportQuery) {
++  return useQuery({
++    queryKey: [...STUDENT_REPORT_KEY, query],
++    queryFn: async () => (await getStudentReportApi(query)).data,
++    placeholderData: (previousData) => previousData,
++    retry: false,
++  })
++}
++
++export function useNotifyStudent() {
++  const queryClient = useQueryClient()
++
++  return useMutation({
++    mutationFn: ({
++      studentId,
++      payload,
++    }: {
++      studentId: string
++      payload: INotifyStudentPayload
++    }) => notifyStudentApi(studentId, payload),
++    // "Last notified" is part of the report
++    onSettled: () =>
++      queryClient.invalidateQueries({ queryKey: STUDENT_REPORT_KEY }),
++  })
++}
+diff --git a/lib/studentReport.utils.ts b/lib/studentReport.utils.ts
+new file mode 100644
+index 0000000..4e80225
+--- /dev/null
++++ b/lib/studentReport.utils.ts
+@@ -0,0 +1,65 @@
++import type {
++  IReportCourse,
++  IReportStudent,
++  StudentAlertTopic,
++  StudentReportStatus,
++} from "@/types/studentReport.types"
++
++export const REPORT_STATUS: Record<
++  StudentReportStatus,
++  { label: string; className: string }
++> = {
++  AT_RISK: { label: "At risk", className: "bg-red-100 text-red-700" },
++  WATCH: { label: "Watch", className: "bg-amber-100 text-amber-800" },
++  ON_TRACK: { label: "On track", className: "bg-emerald-100 text-emerald-700" },
++  NO_DATA: { label: "No data yet", className: "bg-muted text-foreground" },
++}
++
++export const ALERT_TOPICS: Record<StudentAlertTopic, string> = {
++  ATTENDANCE: "Attendance",
++  ASSESSMENT: "CT and assessments",
++  OVERALL_STUDY: "Overall study",
++}
++
++const codesOf = (courses: IReportCourse[]) =>
++  courses.map((course) => course.courseCode).join(", ")
++
++/** Courses in which the student is in the red */
++export const getLowCourses = ({ courses }: IReportStudent) => ({
++  attendance: courses.filter((c) => c.attendance.level === "LOW"),
++  assessment: courses.filter((c) => c.assessment.level === "LOW"),
++})
++
++/** What staff most likely want to write about */
++export const getDefaultTopic = (student: IReportStudent): StudentAlertTopic => {
++  const low = getLowCourses(student)
++  if (low.attendance.length && low.assessment.length) return "OVERALL_STUDY"
++  if (low.attendance.length) return "ATTENDANCE"
++  return low.assessment.length ? "ASSESSMENT" : "OVERALL_STUDY"
++}
++
++/** A first draft, which staff can change. Names the courses, never the marks. */
++export const getDefaultMessage = (
++  student: IReportStudent,
++  topic: StudentAlertTopic
++) => {
++  const low = getLowCourses(student)
++  const attendance = codesOf(low.attendance)
++  const assessment = codesOf(low.assessment)
++
++  if (topic === "ATTENDANCE") {
++    return `Your attendance${attendance ? ` in ${attendance}` : ""} is low. Please attend your classes regularly. If you have a problem, contact your discipline office.`
++  }
++  if (topic === "ASSESSMENT") {
++    return `Your CT and assessment marks${assessment ? ` in ${assessment}` : ""} need improvement. Please prepare well for the next assessment and ask your course teacher for help.`
++  }
++  const details = [
++    attendance && `Your attendance is low in ${attendance}.`,
++    assessment && `Your CT and assessment marks are weak in ${assessment}.`,
++  ].filter(Boolean)
++
++  return [
++    ...details,
++    "Please give more attention to your studies this term and contact your discipline office if you need help.",
++  ].join(" ")
++}
+diff --git a/types/notification.types.ts b/types/notification.types.ts
+index 7f48c2d..334f116 100644
+--- a/types/notification.types.ts
++++ b/types/notification.types.ts
+@@ -15,6 +15,7 @@ export type NotificationType =
+   | "REGISTRATION_OPENED"
+   | "REGISTRATION_APPROVED"
+   | "REGISTRATION_REJECTED"
++  | "STUDENT_ALERT"
+ 
+ export interface INotification {
+   id: string
+diff --git a/types/studentReport.types.ts b/types/studentReport.types.ts
+new file mode 100644
+index 0000000..a40e044
+--- /dev/null
++++ b/types/studentReport.types.ts
+@@ -0,0 +1,81 @@
++import type { AttendanceLevel } from "@/lib/attendance.utils"
++import type { IReviewFilterOptions, IReviewQuery } from "./resultReview.types"
++
++export type StudentReportStatus = "AT_RISK" | "WATCH" | "ON_TRACK" | "NO_DATA"
++
++/** The tabs. LOW_ATTENDANCE and WEAK_ASSESSMENT together make up AT_RISK */
++export type StudentReportTab =
++  "ALL" | StudentReportStatus | "LOW_ATTENDANCE" | "WEAK_ASSESSMENT"
++
++/** Values are null until a class was held */
++export interface IReportAttendance {
++  attended: number
++  totalClasses: number
++  percentage: number | null
++  marks: number | null // out of 10
++  level: AttendanceLevel | null
++}
++
++export interface IReportSection {
++  section: "SECTION_1" | "SECTION_2"
++  isAssessed: boolean // somebody in the course has a mark in it
++  marks: number | null // the best one, out of 30
++}
++
++export interface IReportAssessmentItem {
++  componentId: string
++  name: string
++  section: "SECTION_1" | "SECTION_2" | null
++  obtained: number | null
++  maxMarks: number
++  /** The best one of its section, which is the one that counts */
++  selected: boolean
++}
++
++export interface IReportCourse {
++  offeredCourseId: string
++  courseCode: string
++  title: string
++  attendance: IReportAttendance
++  assessment: {
++    sections: IReportSection[]
++    marks: number | null // out of 30, over the sections assessed so far
++    level: AttendanceLevel | null
++    items: IReportAssessmentItem[]
++  }
++}
++
++export interface IReportStudent {
++  id: string
++  studentId: string
++  name: string
++  academicYear: string | null
++  academicTerm: string | null
++  admissionSession: string | null
++  /** Only the course that was filtered or searched for, if any */
++  courses: IReportCourse[]
++  attendance: IReportAttendance
++  assessment: { marks: number | null; level: AttendanceLevel | null }
++  status: StudentReportStatus
++  lastNotifiedAt: string | null
++}
++
++export interface IStudentReport {
++  /** null = no term is running */
++  term: { id: string; name: string; academicSession: string } | null
++  /** students per tab within the other filters */
++  statusCounts: Record<StudentReportTab, number>
++  filterOptions: IReviewFilterOptions
++  students: IReportStudent[]
++  meta: { page: number; limit: number; total: number; totalPages: number }
++}
++
++/** The same filters as the result review; `status` is a StudentReportTab */
++export type IStudentReportQuery = IReviewQuery
++
++export type StudentAlertTopic = "ATTENDANCE" | "ASSESSMENT" | "OVERALL_STUDY"
++
++export interface INotifyStudentPayload {
++  topic: StudentAlertTopic
++  message: string
++}
+diff --git a/types/term.types.ts b/types/term.types.ts
+index 0af8b3e..9a14e4d 100644
+--- a/types/term.types.ts
++++ b/types/term.types.ts
+@@ -48,6 +48,7 @@ export interface ITermCompletionCheck {
+     chatFiles: number
+     registrations: number
+     resultReviews: number
++    studentAlerts: number
+   }
+   willKeep: { publishedResults: number }
+ }

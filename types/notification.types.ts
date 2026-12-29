@@ -15,6 +15,7 @@ export type NotificationType =
   | "REGISTRATION_OPENED"
   | "REGISTRATION_APPROVED"
   | "REGISTRATION_REJECTED"
+  | "STUDENT_ALERT"
 
 export interface INotification {
   id: string

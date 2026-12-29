@@ -6,6 +6,7 @@ import {
     ClipboardList,
     GraduationCap,
     Megaphone,
+    TriangleAlert,
     UserRoundCheck,
     type LucideIcon,
 } from "lucide-react";
@@ -28,6 +29,7 @@ const ICONS: Record<NotificationType, LucideIcon> = {
     REGISTRATION_OPENED: CalendarClock,
     REGISTRATION_APPROVED: CircleCheck,
     REGISTRATION_REJECTED: CircleX,
+    STUDENT_ALERT: TriangleAlert,
 };
 
 interface Props {

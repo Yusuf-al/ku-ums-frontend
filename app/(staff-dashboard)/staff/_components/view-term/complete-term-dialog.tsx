@@ -75,6 +75,8 @@ export default function CompleteTermDialog({ term, onClose }: CompleteTermDialog
                             [check.willDelete.classSessions, "class sessions with attendance"],
                             [check.willDelete.examSessions, "exam sessions"],
                             [check.willDelete.assessments, "assessments with raw marks"],
+                            [check.willDelete.studentAlerts, "reminders sent to students"],
+                            ["All", "data of the attendance and performance report"],
                         ]}
                     />
                     <Summary

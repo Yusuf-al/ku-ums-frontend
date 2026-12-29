@@ -1,0 +1,555 @@
+diff --git a/app/(teacher-dashboard)/teacher/_components/attendance/attendance-course-card.tsx b/app/(teacher-dashboard)/teacher/_components/attendance/attendance-course-card.tsx
+deleted file mode 100644
+index 5ac5021..0000000
+--- a/app/(teacher-dashboard)/teacher/_components/attendance/attendance-course-card.tsx
++++ /dev/null
+@@ -1,127 +0,0 @@
+-"use client";
+-
+-import Link from "next/link";
+-import {
+-    BookOpen,
+-    CalendarClock,
+-    GraduationCap,
+-    Users,
+-    ArrowRight,
+-} from "lucide-react";
+-
+-import type { ClassScheduleItem } from "@/types/schedule.types";
+-import type { ITeacherAssignedCourse } from "@/types/teacher.types";
+-
+-interface AttendanceCourseCardProps {
+-    course: ITeacherAssignedCourse;
+-    /** Class slots of this course (attendance is taken per class schedule) */
+-    schedules: ClassScheduleItem[];
+-}
+-
+-const shortDay = (day: string) => day.charAt(0) + day.slice(1, 3).toLowerCase();
+-
+-export default function AttendanceCourseCard({
+-    course,
+-    schedules,
+-}: AttendanceCourseCardProps) {
+-    return (
+-        <div className="flex flex-col rounded-xl border bg-card p-5 shadow-sm transition-shadow hover:shadow-md">
+-            <div className="flex items-start justify-between gap-3">
+-                <div className="flex min-w-0 items-center gap-3">
+-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+-                        <BookOpen className="h-5 w-5" />
+-                    </div>
+-
+-                    <div className="min-w-0">
+-                        <p className="text-sm font-semibold text-primary">
+-                            {course.course.courseCode}
+-                        </p>
+-
+-                        <h3 className="mt-1 line-clamp-2 font-semibold">
+-                            {course.course.title}
+-                        </h3>
+-                    </div>
+-                </div>
+-
+-                <span className="shrink-0 rounded-full bg-muted px-3 py-1 text-xs">
+-                    {course.course.credit} Credits
+-                </span>
+-            </div>
+-
+-            <div className="mt-5 space-y-3 border-t pt-4">
+-                <div className="flex items-start gap-3">
+-                    <GraduationCap className="mt-0.5 h-4 w-4 text-muted-foreground" />
+-
+-                    <div>
+-                        <p className="text-xs text-muted-foreground">
+-                            Discipline
+-                        </p>
+-                        <p className="text-sm font-medium">
+-                            {course.discipline.name}
+-                        </p>
+-                        <p className="text-xs text-muted-foreground">
+-                            Code: {course.discipline.code}
+-                        </p>
+-                    </div>
+-                </div>
+-
+-                <div className="flex items-start gap-3">
+-                    <BookOpen className="mt-0.5 h-4 w-4 text-muted-foreground" />
+-
+-                    <div>
+-                        <p className="text-xs text-muted-foreground">
+-                            Academic Term
+-                        </p>
+-                        <p className="text-sm font-medium">
+-                            {course.term.name} - {course.term.year}
+-                        </p>
+-                        <p className="text-xs text-muted-foreground">
+-                            Session: {course.term.academicSession}
+-                        </p>
+-                    </div>
+-                </div>
+-
+-                <div className="flex items-center gap-3">
+-                    <Users className="h-4 w-4 text-muted-foreground" />
+-
+-                    <p className="text-sm">
+-                        <span className="font-semibold">
+-                            {course.enrolledStudentsCount}
+-                        </span>{" "}
+-                        Enrolled Students
+-                    </p>
+-                </div>
+-            </div>
+-
+-            {/* One button per class schedule */}
+-            <div className="mt-auto space-y-2 border-t pt-4">
+-                <p className="text-xs text-muted-foreground">Take attendance for</p>
+-
+-                {schedules.length > 0 ? (
+-                    schedules.map((schedule) => (
+-                        <Link
+-                            key={schedule.id}
+-                            href={`/teacher/dashboard/attendance/${schedule.id}`}
+-                            className="flex items-center justify-between gap-3 rounded-lg border bg-background px-3 py-2.5 text-sm font-medium transition-colors hover:bg-muted"
+-                        >
+-                            <span className="min-w-0">
+-                                {shortDay(schedule.day)} · {schedule.startTime} -{" "}
+-                                {schedule.endTime}
+-                                <span className="ml-2 text-xs font-normal text-muted-foreground">
+-                                    Room {schedule.classroom.roomNo}
+-                                </span>
+-                            </span>
+-
+-                            <ArrowRight className="h-4 w-4 shrink-0" />
+-                        </Link>
+-                    ))
+-                ) : (
+-                    <p className="flex items-center gap-2 rounded-lg border border-dashed px-3 py-2.5 text-xs text-muted-foreground">
+-                        <CalendarClock className="h-4 w-4" />
+-                        No class schedule yet
+-                    </p>
+-                )}
+-            </div>
+-        </div>
+-    );
+-}
+\ No newline at end of file
+diff --git a/app/(teacher-dashboard)/teacher/_components/attendance/attendance-course-list.tsx b/app/(teacher-dashboard)/teacher/_components/attendance/attendance-course-list.tsx
+deleted file mode 100644
+index 8327d79..0000000
+--- a/app/(teacher-dashboard)/teacher/_components/attendance/attendance-course-list.tsx
++++ /dev/null
+@@ -1,65 +0,0 @@
+-import { BookOpen } from "lucide-react";
+-
+-import { timeToMinutes } from "@/lib/schedule.utils";
+-import type { ClassScheduleItem } from "@/types/schedule.types";
+-import type { ITeacherAssignedCourse } from "@/types/teacher.types";
+-
+-import AttendanceCourseCard from "./attendance-course-card";
+-
+-interface AttendanceCourseListProps {
+-    courses: ITeacherAssignedCourse[];
+-    schedules: ClassScheduleItem[];
+-}
+-
+-const DAY_ORDER = [
+-    "SUNDAY",
+-    "MONDAY",
+-    "TUESDAY",
+-    "WEDNESDAY",
+-    "THURSDAY",
+-    "FRIDAY",
+-    "SATURDAY",
+-];
+-
+-export default function AttendanceCourseList({
+-    courses,
+-    schedules,
+-}: AttendanceCourseListProps) {
+-    if (!courses.length) {
+-        return (
+-            <div className="flex flex-col items-center justify-center rounded-xl border border-dashed py-16 text-center">
+-                <BookOpen className="mb-3 h-10 w-10 text-muted-foreground" />
+-
+-                <h3 className="font-semibold">
+-                    No Assigned Courses
+-                </h3>
+-
+-                <p className="mt-1 text-sm text-muted-foreground">
+-                    You don&apos;t have any assigned courses for attendance.
+-                </p>
+-            </div>
+-        );
+-    }
+-
+-    // Class slots of one course, ordered by day and time
+-    const getSlots = (offeredCourseId: string) =>
+-        schedules
+-            .filter((item) => item.offeredCourse.id === offeredCourseId)
+-            .sort(
+-                (a, b) =>
+-                    DAY_ORDER.indexOf(a.day) - DAY_ORDER.indexOf(b.day) ||
+-                    timeToMinutes(a.startTime) - timeToMinutes(b.startTime)
+-            );
+-
+-    return (
+-        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+-            {courses.map((course) => (
+-                <AttendanceCourseCard
+-                    key={course.id}
+-                    course={course}
+-                    schedules={getSlots(course.id)}
+-                />
+-            ))}
+-        </div>
+-    );
+-}
+\ No newline at end of file
+diff --git a/app/(teacher-dashboard)/teacher/_components/teacher-home/teacher-quick-actions.tsx b/app/(teacher-dashboard)/teacher/_components/teacher-home/teacher-quick-actions.tsx
+index 3515d40..4c1463e 100644
+--- a/app/(teacher-dashboard)/teacher/_components/teacher-home/teacher-quick-actions.tsx
++++ b/app/(teacher-dashboard)/teacher/_components/teacher-home/teacher-quick-actions.tsx
+@@ -17,9 +17,9 @@ interface Props {
+ }
+ 
+ const linkActions = [
+-    { label: "Take Attendance", icon: ClipboardCheck, href: "/teacher/attendance", color: "#00AEEF", tint: "#E5F7FD" },
+-    { label: "Enter Grades", icon: FileCheck, href: "/teacher/assessments", color: "#7C6CE0", tint: "#F0EDFF" },
+-    { label: "View Students", icon: Users, href: "/teacher/students", color: "#159D78", tint: "#E4F7EF" },
++    { label: "Take Attendance", icon: ClipboardCheck, href: "/teacher/dashboard/schedule", color: "#00AEEF", tint: "#E5F7FD" },
++    { label: "Enter Grades", icon: FileCheck, href: "/teacher/dashboard/assessments", color: "#7C6CE0", tint: "#F0EDFF" },
++    { label: "View Students", icon: Users, href: "/teacher/dashboard/my-students", color: "#159D78", tint: "#E4F7EF" },
+ ];
+ 
+ const tileClass =
+diff --git a/app/(teacher-dashboard)/teacher/_components/teacher-sidebar.tsx b/app/(teacher-dashboard)/teacher/_components/teacher-sidebar.tsx
+index efc588c..d611b38 100644
+--- a/app/(teacher-dashboard)/teacher/_components/teacher-sidebar.tsx
++++ b/app/(teacher-dashboard)/teacher/_components/teacher-sidebar.tsx
+@@ -3,7 +3,7 @@
+ import Link from "next/link";
+ import { usePathname } from "next/navigation";
+ import {
+-  LayoutDashboard, BookOpen, CalendarDays, ClipboardCheck, FileCheck,
++  LayoutDashboard, BookOpen, CalendarDays, FileCheck,
+   Users, Megaphone, Settings, CircleHelp, GraduationCap, X, MessagesSquare, UserRound, UsersRound, Building2,
+ } from "lucide-react";
+ import { Separator } from "@/components/ui/separator";
+@@ -19,7 +19,6 @@ const navigation = [
+   { label: "My Profile", href: `${rootRoute}/my-profile`, icon: UserRound },
+   { label: "My Courses", href: `${rootRoute}/courses`, icon: BookOpen },
+   { label: "Class Schedule", href: `${rootRoute}/schedule`, icon: CalendarDays },
+-  { label: "Attendance", href: `${rootRoute}/attendance`, icon: ClipboardCheck },
+   { label: "Assessments & Grades", href: `${rootRoute}/assessments`, icon: FileCheck },
+   { label: "My Students", href: `${rootRoute}/my-students`, icon: Users },
+   { label: "Discipline Students", href: `${rootRoute}/students`, icon: GraduationCap },
+diff --git a/app/(teacher-dashboard)/teacher/_components/teacher-student/teacher-students-list.tsx b/app/(teacher-dashboard)/teacher/_components/teacher-student/teacher-students-list.tsx
+index c98dab0..6243d2b 100644
+--- a/app/(teacher-dashboard)/teacher/_components/teacher-student/teacher-students-list.tsx
++++ b/app/(teacher-dashboard)/teacher/_components/teacher-student/teacher-students-list.tsx
+@@ -1,9 +1,7 @@
+ "use client";
+ 
+ import { useMemo } from "react";
+-import { Mail, Phone } from "lucide-react";
+-
+-
++import { ArrowUpRight, Mail, Phone } from "lucide-react";
+ 
+ import {
+     Avatar,
+@@ -13,11 +11,46 @@ import {
+ 
+ import { Badge } from "@/components/ui/badge";
+ import { ITeacherAssignedStudent } from "@/types/teacher.types";
++import ButtonLink from "@/components/shared/ButtonLink";
+ import { Column, DataTable } from "@/components/shared/DataTable";
++import { getAttendanceLevel, LEVEL_COLORS } from "@/lib/attendance.utils";
+ import { formatStatus } from "@/lib/formatStatus";
+ 
+ 
+ 
++/** One line per course that this teacher teaches the student */
++function CourseAttendance({ courses }: Pick<ITeacherAssignedStudent, "courses">) {
++    return (
++        <ul className="space-y-1.5">
++            {courses.map(({ offeredCourseId, course, attendance }) => {
++                const { percentage, totalPresent, totalClasses } = attendance;
++
++                return (
++                    <li key={offeredCourseId} className="flex items-center gap-2 text-xs">
++                        <span className="w-16 shrink-0 font-medium text-foreground" title={course.title}>
++                            {course.courseCode}
++                        </span>
++                        {percentage === null ? (
++                            <span className="text-muted-foreground">No classes yet</span>
++                        ) : (
++                            <>
++                                <span
++                                    className={`font-semibold ${LEVEL_COLORS[getAttendanceLevel(percentage)].text}`}
++                                >
++                                    {percentage}%
++                                </span>
++                                <span className="text-muted-foreground">
++                                    ({totalPresent}/{totalClasses})
++                                </span>
++                            </>
++                        )}
++                    </li>
++                );
++            })}
++        </ul>
++    );
++}
++
+ interface TeacherStudentsListProps {
+     students: ITeacherAssignedStudent[];
+     isLoading?: boolean;
+@@ -33,7 +66,7 @@ export function TeacherStudentsList({
+                 key: "student",
+                 label: "Student",
+                 sortable: true,
+-                width: "260px",
++                width: "230px",
+                 sortValue: (row) => row.user.name,
+                 render: (row) => {
+                     const initials = row.user.name
+@@ -70,7 +103,7 @@ export function TeacherStudentsList({
+             {
+                 key: "contact",
+                 label: "Contact Details",
+-                width: "250px",
++                width: "230px",
+                 render: (row) => (
+                     <div className="space-y-1.5">
+                         <div className="flex items-center gap-2 text-xs text-muted-foreground">
+@@ -91,7 +124,7 @@ export function TeacherStudentsList({
+                 key: "status",
+                 label: "Status",
+                 sortable: true,
+-                width: "130px",
++                width: "120px",
+                 align: "center",
+                 sortValue: (row) => row.user.status,
+                 render: (row) => (
+@@ -110,12 +143,42 @@ export function TeacherStudentsList({
+             {
+                 key: "attendance",
+                 label: "Attendance",
+-                width: "150px",
++                width: "200px",
++                render: (row) => <CourseAttendance courses={row.courses} />,
++            },
++            {
++                key: "cgpa",
++                label: "CGPA",
++                sortable: true,
++                width: "90px",
++                align: "center",
++                sortValue: (row) => row.cumulativeGpa ?? -1,
++                render: (row) =>
++                    row.cumulativeGpa === null ? (
++                        <span className="text-xs text-muted-foreground" title="No published result yet">
++                            —
++                        </span>
++                    ) : (
++                        <span className="font-semibold text-foreground">
++                            {row.cumulativeGpa.toFixed(2)}
++                        </span>
++                    ),
++            },
++            {
++                key: "action",
++                label: "Action",
++                width: "170px",
+                 align: "center",
+-                render: () => (
+-                    <span className="text-xs text-muted-foreground/70">
+-                        Coming soon
+-                    </span>
++                render: (row) => (
++                    <ButtonLink
++                        href={`/teacher/dashboard/my-students/${row.id}`}
++                        variant="outline"
++                        size="sm"
++                        aria-label={`View profile of ${row.user.name}`}
++                    >
++                        View profile
++                        <ArrowUpRight className="opacity-60" />
++                    </ButtonLink>
+                 ),
+             },
+         ],
+@@ -132,7 +195,7 @@ export function TeacherStudentsList({
+             defaultSort={{ key: "student", direction: "asc" }}
+             emptyMessage="No students found"
+             caption="Students enrolled in teacher assigned courses"
+-            minWidth={850}
++            minWidth={1040}
+         />
+     );
+ }
+\ No newline at end of file
+diff --git a/app/(teacher-dashboard)/teacher/dashboard/attendance/[classScheduleId]/page.tsx b/app/(teacher-dashboard)/teacher/dashboard/attendance/[classScheduleId]/page.tsx
+index 10e1737..36d9a16 100644
+--- a/app/(teacher-dashboard)/teacher/dashboard/attendance/[classScheduleId]/page.tsx
++++ b/app/(teacher-dashboard)/teacher/dashboard/attendance/[classScheduleId]/page.tsx
+@@ -41,7 +41,7 @@ import BackButton from "@/components/shared/BackButton";
+ 
+ 
+ 
+-const ATTENDANCE_HOME = "/teacher/dashboard/attendance";
++const SCHEDULE_PAGE = "/teacher/dashboard/schedule";
+ 
+ const PAGE_CLASS =
+     "mx-auto w-full max-w-[1800px] px-[clamp(0.5rem,1.5vw,1.5rem)] py-4";
+@@ -335,9 +335,9 @@ export default function OfferedCourseAttendancePage() {
+                     <Button
+                         className="mt-4"
+                         variant="outline"
+-                        onClick={() => router.push(ATTENDANCE_HOME)}
++                        onClick={() => router.push(SCHEDULE_PAGE)}
+                     >
+-                        Back to attendance
++                        Back to class schedule
+                     </Button>
+                 </div>
+             </div>
+@@ -354,7 +354,7 @@ export default function OfferedCourseAttendancePage() {
+ 
+     return (
+         <div className={`${PAGE_CLASS} space-y-6`}>
+-            <BackButton href={ATTENDANCE_HOME}>Back to attendance</BackButton>
++            <BackButton href={SCHEDULE_PAGE}>Back to class schedule</BackButton>
+ 
+             {/* Course + class schedule banner */}
+ 
+diff --git a/app/(teacher-dashboard)/teacher/dashboard/attendance/page.tsx b/app/(teacher-dashboard)/teacher/dashboard/attendance/page.tsx
+deleted file mode 100644
+index f950e6c..0000000
+--- a/app/(teacher-dashboard)/teacher/dashboard/attendance/page.tsx
++++ /dev/null
+@@ -1,92 +0,0 @@
+-
+-"use client";
+-
+-import { BookCheck, AlertCircle } from "lucide-react";
+-
+-import { Button } from "@/components/ui/button";
+-import { useTeacherAssignCourses } from "@/hooks/teacher.hook";
+-import type { ITeacherAssignedCourse } from "@/types/teacher.types";
+-import AttendanceCourseList from "../../_components/attendance/attendance-course-list";
+-
+-
+-
+-export default function AttendancePage() {
+-    const {
+-        data,
+-        isPending,
+-        isError,
+-        refetch,
+-    } = useTeacherAssignCourses();
+-
+-    const assignedCourses: ITeacherAssignedCourse[] =
+-        data?.data ?? [];
+-
+-    return (
+-        <div className="w-full space-y-6 p-4 sm:p-6 lg:p-8 xl:p-10">
+-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+-                <div>
+-                    <div className="flex items-center gap-2">
+-                        <BookCheck className="h-6 w-6 text-primary" />
+-
+-                        <h1 className="text-2xl font-bold tracking-tight">
+-                            Student Attendance
+-                        </h1>
+-                    </div>
+-
+-                    <p className="mt-1 text-sm text-muted-foreground">
+-                        Select an assigned course to manage student attendance.
+-                    </p>
+-                </div>
+-
+-                {!isPending && !isError && (
+-                    <div className="rounded-lg border bg-card px-4 py-2">
+-                        <p className="text-xs text-muted-foreground">
+-                            Assigned Courses
+-                        </p>
+-
+-                        <p className="text-xl font-bold">
+-                            {assignedCourses.length}
+-                        </p>
+-                    </div>
+-                )}
+-            </div>
+-
+-            {isPending && (
+-                <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+-                    {[1, 2, 3].map((item) => (
+-                        <div
+-                            key={item}
+-                            className="h-64 animate-pulse rounded-xl border bg-muted/40"
+-                        />
+-                    ))}
+-                </div>
+-            )}
+-
+-            {isError && (
+-                <div className="flex flex-col items-center rounded-xl border border-dashed py-12 text-center">
+-                    <AlertCircle className="mb-3 h-9 w-9 text-destructive" />
+-
+-                    <h3 className="font-semibold">
+-                        Unable to load courses
+-                    </h3>
+-
+-                    <p className="mt-1 text-sm text-muted-foreground">
+-                        Please try again.
+-                    </p>
+-
+-                    <Button
+-                        className="mt-4"
+-                        variant="outline"
+-                        onClick={() => refetch()}
+-                    >
+-                        Try again
+-                    </Button>
+-                </div>
+-            )}
+-
+-            {/* {!isPending && !isError && (
+-                <AttendanceCourseList courses={assignedCourses} schedules={classSchedule} />
+-            )} */}
+-        </div>
+-    );
+-}
+diff --git a/app/(teacher-dashboard)/teacher/dashboard/my-students/[studentId]/page.tsx b/app/(teacher-dashboard)/teacher/dashboard/my-students/[studentId]/page.tsx
+new file mode 100644
+index 0000000..38261ea
+--- /dev/null
++++ b/app/(teacher-dashboard)/teacher/dashboard/my-students/[studentId]/page.tsx
+@@ -0,0 +1,5 @@
++import StudentProfilePage from "@/components/shared/profile/student-profile-page";
++
++export default function Page() {
++    return <StudentProfilePage backHref="/teacher/dashboard/my-students" />;
++}
+diff --git a/types/teacher.types.ts b/types/teacher.types.ts
+index 0ebdbdd..5d95f93 100644
+--- a/types/teacher.types.ts
++++ b/types/teacher.types.ts
+@@ -182,8 +182,16 @@ export interface ITeacherAssignedStudent {
+       name: string
+       academicSession: string
+     }
++    /** percentage is null until the first class is held */
++    attendance: {
++      totalClasses: number
++      totalPresent: number
++      percentage: number | null
++    }
+   }[]
+   totalAssignedCourses: number
++  /** null until the first result is published */
++  cumulativeGpa: number | null
+ }
+ 
+ export interface ITeacherAssignedStudentsResponse {

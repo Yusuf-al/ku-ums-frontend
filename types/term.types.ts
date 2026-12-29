@@ -48,6 +48,7 @@ export interface ITermCompletionCheck {
     chatFiles: number
     registrations: number
     resultReviews: number
+    studentAlerts: number
   }
   willKeep: { publishedResults: number }
 }

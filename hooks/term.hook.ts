@@ -15,6 +15,7 @@ import {
   IUpdateTermPayload,
   TermRegistrationStatus,
 } from "@/types/term.types"
+import { COURSE_KEYS } from "@/hooks/courses.hook"
 import { PAYMENT_KEYS } from "@/hooks/payment.hook"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
@@ -48,8 +49,12 @@ export function useUpdateTerm() {
       termId: string
       payload: IUpdateTermPayload
     }) => updateTermApi(termId, payload),
+    // Which courses are offered depends on the current term
     onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: TERM_KEYS.terms }),
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: TERM_KEYS.terms }),
+        queryClient.invalidateQueries({ queryKey: COURSE_KEYS.courses }),
+      ]),
   })
 }
 

@@ -396,9 +396,6 @@ export default function CourseOfferMultipleDialog({
                                                 <span className="min-w-0 flex-1 truncate font-medium">
                                                     {course.title}
                                                 </span>
-                                                <span className="min-w-0 flex-1 truncate font-medium">
-                                                    {course.isOffered}
-                                                </span>
                                                 <span className="shrink-0 text-xs text-muted-foreground">
                                                     {course.credit} cr · {course.discipline.name}
                                                 </span>

@@ -32,8 +32,6 @@ export const createCourseValidationSchema = z.object({
     )
     .transform(Number),
 
-  isOffered: z.boolean(),
-
   status: z.enum(["ACTIVE", "ARCHIVED", "INACTIVE"]),
 })
 

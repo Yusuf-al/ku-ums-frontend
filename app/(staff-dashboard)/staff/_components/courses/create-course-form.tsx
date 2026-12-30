@@ -49,7 +49,6 @@ export default function CreateCourseForm() {
             description: "",
             credit: "",
             disciplineId: "",
-            isOffered: false,
             status: "ACTIVE",
         },
 
@@ -95,7 +94,6 @@ export default function CreateCourseForm() {
             `Credit: ${pendingCourse.credit}`,
             `Description: ${pendingCourse.description || "Not provided"}`,
             `Status: ${pendingCourse.status}`,
-            `Offered Immediately: ${pendingCourse.isOffered ? "Yes" : "No"}`,
         ].join(" | ")
         : "Please review the course details before creating the course.";
 
@@ -282,34 +280,6 @@ export default function CreateCourseForm() {
                                     <option value="INACTIVE">Inactive</option>
                                     <option value="ARCHIVED">Archived</option>
                                 </select>
-                            </Field>
-                        )}
-                    </form.Field>
-
-                    {/* Is Offered */}
-                    <form.Field name="isOffered">
-                        {(field) => (
-                            <Field className="gap-2">
-                                <FieldLabel>Offering Availability</FieldLabel>
-
-                                <label className="flex min-h-10 items-center gap-3 rounded-lg border px-3">
-                                    <input
-                                        type="checkbox"
-                                        checked={field.state.value}
-                                        onChange={(event) =>
-                                            field.handleChange(event.target.checked)
-                                        }
-                                        className="size-4 accent-brand"
-                                    />
-
-                                    <span className="text-sm">
-                                        Offer this course immediately
-                                    </span>
-                                </label>
-
-                                <p className="text-xs text-muted-foreground">
-                                    Disabled by default. You can offer the course later.
-                                </p>
                             </Field>
                         )}
                     </form.Field>

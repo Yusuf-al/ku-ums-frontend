@@ -13,6 +13,7 @@ export interface ICourse {
   title: string
   description: string | null
   credit: string | number
+  /** Offered in the current active term. Worked out by the backend */
   isOffered: boolean
   status: CourseStatus
   disciplineId?: string
@@ -42,7 +43,6 @@ export interface IUpdateCourse {
   description?: string | null
   credit?: number
   disciplineId: string
-  isOffered?: boolean
   status?: CourseStatus
 }
 

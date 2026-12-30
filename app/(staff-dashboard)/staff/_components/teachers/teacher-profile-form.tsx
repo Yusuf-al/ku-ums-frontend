@@ -24,8 +24,8 @@ import { Textarea } from "@/components/ui/textarea";
 
 import { useCreateTeacher } from "@/hooks/teacher.hook";
 import { useDisciplines } from "@/hooks/discipline.hooks";
-import { useBdAddress } from "@/lib/bd-address";
-import ListLoadError from "@/components/shared/ListLoadError";
+import { DISTRICTS, upazillasOf } from "@/lib/bd-address";
+import SuggestInput from "@/components/shared/SuggestInput";
 
 import type { ICreateTeacher } from "@/types/teacher.types";
 
@@ -124,16 +124,6 @@ export default function TeacherProfileForm({
     });
 
     const district = useStore(form.store, (state) => state.values.district);
-    const {
-        districts,
-        loadingDistricts,
-        districtsFailed,
-        retryDistricts,
-        upazillas,
-        loadingUpazillas,
-        upazillasFailed,
-        retryUpazillas,
-    } = useBdAddress(district);
 
     // --------------------------------------------------
     // Discipline & School Selection
@@ -532,43 +522,19 @@ export default function TeacherProfileForm({
                                 required
                                 errors={field.state.meta.errors}
                             >
-                                <SelectShell loading={loadingDistricts}>
-                                    <select
-                                        id="district"
-                                        className={selectClass}
-                                        value={field.state.value}
-                                        disabled={loadingDistricts}
-                                        aria-invalid={
-                                            field.state.meta.errors.length > 0
-                                        }
-                                        onBlur={field.handleBlur}
-                                        onChange={(event) => {
-                                            field.handleChange(event.target.value);
-                                            form.setFieldValue("upazilla", "");
-                                        }}
-                                    >
-                                        <option value="">
-                                            {loadingDistricts
-                                                ? "Loading districts..."
-                                                : "Select district"}
-                                        </option>
-
-                                        {districts.map((district) => (
-                                            <option
-                                                key={district}
-                                                value={district}
-                                            >
-                                                {district}
-                                            </option>
-                                        ))}
-                                    </select>
-                                </SelectShell>
-                                {districtsFailed && (
-                                    <ListLoadError
-                                        message="Could not load the districts."
-                                        onRetry={retryDistricts}
-                                    />
-                                )}
+                                <SuggestInput
+                                    id="district"
+                                    label="District"
+                                    placeholder="Select or type a district"
+                                    options={DISTRICTS}
+                                    value={field.state.value}
+                                    invalid={field.state.meta.errors.length > 0}
+                                    onBlur={field.handleBlur}
+                                    onChange={(value) => {
+                                        field.handleChange(value);
+                                        form.setFieldValue("upazilla", "");
+                                    }}
+                                />
                             </FieldWrapper>
                         )}
                     </form.Field>
@@ -581,53 +547,25 @@ export default function TeacherProfileForm({
                                 label="Upazila"
                                 required
                                 hint={
-                                    !form.state.values.district
+                                    !district
                                         ? "Select a district first"
                                         : undefined
                                 }
                                 errors={field.state.meta.errors}
                             >
-                                <SelectShell loading={loadingUpazillas}>
-                                    <select
-                                        id="upazilla"
-                                        className={selectClass}
-                                        value={field.state.value}
-                                        disabled={
-                                            !form.state.values.district ||
-                                            loadingUpazillas
-                                        }
-                                        aria-invalid={
-                                            field.state.meta.errors.length > 0
-                                        }
-                                        onBlur={field.handleBlur}
-                                        onChange={(event) =>
-                                            field.handleChange(
-                                                event.target.value
-                                            )
-                                        }
-                                    >
-                                        <option value="">
-                                            {loadingUpazillas
-                                                ? "Loading upazilas..."
-                                                : "Select upazila"}
-                                        </option>
-
-                                        {upazillas.map((upazilla) => (
-                                            <option
-                                                key={upazilla}
-                                                value={upazilla}
-                                            >
-                                                {upazilla}
-                                            </option>
-                                        ))}
-                                    </select>
-                                </SelectShell>
-                                {upazillasFailed && (
-                                    <ListLoadError
-                                        message="Could not load the upazilas."
-                                        onRetry={retryUpazillas}
-                                    />
-                                )}
+                                <SuggestInput
+                                    id="upazilla"
+                                    label="Upazila"
+                                    placeholder="Select or type an upazila"
+                                    options={upazillasOf(district)}
+                                    value={field.state.value}
+                                    disabled={!district}
+                                    invalid={field.state.meta.errors.length > 0}
+                                    onBlur={field.handleBlur}
+                                    onChange={(value) => {
+                                        field.handleChange(value);
+                                    }}
+                                />
                             </FieldWrapper>
                         )}
                     </form.Field>

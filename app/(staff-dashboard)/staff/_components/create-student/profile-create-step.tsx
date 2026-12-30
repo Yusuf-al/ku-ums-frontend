@@ -9,8 +9,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useDisciplines } from "@/hooks/discipline.hooks";
-import { useBdAddress } from "@/lib/bd-address";
-import ListLoadError from "@/components/shared/ListLoadError";
+import { DISTRICTS, upazillasOf } from "@/lib/bd-address";
+import SuggestInput from "@/components/shared/SuggestInput";
 
 import { initialStudentFormData } from "./student-form.defaults";
 import type { IStudentProfileInput } from "@/types/student.type";
@@ -101,16 +101,6 @@ export default function ProfileCreateStep({
     });
 
     const district = useStore(form.store, (state) => state.values.district);
-    const {
-        districts,
-        loadingDistricts,
-        districtsFailed,
-        retryDistricts,
-        upazillas,
-        loadingUpazillas,
-        upazillasFailed,
-        retryUpazillas,
-    } = useBdAddress(district);
 
     // Reusable academic section. It closes over the inferred form instance.
     function renderAcademicSection(
@@ -495,35 +485,20 @@ export default function ProfileCreateStep({
                             <div className="space-y-2">
                                 <Label htmlFor="district">District</Label>
 
-                                <select
+                                <SuggestInput
                                     id="district"
-                                    className="flex h-10 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm"
+                                    label="District"
+                                    placeholder="Select or type a district"
+                                    options={DISTRICTS}
                                     value={field.state.value}
-                                    disabled={loadingDistricts}
+                                    invalid={field.state.meta.errors.length > 0}
                                     onBlur={field.handleBlur}
-                                    onChange={(event) => {
-                                        field.handleChange(event.target.value);
+                                    onChange={(value) => {
+                                        field.handleChange(value);
                                         form.setFieldValue("upazilla", "");
                                         setSaved(false);
                                     }}
-                                >
-                                    <option value="">
-                                        {loadingDistricts ? "Loading districts..." : "Select district"}
-                                    </option>
-
-                                    {districts.map((district) => (
-                                        <option key={district} value={district}>
-                                            {district}
-                                        </option>
-                                    ))}
-                                </select>
-
-                                {districtsFailed && (
-                                    <ListLoadError
-                                        message="Could not load the districts."
-                                        onRetry={retryDistricts}
-                                    />
-                                )}
+                                />
 
                                 {field.state.meta.errors.length > 0 && (
                                     <p className="text-sm text-destructive">
@@ -544,34 +519,20 @@ export default function ProfileCreateStep({
                             <div className="space-y-2">
                                 <Label htmlFor="upazilla">Upazila</Label>
 
-                                <select
+                                <SuggestInput
                                     id="upazilla"
-                                    className="flex h-10 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm"
+                                    label="Upazila"
+                                    placeholder="Select or type an upazila"
+                                    options={upazillasOf(district)}
                                     value={field.state.value}
-                                    disabled={!district || loadingUpazillas}
+                                    disabled={!district}
+                                    invalid={field.state.meta.errors.length > 0}
                                     onBlur={field.handleBlur}
-                                    onChange={(event) => {
-                                        field.handleChange(event.target.value);
+                                    onChange={(value) => {
+                                        field.handleChange(value);
                                         setSaved(false);
                                     }}
-                                >
-                                    <option value="">
-                                        {loadingUpazillas ? "Loading upazilas..." : "Select upazila"}
-                                    </option>
-
-                                    {upazillas.map((upazilla) => (
-                                        <option key={upazilla} value={upazilla}>
-                                            {upazilla}
-                                        </option>
-                                    ))}
-                                </select>
-
-                                {upazillasFailed && (
-                                    <ListLoadError
-                                        message="Could not load the upazilas."
-                                        onRetry={retryUpazillas}
-                                    />
-                                )}
+                                />
 
                                 {field.state.meta.errors.length > 0 && (
                                     <p className="text-sm text-destructive">

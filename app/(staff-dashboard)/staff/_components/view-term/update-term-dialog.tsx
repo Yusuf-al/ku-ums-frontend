@@ -25,7 +25,7 @@ interface UpdateTermDialogProps {
 const STATUS_EFFECTS: Record<TermStatus, string> = {
     PLANNED: "",
     REGISTRATION_OPEN:
-        "Students can register between the registration dates. Class schedules and exam routines cannot be changed while registration is open.",
+        "Students can register between the registration dates. Class schedules can be managed, exam routines cannot be changed while registration is open.",
     IN_PROGRESS:
         "Registration closes. Class schedules, exam routines and results can be managed.",
     COMPLETED: "",

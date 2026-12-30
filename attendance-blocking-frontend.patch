@@ -1,0 +1,681 @@
+diff --git a/api/student.api.ts b/api/student.api.ts
+index f5a3b51..b57a74c 100644
+--- a/api/student.api.ts
++++ b/api/student.api.ts
+@@ -1,6 +1,10 @@
+ import apiClinet from "@/lib/apiCilent"
+ import { getInitialPassword } from "@/lib/storage"
+-import { ICreateStudent, IStudentQuery } from "@/types/student.type"
++import {
++  ICreateStudent,
++  IStudentQuery,
++  IUpdateStudentStatus,
++} from "@/types/student.type"
+ 
+ export function getAllStudentApi(query?: IStudentQuery | null) {
+   return apiClinet(`/student/all`, {
+@@ -22,6 +26,16 @@ export function getStudentProfileApi(userID: string) {
+   return apiClinet(`/student/${userID}`)
+ }
+ 
++export function updateStudentStatusApi({
++  studentId,
++  status,
++}: IUpdateStudentStatus) {
++  return apiClinet(`/student/${studentId}/status`, {
++    method: "PATCH",
++    body: JSON.stringify({ status }),
++  })
++}
++
+ export function getStudentSelfProfileApi() {
+   return apiClinet(`/student/my-profile`, {
+     credentials: "include",
+diff --git a/app/(staff-dashboard)/staff/_components/class-schedule/class-schedule-page.tsx b/app/(staff-dashboard)/staff/_components/class-schedule/class-schedule-page.tsx
+index 85abed1..a433f5c 100644
+--- a/app/(staff-dashboard)/staff/_components/class-schedule/class-schedule-page.tsx
++++ b/app/(staff-dashboard)/staff/_components/class-schedule/class-schedule-page.tsx
+@@ -55,12 +55,14 @@ export default function ClassSchedulePage() {
+         { enabled: !isAuthPending },
+     );
+ 
+-    // The backend only allows changes while the current term is in progress
++    // The backend only allows changes while registration is open or the term is in progress
+     const { data: termsResponse, isPending: termsLoading } = useTerms();
+     const currentTerm = ((termsResponse?.data ?? []) as ITerm[]).find(
+         (term) => term.isCurrent,
+     );
+-    const isTermRunning = currentTerm?.status === "IN_PROGRESS";
++    const isTermRunning =
++        currentTerm?.status === "REGISTRATION_OPEN" ||
++        currentTerm?.status === "IN_PROGRESS";
+ 
+     const [search, setSearch] = useState("");
+     const [selectedDay, setSelectedDay] = useState("ALL");
+@@ -212,7 +214,7 @@ export default function ClassSchedulePage() {
+             {!termsLoading && !isTermRunning && (
+                 <ReviewNotice tone="warning">
+                     {currentTerm
+-                        ? `Classes can be scheduled once ${currentTerm.name} (${currentTerm.academicSession}) is in progress. The super admin changes this in Term Management.`
++                        ? `Classes can be scheduled once registration for ${currentTerm.name} (${currentTerm.academicSession}) is open. The super admin changes this in Term Management.`
+                         : "There is no current term, so classes cannot be scheduled."}
+                 </ReviewNotice>
+             )}
+diff --git a/app/(staff-dashboard)/staff/_components/students/student-table.tsx b/app/(staff-dashboard)/staff/_components/students/student-table.tsx
+index 39d6c13..33362dc 100644
+--- a/app/(staff-dashboard)/staff/_components/students/student-table.tsx
++++ b/app/(staff-dashboard)/staff/_components/students/student-table.tsx
+@@ -25,6 +25,7 @@ import {
+ import type { Student } from "../types";
+ import { Column, DataTable } from "@/components/shared/DataTable";
+ import ButtonLink from "@/components/shared/ButtonLink";
++import BlockStudentButton from "@/components/shared/studentProfile/block-student-button";
+ 
+ interface StudentTableProps {
+     students: Student[];
+@@ -38,6 +39,7 @@ const statusStyles: Record<string, string> = {
+     AT_RISK: "border-amber-200 bg-amber-50 text-amber-700",
+     "At risk": "border-amber-200 bg-amber-50 text-amber-700",
+     SUSPENDED: "border-rose-200 bg-rose-50 text-rose-700",
++    BLOCKED: "border-rose-200 bg-rose-50 text-rose-700",
+     Suspended: "border-rose-200 bg-rose-50 text-rose-700",
+ };
+ 
+@@ -172,7 +174,7 @@ export function StudentTable({ students }: StudentTableProps) {
+         {
+             key: "student",
+             label: "Student",
+-            width: "19%",
++            width: "16%",
+             accessor: (student) => student.user.name,
+             sortable: true,
+             render: (student) => (
+@@ -196,7 +198,7 @@ export function StudentTable({ students }: StudentTableProps) {
+         {
+             key: "contact",
+             label: "Contact",
+-            width: "19%",
++            width: "17%",
+             render: (student) => (
+                 <StudentContact
+                     email={student.user.email}
+@@ -207,7 +209,7 @@ export function StudentTable({ students }: StudentTableProps) {
+         {
+             key: "uid",
+             label: "UID",
+-            width: "11%",
++            width: "8%",
+             accessor: "studentId",
+             sortable: true,
+             render: (student) => (
+@@ -222,7 +224,7 @@ export function StudentTable({ students }: StudentTableProps) {
+         {
+             key: "discipline",
+             label: "Discipline",
+-            width: "15%",
++            width: "13%",
+             accessor: (student) => student.discipline?.name,
+             sortable: true,
+             render: (student) => (
+@@ -240,7 +242,7 @@ export function StudentTable({ students }: StudentTableProps) {
+         {
+             key: "academic-session",
+             label: "Academic Session",
+-            width: "13%",
++            width: "10%",
+             accessor: (student: Student) =>
+                 student.termEnrollments?.[0]?.term.academicSession,
+             sortable: true,
+@@ -264,7 +266,7 @@ export function StudentTable({ students }: StudentTableProps) {
+         {
+             key: "admission-session",
+             label: "Admission Session",
+-            width: "13%",
++            width: "9%",
+             accessor: "admissionSession",
+             sortable: true,
+             render: (student) => (
+@@ -279,18 +281,24 @@ export function StudentTable({ students }: StudentTableProps) {
+         {
+             key: "status",
+             label: "Status",
+-            width: "10%",
++            width: "9%",
+             accessor: "status",
+             sortable: true,
+             render: (student) => <StatusBadge status={student.status} />,
+         },
+         {
+             key: "profile",
+-            label: "Profile",
+-            width: "13%",
++            label: "Actions",
++            width: "18%",
+             align: "right",
+             render: (student) => (
+-                <ButtonLink href={`/staff/dashboard/students/${student.id}`} variant="outline" size="sm">View<ArrowUpRight className="opacity-60" /></ButtonLink>
++                <div className="flex justify-end gap-2">
++                    <BlockStudentButton
++                        size="sm"
++                        student={{ id: student.id, name: student.user.name, status: student.status }}
++                    />
++                    <ButtonLink href={`/staff/dashboard/students/${student.id}`} variant="outline" size="sm">View<ArrowUpRight className="opacity-60" /></ButtonLink>
++                </div>
+             ),
+             headClassName: "pr-5",
+             className: "pr-5",
+@@ -336,7 +344,7 @@ export function StudentTable({ students }: StudentTableProps) {
+                 emptyMessage="No students found"
+                 emptyState={<EmptyState />}
+                 caption="Student directory"
+-                minWidth={1100}
++                minWidth={1400}
+                 tableClassName="table-fixed"
+                 defaultSort={{
+                     key: "student",
+diff --git a/app/(staff-dashboard)/staff/_components/types.ts b/app/(staff-dashboard)/staff/_components/types.ts
+index 84f413f..2d3ee40 100644
+--- a/app/(staff-dashboard)/staff/_components/types.ts
++++ b/app/(staff-dashboard)/staff/_components/types.ts
+@@ -29,7 +29,7 @@ export type Student = {
+   admissionSession: string
+   dateOfBirth: string
+   admissionDate: string
+-  status: "ACTIVE" | "INACTIVE" | "SUSPENDED"
++  status: "ACTIVE" | "INACTIVE" | "ARCHIVED" | "BLOCKED"
+   createdAt: string
+   updatedAt: string
+ 
+diff --git a/app/(staff-dashboard)/staff/_components/view-term/update-term-dialog.tsx b/app/(staff-dashboard)/staff/_components/view-term/update-term-dialog.tsx
+index a9bcfe9..00e6e6f 100644
+--- a/app/(staff-dashboard)/staff/_components/view-term/update-term-dialog.tsx
++++ b/app/(staff-dashboard)/staff/_components/view-term/update-term-dialog.tsx
+@@ -25,7 +25,7 @@ interface UpdateTermDialogProps {
+ const STATUS_EFFECTS: Record<TermStatus, string> = {
+     PLANNED: "",
+     REGISTRATION_OPEN:
+-        "Students can register between the registration dates. Class schedules and exam routines cannot be changed while registration is open.",
++        "Students can register between the registration dates. Class schedules can be managed, exam routines cannot be changed while registration is open.",
+     IN_PROGRESS:
+         "Registration closes. Class schedules, exam routines and results can be managed.",
+     COMPLETED: "",
+diff --git a/app/(staff-dashboard)/staff/dashboard/students/[studentId]/page.tsx b/app/(staff-dashboard)/staff/dashboard/students/[studentId]/page.tsx
+index 8ac06a9..fbd4faa 100644
+--- a/app/(staff-dashboard)/staff/dashboard/students/[studentId]/page.tsx
++++ b/app/(staff-dashboard)/staff/dashboard/students/[studentId]/page.tsx
+@@ -1,5 +1,5 @@
+ import StudentProfilePage from "@/components/shared/profile/student-profile-page";
+ 
+ export default function Page() {
+-    return <StudentProfilePage backHref="/staff/dashboard/students" />;
++    return <StudentProfilePage backHref="/staff/dashboard/students" canBlock />;
+ }
+diff --git a/app/(staff-dashboard)/staff/dashboard/students/page.tsx b/app/(staff-dashboard)/staff/dashboard/students/page.tsx
+index 646f3ad..e596503 100644
+--- a/app/(staff-dashboard)/staff/dashboard/students/page.tsx
++++ b/app/(staff-dashboard)/staff/dashboard/students/page.tsx
+@@ -31,6 +31,7 @@ const DEFAULT_LIMIT = 10;
+ 
+ const statusOptions = [
+     { value: "ACTIVE", label: "Active" },
++    { value: "BLOCKED", label: "Blocked" },
+     { value: "INACTIVE", label: "Inactive" },
+     { value: "ARCHIVED", label: "Archived" },
+ ];
+@@ -136,7 +137,7 @@ export default function StudentsPage() {
+ 
+     const inactiveStudents = studentData.filter(
+         (student) =>
+-            student.status === "INACTIVE" || student.status === "SUSPENDED",
++            student.status === "INACTIVE" || student.status === "BLOCKED",
+     ).length;
+ 
+     const disciplinesCount = new Set(
+@@ -233,7 +234,7 @@ export default function StudentsPage() {
+                     />
+ 
+                     <SummaryCard
+-                        title="Inactive / Suspended"
++                        title="Inactive / Blocked"
+                         value={inactiveStudents}
+                         detail="On this page, may require review"
+                         icon={UserRoundX}
+diff --git a/app/(teacher-dashboard)/teacher/_components/assign-courses/course-chat-button.tsx b/app/(teacher-dashboard)/teacher/_components/assign-courses/course-chat-button.tsx
+index e2afd57..7109fa1 100644
+--- a/app/(teacher-dashboard)/teacher/_components/assign-courses/course-chat-button.tsx
++++ b/app/(teacher-dashboard)/teacher/_components/assign-courses/course-chat-button.tsx
+@@ -51,14 +51,9 @@ export default function CourseChatButton({ course }: { course: AssignedCourseDat
+                 onConfirm={handleCreate}
+                 isLoading={isPending}
+                 title="Create chat group"
+-                description={`Create a chat group for ${course.course.courseCode} – ${course.course.title}? The assigned teachers become admins and the ${studentCount} registered student(s) become members.`}
++                description={`Create a chat group for ${course.course.courseCode} – ${course.course.title}? The assigned teachers become admins and the ${studentCount} registered student(s) become members. Students who register later are added automatically.`}
+                 confirmText="Create group"
+-            >
+-                <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-800">
+-                    Students who register later are not added automatically, so it is
+-                    best to wait until registration is over.
+-                </p>
+-            </ConfirmSubmitDialog>
++            />
+         </>
+     );
+ }
+diff --git a/app/(teacher-dashboard)/teacher/_components/attendance/attendance-student-table.tsx b/app/(teacher-dashboard)/teacher/_components/attendance/attendance-student-table.tsx
+index 68f8eef..345925c 100644
+--- a/app/(teacher-dashboard)/teacher/_components/attendance/attendance-student-table.tsx
++++ b/app/(teacher-dashboard)/teacher/_components/attendance/attendance-student-table.tsx
+@@ -1,7 +1,8 @@
+ "use client";
+ 
+-import { CheckCheck, Users } from "lucide-react";
++import { Ban, CheckCheck, RotateCcw, Users } from "lucide-react";
+ 
++import { Badge } from "@/components/ui/badge";
+ import { Button } from "@/components/ui/button";
+ import type {
+ 
+@@ -15,12 +16,17 @@ import { getAttendanceLevel, LEVEL_COLORS } from "@/lib/attendance.utils";
+ 
+ interface AttendanceStudentTableProps {
+     students: AssignedCourseStudent[];
+-    attendance: Record<string, AttendanceStatus>;
++    statusOf: (studentId: string) => AttendanceStatus;
++    /** Always absent, the teacher cannot change it */
++    blockedIds: Set<string>;
+     onStatusChange: (
+         studentId: string,
+         status: AttendanceStatus
+     ) => void;
+     onMarkAllPresent: () => void;
++    /** Undo every selection that is not submitted yet */
++    onClear: () => void;
++    canClear: boolean;
+     /** Saved attendance: show statuses as plain badges, no controls. */
+     readOnly?: boolean;
+     summaries?: StudentCourseSummary[];
+@@ -31,9 +37,12 @@ interface AttendanceStudentTableProps {
+ 
+ export default function AttendanceStudentTable({
+     students,
+-    attendance,
++    statusOf,
++    blockedIds,
+     onStatusChange,
+     onMarkAllPresent,
++    onClear,
++    canClear,
+     readOnly = false,
+     summaries,
+     summaryState,
+@@ -72,14 +81,25 @@ export default function AttendanceStudentTable({
+                 </div>
+ 
+                 {!readOnly && (
+-                    <Button
+-                        type="button"
+-                        variant="outline"
+-                        onClick={onMarkAllPresent}
+-                    >
+-                        <CheckCheck />
+-                        Mark all as present
+-                    </Button>
++                    <div className="flex flex-wrap gap-2">
++                        <Button
++                            type="button"
++                            variant="outline"
++                            isDisabled={!canClear}
++                            onClick={onClear}
++                        >
++                            <RotateCcw />
++                            Clear
++                        </Button>
++                        <Button
++                            type="button"
++                            variant="outline"
++                            onClick={onMarkAllPresent}
++                        >
++                            <CheckCheck />
++                            Mark all as present
++                        </Button>
++                    </div>
+                 )}
+             </div>
+ 
+@@ -113,7 +133,8 @@ export default function AttendanceStudentTable({
+                         <tbody className="divide-y">
+                             {students.map((item, index) => {
+                                 const student = item.registration.student;
+-                                const status = attendance[student.id] ?? "NOT_MARKED";
++                                const status = statusOf(student.id);
++                                const isBlocked = blockedIds.has(student.id);
+ 
+                                 const summary = summaries?.find(
+                                     (s) => s.studentId === student.id,
+@@ -138,8 +159,14 @@ export default function AttendanceStudentTable({
+                                         </td>
+ 
+                                         <td className="px-4 py-3">
+-                                            <div className="font-medium">
++                                            <div className="flex flex-wrap items-center gap-2 font-medium">
+                                                 {student.user.name}
++                                                {isBlocked && (
++                                                    <Badge variant="destructive">
++                                                        <Ban />
++                                                        Blocked
++                                                    </Badge>
++                                                )}
+                                             </div>
+ 
+                                             <div className="text-xs text-muted-foreground">
+@@ -183,9 +210,14 @@ export default function AttendanceStudentTable({
+                                             <AttendanceToggle
+                                                 status={status}
+                                                 studentName={student.user.name}
+-                                                disabled={readOnly}
++                                                disabled={readOnly || isBlocked}
+                                                 onChange={(next) => onStatusChange(student.id, next)}
+                                             />
++                                            {isBlocked && !readOnly && (
++                                                <p className="mt-1 text-xs text-muted-foreground">
++                                                    Always absent while blocked
++                                                </p>
++                                            )}
+                                             {unmarked && (
+                                                 <p className="mt-1 text-xs font-medium text-amber-700">
+                                                     Not marked
+diff --git a/app/(teacher-dashboard)/teacher/dashboard/attendance/[classScheduleId]/page.tsx b/app/(teacher-dashboard)/teacher/dashboard/attendance/[classScheduleId]/page.tsx
+index 36d9a16..aae26c7 100644
+--- a/app/(teacher-dashboard)/teacher/dashboard/attendance/[classScheduleId]/page.tsx
++++ b/app/(teacher-dashboard)/teacher/dashboard/attendance/[classScheduleId]/page.tsx
+@@ -91,6 +91,7 @@ export default function OfferedCourseAttendancePage() {
+         data: courseResponse,
+         isPending: courseLoading,
+         isError: courseError,
++        refetch: refetchCourse,
+     } = useSingleOfferedCourse(offeredCourseId);
+ 
+     const course: OfferedCourseDetails | undefined =
+@@ -199,8 +200,19 @@ export default function OfferedCourseAttendancePage() {
+     }, [schedule?.id, course?.id, checkMarkedAttendance]);
+ 
+ 
++    const blockedIds = new Set(
++        summary.data?.filter((item) => item.isBlocked).map((item) => item.studentId),
++    );
++
++    // The backend records blocked students as absent, whatever is sent
+     const statusOf = (studentId: string): AttendanceStatus =>
+-        attendance[studentId] ?? "NOT_MARKED";
++        !isAttendanceMarked && blockedIds.has(studentId)
++            ? "ABSENT"
++            : attendance[studentId] ?? "NOT_MARKED";
++
++    const hasSelection = students.some(({ registration: { student } }) =>
++        !blockedIds.has(student.id) && statusOf(student.id) !== "NOT_MARKED",
++    );
+ 
+     const totalStudents = students.length;
+ 
+@@ -237,7 +249,18 @@ export default function OfferedCourseAttendancePage() {
+ 
+         setAttendance(updatedAttendance);
+ 
+-        toast.success("All students marked as present.");
++        toast.success(
++            blockedIds.size
++                ? "All students marked as present, except blocked ones."
++                : "All students marked as present.",
++        );
++    };
++
++    const handleClear = () => {
++        if (isAttendanceMarked) return;
++
++        setAttendance({});
++        setShowUnmarked(false);
+     };
+ 
+     // --------------------------------------------------
+@@ -301,6 +324,11 @@ export default function OfferedCourseAttendancePage() {
+                     ? error.message
+                     : "Failed to submit attendance.",
+             );
++
++            // The list may have changed meanwhile. The marks made so far are kept
++            setConfirmOpen(false);
++            void refetchCourse();
++            void summary.refetch();
+         }
+     };
+ 
+@@ -421,10 +449,13 @@ export default function OfferedCourseAttendancePage() {
+ 
+                     <AttendanceStudentTable
+                         students={students}
+-                        attendance={attendance}
++                        statusOf={statusOf}
++                        blockedIds={blockedIds}
+                         readOnly={isAttendanceMarked}
+                         onStatusChange={handleStatusChange}
+                         onMarkAllPresent={handleMarkAllPresent}
++                        onClear={handleClear}
++                        canClear={hasSelection && !attendanceSubmitting}
+                         summaries={summary.data}
+                         summaryState={
+                             summary.isError ? "error" : summary.isPending ? "loading" : "ready"
+diff --git a/components/shared/profile/student-profile-page.tsx b/components/shared/profile/student-profile-page.tsx
+index f6565b9..53eae30 100644
+--- a/components/shared/profile/student-profile-page.tsx
++++ b/components/shared/profile/student-profile-page.tsx
+@@ -3,13 +3,20 @@
+ import { useParams } from "next/navigation";
+ 
+ import StudentProfileView from "@/components/shared/studentProfile/student-profile-view";
++import BlockStudentButton from "@/components/shared/studentProfile/block-student-button";
+ import { useStudentFullProfile } from "@/hooks/profile.hook";
+ import OpenRequestCard from "./open-request-card";
+ import ProfilePageState from "./profile-page-state";
+ import ResultCard from "./result-card";
+ 
++interface Props {
++    backHref: string;
++    /** Only staff can block a student */
++    canBlock?: boolean;
++}
++
+ /** A student as staff, teachers and the super admin see it. Route param: studentId */
+-export default function StudentProfilePage({ backHref }: { backHref: string }) {
++export default function StudentProfilePage({ backHref, canBlock = false }: Props) {
+     const { studentId } = useParams<{ studentId: string }>();
+     const { data: student, isPending, error, refetch } = useStudentFullProfile(studentId);
+     const back = { backHref, backLabel: "Back to students" };
+@@ -19,7 +26,17 @@ export default function StudentProfilePage({ backHref }: { backHref: string }) {
+     }
+ 
+     return (
+-        <StudentProfileView student={student} {...back}>
++        <StudentProfileView
++            student={student}
++            {...back}
++            actions={
++                canBlock && (
++                    <BlockStudentButton
++                        student={{ id: student.id, name: student.user.name, status: student.status }}
++                    />
++                )
++            }
++        >
+             {student.openRequest && (
+                 <OpenRequestCard
+                     kind="student"
+diff --git a/components/shared/studentProfile/block-student-button.tsx b/components/shared/studentProfile/block-student-button.tsx
+new file mode 100644
+index 0000000..bd4b492
+--- /dev/null
++++ b/components/shared/studentProfile/block-student-button.tsx
+@@ -0,0 +1,68 @@
++"use client";
++
++import { useState } from "react";
++import { Ban, CircleCheck } from "lucide-react";
++import { toast } from "sonner";
++
++import { Button } from "@/components/ui/button";
++import ConfirmSubmitDialog from "@/components/shared/ConfirmSubmitDialog";
++import { useUpdateStudentStatus } from "@/hooks/use-student";
++import { getApiError } from "@/lib/profile.utils";
++
++interface Props {
++    student: { id: string; name: string; status: string };
++    size?: "default" | "sm";
++}
++
++/** For staff of the student's discipline. Only active students can be blocked. */
++export default function BlockStudentButton({ student, size = "default" }: Props) {
++    const [open, setOpen] = useState(false);
++    const { mutateAsync: updateStatus, isPending } = useUpdateStudentStatus();
++
++    const isBlocked = student.status === "BLOCKED";
++    if (!isBlocked && student.status !== "ACTIVE") return null;
++
++    const label = isBlocked ? "Unblock" : "Block";
++
++    const handleConfirm = async () => {
++        try {
++            await updateStatus({
++                studentId: student.id,
++                status: isBlocked ? "ACTIVE" : "BLOCKED",
++            });
++            toast.success(`${student.name} is ${isBlocked ? "no longer blocked" : "now blocked"}.`);
++        } catch (error) {
++            toast.error(getApiError(error, `Failed to ${label.toLowerCase()} the student.`));
++        }
++        setOpen(false);
++    };
++
++    return (
++        <>
++            <Button
++                type="button"
++                variant={isBlocked ? "outline" : "danger"}
++                size={size}
++                aria-label={`${label} ${student.name}`}
++                onClick={() => setOpen(true)}
++            >
++                {isBlocked ? <CircleCheck /> : <Ban />}
++                {label}
++            </Button>
++
++            <ConfirmSubmitDialog
++                open={open}
++                onOpenChange={setOpen}
++                onConfirm={handleConfirm}
++                isLoading={isPending}
++                title={`${label} ${student.name}?`}
++                description={
++                    isBlocked
++                        ? "Teachers can mark this student present again from the next class. Absences recorded while blocked stay."
++                        : "This student will be recorded absent in every class and cannot register for a term until you unblock them."
++                }
++                confirmText={label}
++            />
++        </>
++    );
++}
+diff --git a/components/shared/studentProfile/student-profile-header.tsx b/components/shared/studentProfile/student-profile-header.tsx
+index 03a5146..e1306b9 100644
+--- a/components/shared/studentProfile/student-profile-header.tsx
++++ b/components/shared/studentProfile/student-profile-header.tsx
+@@ -36,6 +36,7 @@ function formatDate(date: string) {
+ export default function StudentProfileHeader({ student }: Props) {
+     const status = student.status?.toUpperCase() ?? "UNKNOWN";
+     const isActive = status === "ACTIVE";
++    const isBlocked = status === "BLOCKED";
+ 
+     return (
+         <Card className="gap-0 py-0">
+@@ -70,11 +71,13 @@ export default function StudentProfileHeader({ student }: Props) {
+                                 variant="outline"
+                                 className={`mt-2 rounded-full ${isActive
+                                     ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+-                                    : "border-border bg-muted text-muted-foreground"
++                                    : isBlocked
++                                        ? "border-rose-200 bg-rose-50 text-rose-700"
++                                        : "border-border bg-muted text-muted-foreground"
+                                     }`}
+                             >
+                                 <span
+-                                    className={`mr-1.5 h-1.5 w-1.5 rounded-full ${isActive ? "bg-emerald-500" : "bg-slate-400"
++                                    className={`mr-1.5 h-1.5 w-1.5 rounded-full ${isActive ? "bg-emerald-500" : isBlocked ? "bg-rose-500" : "bg-slate-400"
+                                         }`}
+                                 />
+                                 {formatStatus(status)}
+diff --git a/hooks/attendance.hook.ts b/hooks/attendance.hook.ts
+index a8bd52b..0ef3a97 100644
+--- a/hooks/attendance.hook.ts
++++ b/hooks/attendance.hook.ts
+@@ -82,6 +82,7 @@ export interface StudentCourseSummary {
+   totalConductedLectures: number
+   totalPresent: number
+   attendancePercentage: number
++  isBlocked: boolean
+ }
+ 
+ export interface AttendanceHistoryRecord {
+diff --git a/hooks/use-student.ts b/hooks/use-student.ts
+index 7ceaabd..233fc21 100644
+--- a/hooks/use-student.ts
++++ b/hooks/use-student.ts
+@@ -8,9 +8,11 @@ import {
+   getStudentProfileApi,
+   getStudentRegisteredCourseApi,
+   getStudentSelfProfileApi,
++  updateStudentStatusApi,
+ } from "@/api/student.api"
+ import { IStudentQuery } from "@/types/student.type"
+-import { useMutation, useQuery } from "@tanstack/react-query"
++import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
++import { PROFILE_KEYS } from "./profile.hook"
+ 
+ export function useStudents(query?: IStudentQuery | null, enabled = true) {
+   return useQuery({
+@@ -28,6 +30,21 @@ export function useCreateStudent() {
+   })
+ }
+ 
++/** Block or unblock, for staff of the student's discipline */
++export function useUpdateStudentStatus() {
++  const queryClient = useQueryClient()
++
++  return useMutation({
++    mutationFn: updateStudentStatusApi,
++    // Also after an error: a colleague may have changed the status already
++    onSettled: () =>
++      Promise.all([
++        queryClient.invalidateQueries({ queryKey: ["all-students"] }),
++        queryClient.invalidateQueries({ queryKey: PROFILE_KEYS.student }),
++      ]),
++  })
++}
++
+ /** Any student's profile. For teachers, staff and super admins. */
+ export function useStudentProfileById(studentId: string) {
+   return useQuery({
+diff --git a/types/student.type.ts b/types/student.type.ts
+index 7f92edb..e6d1646 100644
+--- a/types/student.type.ts
++++ b/types/student.type.ts
+@@ -76,6 +76,12 @@ export interface IStudentQuery {
+   sortOrder?: "asc" | "desc"
+ }
+ 
++/** ACTIVE = unblock */
++export interface IUpdateStudentStatus {
++  studentId: string
++  status: "ACTIVE" | "BLOCKED"
++}
++
+ /* -------------------------------------------------------------------------- */
+ /*  Past academic results (collected when the student is created)             */
+ /* -------------------------------------------------------------------------- */

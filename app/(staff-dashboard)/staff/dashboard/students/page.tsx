@@ -31,6 +31,7 @@ const DEFAULT_LIMIT = 10;
 
 const statusOptions = [
     { value: "ACTIVE", label: "Active" },
+    { value: "BLOCKED", label: "Blocked" },
     { value: "INACTIVE", label: "Inactive" },
     { value: "ARCHIVED", label: "Archived" },
 ];
@@ -136,7 +137,7 @@ export default function StudentsPage() {
 
     const inactiveStudents = studentData.filter(
         (student) =>
-            student.status === "INACTIVE" || student.status === "SUSPENDED",
+            student.status === "INACTIVE" || student.status === "BLOCKED",
     ).length;
 
     const disciplinesCount = new Set(
@@ -233,7 +234,7 @@ export default function StudentsPage() {
                     />
 
                     <SummaryCard
-                        title="Inactive / Suspended"
+                        title="Inactive / Blocked"
                         value={inactiveStudents}
                         detail="On this page, may require review"
                         icon={UserRoundX}

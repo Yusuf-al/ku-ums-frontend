@@ -55,12 +55,14 @@ export default function ClassSchedulePage() {
         { enabled: !isAuthPending },
     );
 
-    // The backend only allows changes while the current term is in progress
+    // The backend only allows changes while registration is open or the term is in progress
     const { data: termsResponse, isPending: termsLoading } = useTerms();
     const currentTerm = ((termsResponse?.data ?? []) as ITerm[]).find(
         (term) => term.isCurrent,
     );
-    const isTermRunning = currentTerm?.status === "IN_PROGRESS";
+    const isTermRunning =
+        currentTerm?.status === "REGISTRATION_OPEN" ||
+        currentTerm?.status === "IN_PROGRESS";
 
     const [search, setSearch] = useState("");
     const [selectedDay, setSelectedDay] = useState("ALL");
@@ -212,7 +214,7 @@ export default function ClassSchedulePage() {
             {!termsLoading && !isTermRunning && (
                 <ReviewNotice tone="warning">
                     {currentTerm
-                        ? `Classes can be scheduled once ${currentTerm.name} (${currentTerm.academicSession}) is in progress. The super admin changes this in Term Management.`
+                        ? `Classes can be scheduled once registration for ${currentTerm.name} (${currentTerm.academicSession}) is open. The super admin changes this in Term Management.`
                         : "There is no current term, so classes cannot be scheduled."}
                 </ReviewNotice>
             )}

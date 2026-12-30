@@ -25,6 +25,7 @@ import {
 import type { Student } from "../types";
 import { Column, DataTable } from "@/components/shared/DataTable";
 import ButtonLink from "@/components/shared/ButtonLink";
+import BlockStudentButton from "@/components/shared/studentProfile/block-student-button";
 
 interface StudentTableProps {
     students: Student[];
@@ -38,6 +39,7 @@ const statusStyles: Record<string, string> = {
     AT_RISK: "border-amber-200 bg-amber-50 text-amber-700",
     "At risk": "border-amber-200 bg-amber-50 text-amber-700",
     SUSPENDED: "border-rose-200 bg-rose-50 text-rose-700",
+    BLOCKED: "border-rose-200 bg-rose-50 text-rose-700",
     Suspended: "border-rose-200 bg-rose-50 text-rose-700",
 };
 
@@ -172,7 +174,7 @@ export function StudentTable({ students }: StudentTableProps) {
         {
             key: "student",
             label: "Student",
-            width: "19%",
+            width: "16%",
             accessor: (student) => student.user.name,
             sortable: true,
             render: (student) => (
@@ -196,7 +198,7 @@ export function StudentTable({ students }: StudentTableProps) {
         {
             key: "contact",
             label: "Contact",
-            width: "19%",
+            width: "17%",
             render: (student) => (
                 <StudentContact
                     email={student.user.email}
@@ -207,7 +209,7 @@ export function StudentTable({ students }: StudentTableProps) {
         {
             key: "uid",
             label: "UID",
-            width: "11%",
+            width: "8%",
             accessor: "studentId",
             sortable: true,
             render: (student) => (
@@ -222,7 +224,7 @@ export function StudentTable({ students }: StudentTableProps) {
         {
             key: "discipline",
             label: "Discipline",
-            width: "15%",
+            width: "13%",
             accessor: (student) => student.discipline?.name,
             sortable: true,
             render: (student) => (
@@ -240,7 +242,7 @@ export function StudentTable({ students }: StudentTableProps) {
         {
             key: "academic-session",
             label: "Academic Session",
-            width: "13%",
+            width: "10%",
             accessor: (student: Student) =>
                 student.termEnrollments?.[0]?.term.academicSession,
             sortable: true,
@@ -264,7 +266,7 @@ export function StudentTable({ students }: StudentTableProps) {
         {
             key: "admission-session",
             label: "Admission Session",
-            width: "13%",
+            width: "9%",
             accessor: "admissionSession",
             sortable: true,
             render: (student) => (
@@ -279,18 +281,24 @@ export function StudentTable({ students }: StudentTableProps) {
         {
             key: "status",
             label: "Status",
-            width: "10%",
+            width: "9%",
             accessor: "status",
             sortable: true,
             render: (student) => <StatusBadge status={student.status} />,
         },
         {
             key: "profile",
-            label: "Profile",
-            width: "13%",
+            label: "Actions",
+            width: "18%",
             align: "right",
             render: (student) => (
-                <ButtonLink href={`/staff/dashboard/students/${student.id}`} variant="outline" size="sm">View<ArrowUpRight className="opacity-60" /></ButtonLink>
+                <div className="flex justify-end gap-2">
+                    <BlockStudentButton
+                        size="sm"
+                        student={{ id: student.id, name: student.user.name, status: student.status }}
+                    />
+                    <ButtonLink href={`/staff/dashboard/students/${student.id}`} variant="outline" size="sm">View<ArrowUpRight className="opacity-60" /></ButtonLink>
+                </div>
             ),
             headClassName: "pr-5",
             className: "pr-5",
@@ -336,7 +344,7 @@ export function StudentTable({ students }: StudentTableProps) {
                 emptyMessage="No students found"
                 emptyState={<EmptyState />}
                 caption="Student directory"
-                minWidth={1100}
+                minWidth={1400}
                 tableClassName="table-fixed"
                 defaultSort={{
                     key: "student",

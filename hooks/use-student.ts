@@ -8,9 +8,11 @@ import {
   getStudentProfileApi,
   getStudentRegisteredCourseApi,
   getStudentSelfProfileApi,
+  updateStudentStatusApi,
 } from "@/api/student.api"
 import { IStudentQuery } from "@/types/student.type"
-import { useMutation, useQuery } from "@tanstack/react-query"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { PROFILE_KEYS } from "./profile.hook"
 
 export function useStudents(query?: IStudentQuery | null, enabled = true) {
   return useQuery({
@@ -25,6 +27,21 @@ export function useCreateStudent() {
   return useMutation({
     mutationFn: createStudentApi,
     onSuccess: notifyWelcomeEmail,
+  })
+}
+
+/** Block or unblock, for staff of the student's discipline */
+export function useUpdateStudentStatus() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: updateStudentStatusApi,
+    // Also after an error: a colleague may have changed the status already
+    onSettled: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["all-students"] }),
+        queryClient.invalidateQueries({ queryKey: PROFILE_KEYS.student }),
+      ]),
   })
 }
 

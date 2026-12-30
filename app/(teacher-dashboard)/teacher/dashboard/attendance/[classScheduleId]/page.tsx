@@ -91,6 +91,7 @@ export default function OfferedCourseAttendancePage() {
         data: courseResponse,
         isPending: courseLoading,
         isError: courseError,
+        refetch: refetchCourse,
     } = useSingleOfferedCourse(offeredCourseId);
 
     const course: OfferedCourseDetails | undefined =
@@ -199,8 +200,19 @@ export default function OfferedCourseAttendancePage() {
     }, [schedule?.id, course?.id, checkMarkedAttendance]);
 
 
+    const blockedIds = new Set(
+        summary.data?.filter((item) => item.isBlocked).map((item) => item.studentId),
+    );
+
+    // The backend records blocked students as absent, whatever is sent
     const statusOf = (studentId: string): AttendanceStatus =>
-        attendance[studentId] ?? "NOT_MARKED";
+        !isAttendanceMarked && blockedIds.has(studentId)
+            ? "ABSENT"
+            : attendance[studentId] ?? "NOT_MARKED";
+
+    const hasSelection = students.some(({ registration: { student } }) =>
+        !blockedIds.has(student.id) && statusOf(student.id) !== "NOT_MARKED",
+    );
 
     const totalStudents = students.length;
 
@@ -237,7 +249,18 @@ export default function OfferedCourseAttendancePage() {
 
         setAttendance(updatedAttendance);
 
-        toast.success("All students marked as present.");
+        toast.success(
+            blockedIds.size
+                ? "All students marked as present, except blocked ones."
+                : "All students marked as present.",
+        );
+    };
+
+    const handleClear = () => {
+        if (isAttendanceMarked) return;
+
+        setAttendance({});
+        setShowUnmarked(false);
     };
 
     // --------------------------------------------------
@@ -301,6 +324,11 @@ export default function OfferedCourseAttendancePage() {
                     ? error.message
                     : "Failed to submit attendance.",
             );
+
+            // The list may have changed meanwhile. The marks made so far are kept
+            setConfirmOpen(false);
+            void refetchCourse();
+            void summary.refetch();
         }
     };
 
@@ -421,10 +449,13 @@ export default function OfferedCourseAttendancePage() {
 
                     <AttendanceStudentTable
                         students={students}
-                        attendance={attendance}
+                        statusOf={statusOf}
+                        blockedIds={blockedIds}
                         readOnly={isAttendanceMarked}
                         onStatusChange={handleStatusChange}
                         onMarkAllPresent={handleMarkAllPresent}
+                        onClear={handleClear}
+                        canClear={hasSelection && !attendanceSubmitting}
                         summaries={summary.data}
                         summaryState={
                             summary.isError ? "error" : summary.isPending ? "loading" : "ready"

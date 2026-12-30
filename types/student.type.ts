@@ -76,6 +76,12 @@ export interface IStudentQuery {
   sortOrder?: "asc" | "desc"
 }
 
+/** ACTIVE = unblock */
+export interface IUpdateStudentStatus {
+  studentId: string
+  status: "ACTIVE" | "BLOCKED"
+}
+
 /* -------------------------------------------------------------------------- */
 /*  Past academic results (collected when the student is created)             */
 /* -------------------------------------------------------------------------- */

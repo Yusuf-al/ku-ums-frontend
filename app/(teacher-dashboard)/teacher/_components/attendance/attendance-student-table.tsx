@@ -1,7 +1,8 @@
 "use client";
 
-import { CheckCheck, Users } from "lucide-react";
+import { Ban, CheckCheck, RotateCcw, Users } from "lucide-react";
 
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type {
 
@@ -15,12 +16,17 @@ import { getAttendanceLevel, LEVEL_COLORS } from "@/lib/attendance.utils";
 
 interface AttendanceStudentTableProps {
     students: AssignedCourseStudent[];
-    attendance: Record<string, AttendanceStatus>;
+    statusOf: (studentId: string) => AttendanceStatus;
+    /** Always absent, the teacher cannot change it */
+    blockedIds: Set<string>;
     onStatusChange: (
         studentId: string,
         status: AttendanceStatus
     ) => void;
     onMarkAllPresent: () => void;
+    /** Undo every selection that is not submitted yet */
+    onClear: () => void;
+    canClear: boolean;
     /** Saved attendance: show statuses as plain badges, no controls. */
     readOnly?: boolean;
     summaries?: StudentCourseSummary[];
@@ -31,9 +37,12 @@ interface AttendanceStudentTableProps {
 
 export default function AttendanceStudentTable({
     students,
-    attendance,
+    statusOf,
+    blockedIds,
     onStatusChange,
     onMarkAllPresent,
+    onClear,
+    canClear,
     readOnly = false,
     summaries,
     summaryState,
@@ -72,14 +81,25 @@ export default function AttendanceStudentTable({
                 </div>
 
                 {!readOnly && (
-                    <Button
-                        type="button"
-                        variant="outline"
-                        onClick={onMarkAllPresent}
-                    >
-                        <CheckCheck />
-                        Mark all as present
-                    </Button>
+                    <div className="flex flex-wrap gap-2">
+                        <Button
+                            type="button"
+                            variant="outline"
+                            isDisabled={!canClear}
+                            onClick={onClear}
+                        >
+                            <RotateCcw />
+                            Clear
+                        </Button>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            onClick={onMarkAllPresent}
+                        >
+                            <CheckCheck />
+                            Mark all as present
+                        </Button>
+                    </div>
                 )}
             </div>
 
@@ -113,7 +133,8 @@ export default function AttendanceStudentTable({
                         <tbody className="divide-y">
                             {students.map((item, index) => {
                                 const student = item.registration.student;
-                                const status = attendance[student.id] ?? "NOT_MARKED";
+                                const status = statusOf(student.id);
+                                const isBlocked = blockedIds.has(student.id);
 
                                 const summary = summaries?.find(
                                     (s) => s.studentId === student.id,
@@ -138,8 +159,14 @@ export default function AttendanceStudentTable({
                                         </td>
 
                                         <td className="px-4 py-3">
-                                            <div className="font-medium">
+                                            <div className="flex flex-wrap items-center gap-2 font-medium">
                                                 {student.user.name}
+                                                {isBlocked && (
+                                                    <Badge variant="destructive">
+                                                        <Ban />
+                                                        Blocked
+                                                    </Badge>
+                                                )}
                                             </div>
 
                                             <div className="text-xs text-muted-foreground">
@@ -183,9 +210,14 @@ export default function AttendanceStudentTable({
                                             <AttendanceToggle
                                                 status={status}
                                                 studentName={student.user.name}
-                                                disabled={readOnly}
+                                                disabled={readOnly || isBlocked}
                                                 onChange={(next) => onStatusChange(student.id, next)}
                                             />
+                                            {isBlocked && !readOnly && (
+                                                <p className="mt-1 text-xs text-muted-foreground">
+                                                    Always absent while blocked
+                                                </p>
+                                            )}
                                             {unmarked && (
                                                 <p className="mt-1 text-xs font-medium text-amber-700">
                                                     Not marked

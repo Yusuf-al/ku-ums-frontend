@@ -36,6 +36,7 @@ function formatDate(date: string) {
 export default function StudentProfileHeader({ student }: Props) {
     const status = student.status?.toUpperCase() ?? "UNKNOWN";
     const isActive = status === "ACTIVE";
+    const isBlocked = status === "BLOCKED";
 
     return (
         <Card className="gap-0 py-0">
@@ -70,11 +71,13 @@ export default function StudentProfileHeader({ student }: Props) {
                                 variant="outline"
                                 className={`mt-2 rounded-full ${isActive
                                     ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-                                    : "border-border bg-muted text-muted-foreground"
+                                    : isBlocked
+                                        ? "border-rose-200 bg-rose-50 text-rose-700"
+                                        : "border-border bg-muted text-muted-foreground"
                                     }`}
                             >
                                 <span
-                                    className={`mr-1.5 h-1.5 w-1.5 rounded-full ${isActive ? "bg-emerald-500" : "bg-slate-400"
+                                    className={`mr-1.5 h-1.5 w-1.5 rounded-full ${isActive ? "bg-emerald-500" : isBlocked ? "bg-rose-500" : "bg-slate-400"
                                         }`}
                                 />
                                 {formatStatus(status)}

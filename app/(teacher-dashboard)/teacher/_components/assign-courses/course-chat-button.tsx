@@ -51,14 +51,9 @@ export default function CourseChatButton({ course }: { course: AssignedCourseDat
                 onConfirm={handleCreate}
                 isLoading={isPending}
                 title="Create chat group"
-                description={`Create a chat group for ${course.course.courseCode} – ${course.course.title}? The assigned teachers become admins and the ${studentCount} registered student(s) become members.`}
+                description={`Create a chat group for ${course.course.courseCode} – ${course.course.title}? The assigned teachers become admins and the ${studentCount} registered student(s) become members. Students who register later are added automatically.`}
                 confirmText="Create group"
-            >
-                <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-800">
-                    Students who register later are not added automatically, so it is
-                    best to wait until registration is over.
-                </p>
-            </ConfirmSubmitDialog>
+            />
         </>
     );
 }

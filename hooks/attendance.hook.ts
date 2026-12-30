@@ -82,6 +82,7 @@ export interface StudentCourseSummary {
   totalConductedLectures: number
   totalPresent: number
   attendancePercentage: number
+  isBlocked: boolean
 }
 
 export interface AttendanceHistoryRecord {

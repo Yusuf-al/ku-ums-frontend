@@ -29,7 +29,7 @@ export type Student = {
   admissionSession: string
   dateOfBirth: string
   admissionDate: string
-  status: "ACTIVE" | "INACTIVE" | "SUSPENDED"
+  status: "ACTIVE" | "INACTIVE" | "ARCHIVED" | "BLOCKED"
   createdAt: string
   updatedAt: string
 

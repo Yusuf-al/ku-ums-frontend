@@ -15,6 +15,7 @@ import {
   IUpdateTermPayload,
   TermRegistrationStatus,
 } from "@/types/term.types"
+import { PAYMENT_KEYS } from "@/hooks/payment.hook"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
 
@@ -92,10 +93,14 @@ export function useTermRegistration() {
 
   return useMutation({
     mutationFn: termRegistrationApi,
+    // Registering also creates the bill of the term
     onSuccess: () =>
-      queryClient.invalidateQueries({
-        queryKey: TERM_KEYS.registrationRequests,
-      }),
+      Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: TERM_KEYS.registrationRequests,
+        }),
+        queryClient.invalidateQueries({ queryKey: PAYMENT_KEYS.mine }),
+      ]),
   })
 }
 

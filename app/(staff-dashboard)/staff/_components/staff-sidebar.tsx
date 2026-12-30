@@ -15,12 +15,16 @@ import {
   FileCheck2,
   FilePenLine,
   UserRound,
+  ReceiptText,
 } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import SidebarUser from "@/components/shared/SidebarUser";
+import { usePaymentConfig } from "@/hooks/payment.hook";
 
 type NavChild = { label: string; href: string; icon: LucideIcon };
 type NavItem = { label: string; icon: LucideIcon; href?: string; children?: NavChild[] };
+
+const paymentsRoute = "/staff/dashboard/payments";
 
 const navigation: NavItem[] = [
   { label: "Dashboard", href: "/staff/dashboard", icon: LayoutDashboard },
@@ -39,6 +43,7 @@ const navigation: NavItem[] = [
       { label: "Result Review", href: "/staff/dashboard/result-review", icon: FileCheck2 },
     ],
   },
+  { label: "Term Payments", href: paymentsRoute, icon: ReceiptText },
   { label: "Schools & Disciplines", href: "/schools", icon: Building2 },
   { label: "Announcements", href: "/staff/dashboard/announcements", icon: Megaphone },
   {
@@ -55,6 +60,8 @@ const navigation: NavItem[] = [
 
 export function StaffSidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
   const pathname = usePathname();
+  const { enabled: paymentsEnabled } = usePaymentConfig();
+  const links = navigation.filter(({ href }) => href !== paymentsRoute || paymentsEnabled);
 
   const isActive = (href: string) =>
     href === "/staff/dashboard" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
@@ -72,7 +79,7 @@ export function StaffSidebar({ open, onClose }: { open: boolean; onClose: () => 
       </Link>
       <div className="px-5 pb-3 pt-5"><p className="text-[10px] font-semibold text-muted-foreground/70">Staff workspace</p></div>
       <nav aria-label="Staff navigation" className="flex-1 space-y-1 overflow-y-auto px-3">
-        {navigation.map((item) => {
+        {links.map((item) => {
           const { label, icon: Icon } = item;
 
           // Nested group

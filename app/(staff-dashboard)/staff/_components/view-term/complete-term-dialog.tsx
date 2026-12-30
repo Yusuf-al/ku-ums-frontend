@@ -85,6 +85,11 @@ export default function CompleteTermDialog({ term, onClose }: CompleteTermDialog
                         items={[
                             [check.willKeep.publishedResults, "published course results"],
                             ["All", "term GPA, CGPA and credits"],
+                            ...(check.willKeep.paymentSlips !== undefined
+                                ? ([
+                                    [check.willKeep.paymentSlips, "payment slips of students"],
+                                ] as [number, string][])
+                                : []),
                             ["All", "students, teachers, staff and courses"],
                         ]}
                     />

@@ -1,8 +1,10 @@
+import type { ReactNode } from "react";
+
 import AppearanceSettings from "./appearance-settings";
 import SecuritySettings from "./security-settings";
 
-/** The same settings for every role */
-export default function SettingsPage() {
+/** The same settings for every role. `extra` is a section that only one role has */
+export default function SettingsPage({ extra }: { extra?: ReactNode }) {
     return (
         <main className="space-y-6">
             <div>
@@ -14,6 +16,7 @@ export default function SettingsPage() {
 
             <SecuritySettings />
             <AppearanceSettings />
+            {extra}
         </main>
     );
 }

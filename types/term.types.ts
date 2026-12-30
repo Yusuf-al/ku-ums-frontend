@@ -50,7 +50,11 @@ export interface ITermCompletionCheck {
     resultReviews: number
     studentAlerts: number
   }
-  willKeep: { publishedResults: number }
+  willKeep: {
+    publishedResults: number
+    /** Only while the payment module is on */
+    paymentSlips?: number
+  }
 }
 
 export interface ICompletedTerm {

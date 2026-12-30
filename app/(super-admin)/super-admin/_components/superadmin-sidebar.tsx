@@ -27,15 +27,19 @@ import {
     FileCheck2,
     UserRound,
     Bus,
+    ReceiptText,
 } from "lucide-react";
 
 import SidebarUser from "@/components/shared/SidebarUser";
+import { usePaymentConfig } from "@/hooks/payment.hook";
 import { Separator } from "@/components/ui/separator";
 
 interface SuperAdminSidebarProps {
     open: boolean;
     onClose: () => void;
 }
+
+const paymentsRoute = "/super-admin/dashboard/payments";
 
 const navigation = [
     {
@@ -104,6 +108,11 @@ const navigation = [
         ],
     },
     {
+        label: "Term Payments",
+        href: paymentsRoute,
+        icon: ReceiptText,
+    },
+    {
         label: "Announcements",
         href: "/super-admin/dashboard/announcements",
         icon: Megaphone,
@@ -130,6 +139,8 @@ export function SuperAdminSidebar({
     onClose,
 }: SuperAdminSidebarProps) {
     const pathname = usePathname();
+    const { enabled: paymentsEnabled } = usePaymentConfig();
+    const links = navigation.filter(({ href }) => href !== paymentsRoute || paymentsEnabled);
 
     const [expanded, setExpanded] = useState<string[]>(["Manage Staff"]);
 
@@ -207,7 +218,7 @@ export function SuperAdminSidebar({
                         Main Menu
                     </p>
 
-                    {navigation.map((item) => {
+                    {links.map((item) => {
                         const Icon = item.icon;
 
                         if (item.children) {

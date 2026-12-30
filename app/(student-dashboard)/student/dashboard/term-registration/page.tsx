@@ -25,6 +25,7 @@ import { getApiError } from "@/lib/profile.utils";
 import { IRegistrationTerm, ITermRegistrationPayload } from "@/types/term.types";
 import TermRegistrationFilters from "../../_components/term_registration/term-registration-filters";
 import OfferedCourseList from "../../_components/term_registration/offered-course-list";
+import TermFeeCard from "../../_components/term_registration/term-fee-card";
 import { IOfferedCourse } from "@/types/offered-course.types";
 import { Button } from "@/components/ui/button";
 
@@ -521,6 +522,8 @@ export default function TermRegistrationPage() {
                     </div>
                 </div>
             </section>
+
+            <TermFeeCard />
 
             {closedReason && (
                 <div className="flex gap-3 rounded-xl border border-amber-200 bg-amber-50 p-5 text-amber-800">

@@ -98,6 +98,14 @@ export default function ClassSchedulePage() {
         )
         : allOfferedCourses;
 
+    // Only these can get a class; the backend refuses the others
+    const schedulableCourses = offeredCourses.filter(
+        (offeredCourse) =>
+            offeredCourse.termId === currentTerm?.id &&
+            offeredCourse.status !== "CANCELLED" &&
+            offeredCourse.status !== "COMPLETED",
+    );
+
     const filteredSchedules = useMemo(() => {
         const searchValue = search.toLowerCase();
 
@@ -207,7 +215,10 @@ export default function ClassSchedulePage() {
                 </div>
 
                 {isTermRunning && (
-                    <CreateClassScheduleDialog offeredCourses={offeredCourses} />
+                    <CreateClassScheduleDialog
+                        offeredCourses={schedulableCourses}
+                        isLoading={courseLoading}
+                    />
                 )}
             </div>
 

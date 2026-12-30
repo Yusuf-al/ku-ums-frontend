@@ -1,5 +1,4 @@
 import {
-  createClassScheduleApi,
   createMultipleClassSchedulesApi,
   deleteClassScheduleApi,
   getAllClassSchedule,
@@ -24,14 +23,12 @@ export function useClassSchedule() {
   })
 }
 
-export function useCreateClassSchedule() {
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: createClassScheduleApi,
-    onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: classScheduleKeys.all }),
-    retry: false,
+/** For the create and edit forms: a room that was free a minute ago can be taken */
+export function useLatestClassSchedule() {
+  return useQuery({
+    queryKey: classScheduleKeys.all,
+    queryFn: () => getAllClassSchedule(),
+    refetchOnMount: "always",
   })
 }
 
@@ -50,11 +47,11 @@ export function useCreateMultipleClassSchedules() {
 
   return useMutation({
     mutationFn: createMultipleClassSchedulesApi,
-    onSuccess: () =>
-      Promise.all([
-        queryClient.invalidateQueries({ queryKey: classScheduleKeys.all }),
-        queryClient.invalidateQueries({ queryKey: ["offered-courses"] }),
-      ]),
+    // Also after an error: someone else may have just taken the room
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: classScheduleKeys.all })
+      void queryClient.invalidateQueries({ queryKey: ["offered-courses"] })
+    },
   })
 }
 
@@ -69,13 +66,12 @@ export function useUpdateClassSchedule() {
       classScheduleId: string
       payload: IUpdateClassSchedulePayload
     }) => updateClassScheduleApi(classScheduleId, payload),
-    onSuccess: (_data, { classScheduleId }) =>
-      Promise.all([
-        queryClient.invalidateQueries({ queryKey: classScheduleKeys.all }),
-        queryClient.invalidateQueries({
-          queryKey: classScheduleKey(classScheduleId),
-        }),
-      ]),
+    onSettled: (_data, _error, { classScheduleId }) => {
+      void queryClient.invalidateQueries({ queryKey: classScheduleKeys.all })
+      void queryClient.invalidateQueries({
+        queryKey: classScheduleKey(classScheduleId),
+      })
+    },
   })
 }
 

@@ -1,30 +1,21 @@
 "use client";
 
 import { useState } from "react";
-import { Loader2, Pencil, X } from "lucide-react";
+import { Loader2, Pencil } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
-import { TIME_SLOTS } from "@/lib/utils";
-import { useAcademicBuildings, useClassrooms } from "@/hooks/classroom.hook";
-import { useUpdateClassSchedule } from "@/hooks/cs.hooks";
+import { useLatestClassSchedule, useUpdateClassSchedule } from "@/hooks/cs.hooks";
+import { getScheduleError } from "@/lib/schedule.conflicts";
+import type { IUpdateClassSchedulePayload } from "@/types/cs.types";
 import type { ClassScheduleItem, DayOfWeek } from "@/types/schedule.types";
-import { IUpdateClassSchedulePayload } from "@/types/cs.types";
-// adjust path
 
-const dayOptions: DayOfWeek[] = [
-    "SUNDAY",
-    "MONDAY",
-    "TUESDAY",
-    "WEDNESDAY",
-    "THURSDAY",
-    "FRIDAY",
-    "SATURDAY",
-];
-
-const selectClass =
-    "h-11 w-full rounded-lg border bg-card px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-brand/15 disabled:cursor-not-allowed disabled:bg-muted/50 disabled:text-muted-foreground/70";
+import { ScheduleDialogShell, ScheduleError } from "./schedule-dialog-shell";
+import {
+    getSlotProblem,
+    ScheduleSlotFields,
+    type IScheduleSlotValue,
+} from "./schedule-slot-fields";
 
 interface EditClassScheduleDialogProps {
     schedule: ClassScheduleItem;
@@ -35,54 +26,51 @@ export function EditClassScheduleDialog({
     schedule,
     onClose,
 }: EditClassScheduleDialogProps) {
-    const { mutateAsync: updateSchedule, isPending } = useUpdateClassSchedule();
+    const { mutateAsync: updateSchedule, isPending: isSaving } =
+        useUpdateClassSchedule();
+    const { data: scheduleResponse } = useLatestClassSchedule();
 
-    const { data: buildingsResponse, isPending: buildingsLoading } =
-        useAcademicBuildings();
-    const { data: classroomsResponse, isPending: classroomsLoading } =
-        useClassrooms();
+    const [error, setError] = useState<string | null>(null);
+    const [slot, setSlot] = useState<IScheduleSlotValue>({
+        days: [schedule.day],
+        startTime: schedule.startTime,
+        endTime: schedule.endTime,
+        buildingId: "",
+        classroomId: schedule.classroom.id,
+    });
 
-    const buildings = buildingsResponse?.data ?? [];
-    const allClassrooms = classroomsResponse?.data ?? [];
+    const allSchedules: ClassScheduleItem[] = scheduleResponse?.data ?? [];
+    // An inactive class does not use its room, so nothing can clash with it
+    const others =
+        schedule.isActive === false
+            ? []
+            : allSchedules.filter((item) => item.id !== schedule.id);
 
-    const [day, setDay] = useState<DayOfWeek>(schedule.day as DayOfWeek);
-    const [startTime, setStartTime] = useState(schedule.startTime);
-    const [endTime, setEndTime] = useState(schedule.endTime);
-    const [classroomId, setClassroomId] = useState(schedule.classroom.id);
-
-    // null = the user hasn't touched the building, so use the current room's building
-    const [pickedBuildingId, setPickedBuildingId] = useState<string | null>(null);
-
-    const currentRoom = allClassrooms.find(
-        (room: any) => room.id === schedule.classroom.id,
-    );
-    const buildingId: string =
-        pickedBuildingId ?? currentRoom?.academicBuilding?.id ?? "";
-
-    const rooms = buildingId
-        ? allClassrooms.filter((room: any) => room.academicBuilding.id === buildingId)
-        : [];
-
-    const handleClose = () => {
-        if (!isPending) onClose();
-    };
-
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault();
-
-        if (!startTime || !endTime || !classroomId) {
-            return toast.error("Please fill in all fields");
+    const blockedDays: Partial<Record<DayOfWeek, string>> = {};
+    for (const item of others) {
+        if (
+            item.offeredCourse.id === schedule.offeredCourse.id &&
+            item.isActive !== false
+        ) {
+            blockedDays[item.day] =
+                `this course already has a class from ${item.startTime} to ${item.endTime}`;
         }
-        if (TIME_SLOTS.indexOf(endTime) <= TIME_SLOTS.indexOf(startTime)) {
-            return toast.error("End time must be after start time");
-        }
+    }
 
+    const problem = getSlotProblem(slot, schedule.offeredCourse, others);
+
+    const handleSubmit = async () => {
+        const [day] = slot.days;
         // Send only what changed
         const payload: IUpdateClassSchedulePayload = {
             ...(day !== schedule.day && { day }),
-            ...(classroomId !== schedule.classroom.id && { classroomId }),
-            ...(startTime !== schedule.startTime && { startTime }),
-            ...(endTime !== schedule.endTime && { endTime }),
+            ...(slot.classroomId !== schedule.classroom.id && {
+                classroomId: slot.classroomId,
+            }),
+            ...(slot.startTime !== schedule.startTime && {
+                startTime: slot.startTime,
+            }),
+            ...(slot.endTime !== schedule.endTime && { endTime: slot.endTime }),
         };
 
         if (Object.keys(payload).length === 0) {
@@ -90,193 +78,64 @@ export function EditClassScheduleDialog({
             return onClose();
         }
 
+        setError(null);
         try {
             await updateSchedule({ classScheduleId: schedule.id, payload });
-            toast.success("Class schedule updated successfully");
+            toast.success("Class schedule updated");
             onClose();
-        } catch (error) {
-            toast.error(
-                error instanceof Error
-                    ? error.message
-                    : "Failed to update class schedule",
-            );
+        } catch (failure) {
+            setError(getScheduleError(failure));
         }
     };
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-            <div className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-card shadow-2xl">
-                <div className="sticky top-0 z-10 flex items-center justify-between border-b bg-card px-6 py-5">
-                    <div className="flex items-center gap-3">
-                        <div className="rounded-lg bg-primary/10 p-2.5">
-                            <Pencil className="h-5 w-5 text-primary" />
-                        </div>
-                        <div>
-                            <h2 className="font-semibold text-foreground">
-                                Update Class Schedule
-                            </h2>
-                            <p className="text-xs text-muted-foreground">
-                                {schedule.offeredCourse.course.courseCode} –{" "}
-                                {schedule.offeredCourse.course.title}
-                            </p>
-                        </div>
-                    </div>
-
-                    <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        onClick={handleClose}
-                        isDisabled={isPending}
-                    >
-                        <X />
-                    </Button>
-                </div>
-
-                <form onSubmit={handleSubmit} className="space-y-5 p-6">
-                    <div className="space-y-2">
-                        <Label htmlFor="edit-day">Class Day</Label>
-                        <select
-                            id="edit-day"
-                            value={day}
-                            onChange={(e) => setDay(e.target.value as DayOfWeek)}
-                            className={selectClass}
-                        >
-                            {dayOptions.map((d) => (
-                                <option key={d} value={d}>
-                                    {d}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
-
-                    <div className="grid gap-4 sm:grid-cols-2">
-                        <div className="space-y-2">
-                            <Label htmlFor="edit-start">Start Time</Label>
-                            <select
-                                id="edit-start"
-                                value={startTime}
-                                onChange={(e) => {
-                                    setStartTime(e.target.value);
-                                    // Reset the end time if it is no longer after the start
-                                    if (
-                                        TIME_SLOTS.indexOf(endTime) <=
-                                        TIME_SLOTS.indexOf(e.target.value)
-                                    ) {
-                                        setEndTime("");
-                                    }
-                                }}
-                                className={selectClass}
+        <ScheduleDialogShell
+            icon={<Pencil className="h-5 w-5" />}
+            title="Update class schedule"
+            description={`${schedule.offeredCourse.course.courseCode} - ${schedule.offeredCourse.course.title}`}
+            isSaving={isSaving}
+            onClose={onClose}
+            footer={
+                <>
+                    {error && <ScheduleError>{error}</ScheduleError>}
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                        <p className="text-sm text-muted-foreground" aria-live="polite">
+                            {problem ?? "Ready to save"}
+                        </p>
+                        <div className="flex gap-3">
+                            <Button
+                                type="button"
+                                variant="outline"
+                                isDisabled={isSaving}
+                                onClick={onClose}
                             >
-                                <option value="">Select start time</option>
-                                {TIME_SLOTS.slice(0, -1).map((time) => (
-                                    <option key={time} value={time}>
-                                        {time}
-                                    </option>
-                                ))}
-                            </select>
-                        </div>
-
-                        <div className="space-y-2">
-                            <Label htmlFor="edit-end">End Time</Label>
-                            <select
-                                id="edit-end"
-                                value={endTime}
-                                disabled={!startTime}
-                                onChange={(e) => setEndTime(e.target.value)}
-                                className={selectClass}
+                                Cancel
+                            </Button>
+                            <Button
+                                type="button"
+                                isDisabled={isSaving || !!problem}
+                                onClick={() => void handleSubmit()}
                             >
-                                <option value="">Select end time</option>
-                                {TIME_SLOTS.filter(
-                                    (time) =>
-                                        TIME_SLOTS.indexOf(time) >
-                                        TIME_SLOTS.indexOf(startTime),
-                                ).map((time) => (
-                                    <option key={time} value={time}>
-                                        {time}
-                                    </option>
-                                ))}
-                            </select>
+                                {isSaving && <Loader2 className="animate-spin" />}
+                                {isSaving ? "Saving..." : "Save changes"}
+                            </Button>
                         </div>
                     </div>
-
-                    <div className="space-y-2">
-                        <Label htmlFor="edit-building">Building</Label>
-                        <select
-                            id="edit-building"
-                            value={buildingId}
-                            disabled={buildingsLoading}
-                            onChange={(e) => {
-                                setPickedBuildingId(e.target.value);
-                                setClassroomId(""); // the old room belongs to another building
-                            }}
-                            className={selectClass}
-                        >
-                            <option value="">
-                                {buildingsLoading ? "Loading buildings..." : "Select a building"}
-                            </option>
-                            {buildings.map((b: any) => (
-                                <option key={b.id} value={b.id}>
-                                    {b.name}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
-
-                    <div className="space-y-2">
-                        <Label htmlFor="edit-room">Classroom</Label>
-                        <select
-                            id="edit-room"
-                            value={classroomId}
-                            disabled={!buildingId || classroomsLoading}
-                            onChange={(e) => setClassroomId(e.target.value)}
-                            className={selectClass}
-                        >
-                            <option value="">
-                                {!buildingId
-                                    ? "Select a building first"
-                                    : rooms.length === 0
-                                        ? "No classrooms in this building"
-                                        : "Select a classroom"}
-                            </option>
-                            {rooms.map((room: any) => (
-                                <option key={room.id} value={room.id}>
-                                    {room.roomNo}
-                                    {room.floorNo === 0
-                                        ? " · Ground Floor"
-                                        : ` · Floor ${room.floorNo}`}
-                                    {room.capacity ? ` · Capacity ${room.capacity}` : ""}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
-
-                    <div className="flex justify-end gap-3 border-t pt-5">
-                        <Button
-                            type="button"
-                            variant="outline"
-                            isDisabled={isPending}
-                            onClick={handleClose}
-                        >
-                            Cancel
-                        </Button>
-
-                        <Button
-                            type="submit"
-                            isDisabled={isPending}
-                        >
-                            {isPending ? (
-                                <>
-                                    <Loader2 className="animate-spin" />
-                                    Saving...
-                                </>
-                            ) : (
-                                "Save changes"
-                            )}
-                        </Button>
-                    </div>
-                </form>
-            </div>
-        </div>
+                </>
+            }
+        >
+            <ScheduleSlotFields
+                value={slot}
+                onChange={(patch) => {
+                    setError(null);
+                    setSlot((prev) => ({ ...prev, ...patch }));
+                }}
+                course={schedule.offeredCourse}
+                schedules={others}
+                blockedDays={blockedDays}
+                singleDay
+                disabled={isSaving}
+            />
+        </ScheduleDialogShell>
     );
 }

@@ -1,19 +1,11 @@
 import apiClinet from "@/lib/apiCilent"
 import {
-  IClassSchedule,
   ICreateMultipleSchedulesPayload,
   IUpdateClassSchedulePayload,
 } from "@/types/cs.types"
 
 export function getAllClassSchedule() {
   return apiClinet("/class-schedule/all")
-}
-
-export function createClassScheduleApi(payload: IClassSchedule) {
-  return apiClinet("/class-schedule/create-schedule", {
-    method: "POST",
-    body: JSON.stringify(payload),
-  })
 }
 
 export function createMultipleClassSchedulesApi(

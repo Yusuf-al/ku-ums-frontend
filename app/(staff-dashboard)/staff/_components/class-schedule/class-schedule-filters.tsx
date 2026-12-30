@@ -2,6 +2,8 @@
 
 import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { formatStatus } from "@/lib/formatStatus";
+import { CLASS_DAYS } from "@/lib/schedule.conflicts";
 
 interface ClassScheduleFiltersProps {
     search: string;
@@ -12,16 +14,7 @@ interface ClassScheduleFiltersProps {
     onStatusChange: (value: string) => void;
 }
 
-const days = [
-    "ALL",
-    "SUNDAY",
-    "MONDAY",
-    "TUESDAY",
-    "WEDNESDAY",
-    "THURSDAY",
-    "FRIDAY",
-    "SATURDAY",
-];
+const days = ["ALL", ...CLASS_DAYS];
 
 export function ClassScheduleFilters({
     search,
@@ -51,7 +44,7 @@ export function ClassScheduleFilters({
             >
                 {days.map((item) => (
                     <option key={item} value={item}>
-                        {item === "ALL" ? "All Days" : item}
+                        {item === "ALL" ? "All days" : formatStatus(item)}
                     </option>
                 ))}
             </select>

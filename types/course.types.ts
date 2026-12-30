@@ -140,6 +140,7 @@ export interface OfferedCourseInstructorItem {
 
 export interface OfferedCourseDetails {
   id: string
+  termId: string
   academicTerm: string
   academicYear: string
   instructorIds: string[]

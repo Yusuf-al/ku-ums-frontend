@@ -226,7 +226,6 @@ export default function CourseCard({
                 academicTerm,
                 academicYear,
             );
-            console.log(academicTerm, academicYear)
             setDialogOpen(false);
             resetForm();
         } catch {

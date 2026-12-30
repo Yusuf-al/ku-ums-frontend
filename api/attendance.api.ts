@@ -5,8 +5,6 @@ import type {
 } from "@/types/attendance.types"
 
 export function createAttendanceApi(payload: ICreateAttendance) {
-  console.log(payload)
-
   return apiClinet("/attendance/mark", {
     method: "POST",
     credentials: "include",
@@ -18,8 +16,6 @@ export function checkMarkedAttendanceApi(
   payload: ICheckMarkedAttendance,
   scheduleId: string
 ) {
-  console.log(payload)
-
   return apiClinet(`/attendance/check-marked/${scheduleId}`, {
     method: "POST",
     credentials: "include",

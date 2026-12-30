@@ -6,7 +6,6 @@ export function generateCourseResultsApi(
   offeredCourseId: string,
   payload: IGenerateCourseResultPayload
 ) {
-  console.log(payload)
   return apiClinet(`/result/${offeredCourseId}/results/generate`, {
     method: "POST",
     credentials: "include",

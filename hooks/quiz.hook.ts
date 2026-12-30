@@ -68,7 +68,6 @@ export function usePublishQuiz(quizId: string, assessmentId: string) {
       qc.invalidateQueries({ queryKey: assessmentKey(assessmentId) })
     },
     onError: (error: Error) => {
-      console.log(error)
       toast.error(error.message || "Failed to publish quiz")
     },
   })

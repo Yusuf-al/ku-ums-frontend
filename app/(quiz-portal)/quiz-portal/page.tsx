@@ -189,8 +189,6 @@ export default function QuizPortalPage() {
     const { data, isPending, isError, refetch } =
         useStudentAssessments();
 
-    console.log(data)
-
     const [now, setNow] = useState<number | null>(null);
 
     useEffect(() => {

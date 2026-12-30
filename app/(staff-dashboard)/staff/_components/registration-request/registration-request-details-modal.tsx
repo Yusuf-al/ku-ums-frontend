@@ -9,6 +9,7 @@ import {
     UserRound,
     Loader2,
     ClipboardCheck,
+    ReceiptText,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -22,6 +23,8 @@ import {
     TermRegistrationStatus,
 } from "@/types/term.types";
 import { formatStatus } from "@/lib/formatStatus";
+
+import RegistrationPayment from "./registration-payment";
 
 interface RegistrationDetailsModalProps {
     open: boolean;
@@ -294,6 +297,21 @@ export function RegistrationDetailsModal({
                     </section>
 
                     <Separator />
+
+                    {/* Payment: missing while the payment module is off */}
+                    {request.payment !== undefined && (
+                        <>
+                            <section className="space-y-4">
+                                <SectionHeading
+                                    icon={<ReceiptText className="h-5 w-5" />}
+                                    title="Payment"
+                                />
+                                <RegistrationPayment payment={request.payment} />
+                            </section>
+
+                            <Separator />
+                        </>
+                    )}
 
                     {/* Registration Status */}
                     <section className="space-y-4">

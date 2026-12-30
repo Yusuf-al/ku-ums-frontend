@@ -23,7 +23,6 @@ export function TeacherScheduleCard({ schedules, now, isLoading }: Props) {
     const todays = schedules
         .filter((s) => s.day === today)
         .sort((a, b) => (timeToMinutes(a.startTime) ?? 0) - (timeToMinutes(b.startTime) ?? 0));
-    console.log(schedules)
 
     const hasRemaining = todays.some(
         (s) => getClassState(s.startTime, s.endTime, now) !== "COMPLETED",

@@ -5,6 +5,7 @@ import { Loader2, Search, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import PaymentStatusBadge from "@/components/shared/payments/payment-status-badge";
 
 import {
     useRegistrationRequest,
@@ -209,6 +210,7 @@ export function MultipleStatusModal({ open, onClose }: MultipleStatusModalProps)
                                                     {r.student.studentId} · {r.student.discipline.name}
                                                 </p>
                                             </div>
+                                            {r.payment && <PaymentStatusBadge status={r.payment.status} />}
                                             <span className="shrink-0 text-xs text-muted-foreground">
                                                 {r.academicYear} · {r.academicRegTerm}
                                             </span>

@@ -10,8 +10,6 @@ export function getAllClassSchedule() {
 }
 
 export function createClassScheduleApi(payload: IClassSchedule) {
-  console.log(JSON.stringify(payload))
-
   return apiClinet("/class-schedule/create-schedule", {
     method: "POST",
     body: JSON.stringify(payload),

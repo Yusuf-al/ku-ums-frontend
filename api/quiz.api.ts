@@ -123,8 +123,6 @@ export async function extractQuestionsFromFile(
   const result = await response.json().catch(() => null)
 
   if (!response.ok) {
-    console.log(response)
-
     throw new Error(
       result?.message ?? "AI extraction failed. Please try again."
     )

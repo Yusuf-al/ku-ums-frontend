@@ -30,7 +30,6 @@ const pad = (value: number) => String(value).padStart(2, "0");
 
 export function StudentDashboardHome() {
   const { data, isPending, isError } = useStudentProfile();
-  console.log(data)
   const { data: coursesData, isPending: isCoursesLoading } = useStudentRegisterCourses();
   const { data: attendanceData, isPending: isAttendanceLoading } = useStudentDailyAttendance();
 
@@ -63,7 +62,6 @@ export function StudentDashboardHome() {
 
   const assessments: IStudentAssessment[] = assess?.data ?? [];
 
-  console.log(assessments)
   return (
     <main className="space-y-7">
       {isPending && <HeroSkeleton />}

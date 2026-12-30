@@ -168,7 +168,6 @@ function StudentContact({
 
 export function StudentTable({ students }: StudentTableProps) {
     type Student = StudentTableProps["students"][number];
-    console.log(students)
 
     const columns: Column<Student>[] = [
         {

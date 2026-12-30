@@ -73,8 +73,6 @@ export default function OfferedCourseView({
     const courseDisciplineName = course.discipline?.name
     const courseDisciplineId = course.disciplineId
 
-    console.log("offered Course", courseDisciplineName)
-
     // Assumes the API returns studentRegistrations in OfferedCourseDetails.
     const students = offeredCourse.studentRegistrations ?? [];
 

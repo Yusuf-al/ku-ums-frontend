@@ -3,12 +3,12 @@
 import {
     Eye,
     GraduationCap,
-    Search,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
+import PaymentStatusBadge from "@/components/shared/payments/payment-status-badge";
+import { usePaymentConfig } from "@/hooks/payment.hook";
 import { IRegistrationRequest } from "@/types/term.types";
 import { formatStatus } from "@/lib/formatStatus";
 
@@ -45,6 +45,8 @@ export function RegistrationRequestTable({
     requests,
     onView,
 }: RegistrationRequestTableProps) {
+    const { enabled: withPayment } = usePaymentConfig();
+
     return (
         <div className="space-y-4">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -76,6 +78,9 @@ export function RegistrationRequestTable({
                                 <th className="px-5 py-4 font-semibold">Academic Session</th>
                                 <th className="px-5 py-4 font-semibold">Year / Term</th>
                                 <th className="px-5 py-4 font-semibold">Courses</th>
+                                {withPayment && (
+                                    <th className="px-5 py-4 font-semibold">Payment</th>
+                                )}
                                 <th className="px-5 py-4 font-semibold">Status</th>
                                 <th className="px-5 py-4 text-center font-semibold">
                                     Action
@@ -118,6 +123,16 @@ export function RegistrationRequestTable({
                                         {request.courses.length}
                                     </td>
 
+                                    {withPayment && (
+                                        <td className="whitespace-nowrap px-5 py-4">
+                                            {request.payment ? (
+                                                <PaymentStatusBadge status={request.payment.status} />
+                                            ) : (
+                                                <span className="text-xs text-muted-foreground">No bill</span>
+                                            )}
+                                        </td>
+                                    )}
+
                                     <td className="px-5 py-4">
                                         <Badge
                                             variant="outline"
@@ -143,7 +158,7 @@ export function RegistrationRequestTable({
                             {requests.length === 0 && (
                                 <tr>
                                     <td
-                                        colSpan={8}
+                                        colSpan={withPayment ? 9 : 8}
                                         className="px-5 py-12 text-center text-muted-foreground"
                                     >
                                         No registration requests found.

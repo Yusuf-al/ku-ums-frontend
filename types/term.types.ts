@@ -1,3 +1,5 @@
+import type { IManagedPayment } from "./payment.types"
+
 export type TermStatus =
   "CANCELLED" | "COMPLETED" | "IN_PROGRESS" | "PLANNED" | "REGISTRATION_OPEN"
 
@@ -152,6 +154,9 @@ export interface IRegistrationRequest {
       }
     }
   }[]
+
+  /** Missing while payments are off. null = registered before they were switched on */
+  payment?: IManagedPayment | null
 }
 
 export interface IRegistrationRequestQuery {

@@ -21,7 +21,6 @@ export default function AssessmentView({ assessmentId }: Props) {
         useCourseAssessmentData(assessmentId);
 
     const assessmentData = data?.data;
-    console.log(assessmentData)
 
     return (
         <main>

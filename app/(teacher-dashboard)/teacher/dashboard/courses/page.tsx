@@ -14,8 +14,6 @@ export default function TeacherCoursesPage() {
     const courses =
         (data as ITeacherAssignedCoursesResponse | undefined)?.data ?? [];
 
-    console.log(courses)
-
     const totalCredits = courses.reduce(
         (sum, course) => sum + (Number(course.course.credit) || 0),
         0

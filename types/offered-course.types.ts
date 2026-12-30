@@ -6,7 +6,7 @@ export interface IOfferedCourse {
   disciplineId: string
   termId: string
   courseId: string
-  acadedmicTerm: string
+  academicTerm: string
   academicYear: string
   instructorIds: string[]
   capacity: number | null
@@ -36,4 +36,5 @@ export interface IOfferedCourse {
     year: string | number
   }
   chatGroup?: unknown
+  _count?: { studentRegistrations: number; classSchedules: number }
 }

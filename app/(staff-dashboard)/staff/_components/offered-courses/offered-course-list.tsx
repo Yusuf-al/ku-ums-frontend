@@ -2,15 +2,15 @@
 "use client";
 
 import { useMemo } from "react";
-import { BookOpen, Eye } from "lucide-react";
+import { BookOpen } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 
 
 import { IOfferedCourse } from "@/types/offered-course.types";
 import { Column, DataTable } from "@/components/shared/DataTable";
-import ButtonLink from "@/components/shared/ButtonLink";
 import { formatStatus } from "@/lib/formatStatus";
+import OfferedCourseActions from "./offered-course-actions";
 
 interface OfferedCourseListProps {
     offeredCourses: IOfferedCourse[];
@@ -89,12 +89,12 @@ export default function OfferedCourseList({
             {
                 key: "term",
                 label: "Term",
-                accessor: (row) => row.term.termNo,
+                accessor: (row) => `${row.academicYear} ${row.academicTerm}`,
                 sortable: true,
                 render: (row) => (
                     <div>
                         <p className="font-medium text-foreground">
-                            {row.term.name}
+                            {row.academicTerm}
                         </p>
                         <p className="text-xs text-muted-foreground">
                             {row.academicYear}
@@ -164,7 +164,7 @@ export default function OfferedCourseList({
                 label: "Actions",
                 align: "center",
                 render: (row) => (
-                    <ButtonLink href={getDetailsHref(row)} aria-label={`View ${row.course.title} details`} variant="ghost" size="icon"><Eye /></ButtonLink>
+                    <OfferedCourseActions offeredCourse={row} detailsHref={getDetailsHref(row)} />
                 ),
             },
         ],

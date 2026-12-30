@@ -17,6 +17,11 @@ interface ConfirmSubmitDialogProps {
     title?: string;
     description?: string;
     confirmText?: string;
+    /** Shown on the confirm button while it is working */
+    loadingText?: string;
+    cancelText?: string;
+    /** Red confirm button, for something that cannot be undone */
+    destructive?: boolean;
     isLoading?: boolean;
     confirmDisabled?: boolean;
     /** Extra content below the description, e.g. a form field */
@@ -30,6 +35,9 @@ export default function ConfirmSubmitDialog({
     title = "Confirm submission",
     description = "Are you sure you want to submit this information?",
     confirmText = "Confirm",
+    loadingText = "Submitting...",
+    cancelText = "Cancel",
+    destructive = false,
     isLoading = false,
     confirmDisabled = false,
     children,
@@ -87,16 +95,17 @@ export default function ConfirmSubmitDialog({
                             isDisabled={isLoading}
                             onClick={() => onOpenChange(false)}
                         >
-                            Cancel
+                            {cancelText}
                         </Button>
 
                         <Button
                             type="button"
+                            variant={destructive ? "destructive" : "default"}
                             isDisabled={isLoading || confirmDisabled}
                             onClick={() => void handleConfirm()}
                         >
                             {isLoading && <Loader2 className="animate-spin" />}
-                            {isLoading ? "Submitting..." : confirmText}
+                            {isLoading ? loadingText : confirmText}
                         </Button>
                     </div>
                 </AriaDialog>

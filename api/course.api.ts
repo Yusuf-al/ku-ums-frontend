@@ -54,6 +54,26 @@ export function getofferedCourseApi(offeredCourseId: string) {
   return apiClinet(`/course/offered-course/${offeredCourseId}`)
 }
 
+export function updateOfferedCourseApi({
+  id,
+  ...payload
+}: {
+  id: string
+  academicYear: string
+  academicTerm: string
+}) {
+  return apiClinet(`/course/offered-course/${id}`, {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  })
+}
+
+export function cancelOfferedCourseApi(offeredCourseId: string) {
+  return apiClinet(`/course/offered-course/${offeredCourseId}`, {
+    method: "DELETE",
+  })
+}
+
 export function addTeacherToofferedCourseApi(
   offeredCourseId: string,
   payload: { teacherIds: string[]; leadInstructorId?: string }

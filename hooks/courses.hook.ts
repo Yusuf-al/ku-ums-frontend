@@ -1,5 +1,6 @@
 import {
   addTeacherToofferedCourseApi,
+  cancelOfferedCourseApi,
   createCourseAssessmentApi,
   createNewCourseApi,
   getAllCoursesApi,
@@ -10,6 +11,7 @@ import {
   offerMultipleCoursesApi,
   removeTeacherfromCourseApi,
   updateCourseStatusApi,
+  updateOfferedCourseApi,
 } from "@/api/course.api"
 import {
   ICourseQuery,
@@ -24,6 +26,8 @@ import {
   useQueryClient,
 } from "@tanstack/react-query"
 import { toast } from "sonner"
+
+import { classScheduleKeys } from "@/hooks/cs.hooks"
 
 export const COURSE_KEYS = {
   courses: ["all-courses"] as const,
@@ -167,6 +171,35 @@ export function useRemoveTeacherFromOfferedCourse(offeredCourseId: string) {
       removeTeacherfromCourseApi(offeredCourseId, payload),
 
     onSuccess: () => refreshOfferedCourses(queryClient),
+  })
+}
+
+export function useUpdateOfferedCourse() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: updateOfferedCourseApi,
+    // Also after an error: the list was out of date then
+    onSettled: () =>
+      Promise.all([
+        refreshOfferedCourses(queryClient),
+        queryClient.invalidateQueries({ queryKey: classScheduleKeys.all }),
+      ]),
+  })
+}
+
+export function useCancelOfferedCourse() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: cancelOfferedCourseApi,
+    // Its classes are deleted with it, and the course can be offered again
+    onSettled: () =>
+      Promise.all([
+        refreshOfferedCourses(queryClient),
+        refreshCourses(queryClient),
+        queryClient.invalidateQueries({ queryKey: classScheduleKeys.all }),
+      ]),
   })
 }
 

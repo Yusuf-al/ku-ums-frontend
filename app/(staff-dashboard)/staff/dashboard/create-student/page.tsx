@@ -7,8 +7,8 @@ export default function CreateStudentPage() {
 
 
     return (
-        <main className="min-h-screen p-4 sm:p-6 lg:p-8">
-            <div className="mx-auto max-w-5xl space-y-6">
+        <main>
+            <div className="space-y-6">
                 <BackButton href="/staff/dashboard">Back to dashboard</BackButton>
 
                 <div>

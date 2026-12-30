@@ -23,7 +23,7 @@ export default function ResultsPage() {
     const termResult = useMyTermResult(selectedTermId);
 
     return (
-        <div className="space-y-6 p-4 lg:p-6">
+        <div className="space-y-6">
             <div>
                 <h1 className="text-2xl font-bold tracking-tight text-foreground">Results &amp; Grades</h1>
                 <p className="mt-1 text-sm text-muted-foreground">Only published results are shown here.</p>

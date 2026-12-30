@@ -293,7 +293,7 @@ export default function StaffProfileForm({
     return (
         <>
             <form
-                className="mx-auto w-full max-w-4xl space-y-6"
+                className="space-y-6"
                 noValidate
                 onSubmit={(event) => {
                     event.preventDefault();

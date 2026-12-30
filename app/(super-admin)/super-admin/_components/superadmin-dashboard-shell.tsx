@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 
 import { SuperAdminSidebar } from "./superadmin-sidebar";
 import { SuperAdminHeader } from "./superadmin-header";
+import PageContainer from "@/components/shared/PageContainer";
 
 interface Props {
     children: ReactNode;
@@ -66,7 +67,7 @@ export function SuperAdminDashboardShell({ children }: Props) {
                     onOpenSidebar={() => setSidebarOpen(true)}
                 />
 
-                <div>{children}</div>
+                <PageContainer>{children}</PageContainer>
             </div>
         </div>
     );

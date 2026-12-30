@@ -42,7 +42,7 @@ function StudentReport({ studentsHref }: Props) {
     const { data: report, isPending, isFetching, error } = useStudentReport(useReviewQuery());
 
     return (
-        <main className="container mx-auto space-y-6 p-4 md:p-6">
+        <main className="space-y-6">
             <div>
                 <h1 className="text-2xl font-bold tracking-tight text-foreground">
                     Attendance &amp; Performance Report

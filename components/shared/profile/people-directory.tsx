@@ -145,7 +145,7 @@ function Directory({ kind, basePath, withDisciplineFilter = false }: Props) {
     );
 
     return (
-        <main className="mx-auto max-w-[1440px] space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+        <main className="space-y-6">
             <div>
                 <h1 className="text-2xl font-bold tracking-tight text-foreground">
                     {isStudent ? "Students" : "Teachers"}

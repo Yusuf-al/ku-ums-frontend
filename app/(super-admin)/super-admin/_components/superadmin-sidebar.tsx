@@ -175,9 +175,11 @@ export function SuperAdminSidebar({
                         onClick={onClose}
                         className="flex items-center gap-3"
                     >
-                        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-secondary text-primary">
-                            <Building2 size={23} />
-                        </div>
+                        <img
+                            src="https://upload.wikimedia.org/wikipedia/en/1/13/Khulna_University_Logo.svg"
+                            alt="Khulna University logo"
+                            className="h-12 w-10 object-contain"
+                        />
 
                         <div>
                             <h1 className="text-base font-bold text-foreground">

@@ -12,7 +12,7 @@ export function CourseChatPage({ courseId, backHref }: { courseId: string; backH
   const { data: group, isPending, isError, error, refetch } = useChatGroupByCourse(courseId);
 
   if (isPending) {
-    return <div className="h-[calc(100dvh-7rem)] min-h-[480px] animate-pulse rounded-xl bg-muted" />;
+    return <div className="h-[calc(100dvh-7rem)] sm:h-[calc(100dvh-7.5rem)] lg:h-[calc(100dvh-8.5rem)] min-h-[480px] animate-pulse rounded-xl bg-muted" />;
   }
 
   if (isError || !group) {

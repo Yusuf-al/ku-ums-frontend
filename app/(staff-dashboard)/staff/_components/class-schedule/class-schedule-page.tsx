@@ -186,7 +186,7 @@ export default function ClassSchedulePage() {
     }
 
     return (
-        <div className="space-y-6 pb-10">
+        <div className="space-y-6">
             {/* Header */}
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                 <div>

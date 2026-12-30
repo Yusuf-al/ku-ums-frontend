@@ -29,7 +29,7 @@ export default function CreateStaffPage() {
     };
 
     return (
-        <main className="mx-auto max-w-5xl space-y-6 p-4 md:p-6">
+        <main className="space-y-6">
             <div>
                 <h1 className="text-2xl font-bold tracking-tight">
                     Create Staff

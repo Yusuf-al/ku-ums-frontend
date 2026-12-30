@@ -76,7 +76,7 @@ export default function StaffProfileView({ staff, asAdmin = false, backHref }: P
     };
 
     return (
-        <main className="mx-auto max-w-[1440px] space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+        <main className="space-y-6">
             {backHref && <BackButton href={backHref}>Back to staff</BackButton>}
 
             <div className="flex flex-wrap items-center justify-between gap-4">

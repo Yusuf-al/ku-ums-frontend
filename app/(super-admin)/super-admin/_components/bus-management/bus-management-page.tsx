@@ -316,7 +316,7 @@ function BusManagement() {
     ];
 
     return (
-        <main className="mx-auto max-w-[1440px] space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+        <main className="space-y-6">
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                 <div>
                     <h1 className="text-2xl font-bold tracking-tight text-foreground">Bus Tracking</h1>

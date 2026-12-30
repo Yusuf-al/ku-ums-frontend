@@ -13,7 +13,7 @@ interface Props {
 /** What a profile page shows until there is a profile */
 export default function ProfilePageState({ isPending, error, onRetry, backHref, backLabel }: Props) {
     return (
-        <main className="mx-auto max-w-[1440px] space-y-6 px-4 py-6 sm:px-6 lg:px-8" aria-busy={isPending}>
+        <main className="space-y-6" aria-busy={isPending}>
             {backHref && <BackButton href={backHref}>{backLabel}</BackButton>}
 
             {isPending ? (

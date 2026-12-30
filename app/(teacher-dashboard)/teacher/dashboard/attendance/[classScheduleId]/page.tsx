@@ -43,9 +43,6 @@ import BackButton from "@/components/shared/BackButton";
 
 const SCHEDULE_PAGE = "/teacher/dashboard/schedule";
 
-const PAGE_CLASS =
-    "mx-auto w-full max-w-[1800px] px-[clamp(0.5rem,1.5vw,1.5rem)] py-4";
-
 // Use browser-local date instead of UTC date.
 const getLocalDate = () => {
     const now = new Date();
@@ -337,7 +334,7 @@ export default function OfferedCourseAttendancePage() {
         (schedule && courseLoading)
     ) {
         return (
-            <div className={`${PAGE_CLASS} space-y-5`}>
+            <div className="space-y-5">
                 <div className="h-8 w-64 animate-pulse rounded bg-muted" />
                 <div className="h-36 animate-pulse rounded-xl border bg-muted/40" />
                 <div className="h-64 animate-pulse rounded-xl border bg-muted/40" />
@@ -348,7 +345,7 @@ export default function OfferedCourseAttendancePage() {
 
     if (scheduleError || !schedule || courseError || !course) {
         return (
-            <div className={PAGE_CLASS}>
+            <div>
                 <div className="flex flex-col items-center justify-center rounded-xl border border-dashed py-16 text-center">
                     <AlertCircle className="mb-3 h-10 w-10 text-destructive" />
 
@@ -381,7 +378,7 @@ export default function OfferedCourseAttendancePage() {
     const isScheduledToday = schedule.day === todayName;
 
     return (
-        <div className={`${PAGE_CLASS} space-y-6`}>
+        <div className="space-y-6">
             <BackButton href={SCHEDULE_PAGE}>Back to class schedule</BackButton>
 
             {/* Course + class schedule banner */}

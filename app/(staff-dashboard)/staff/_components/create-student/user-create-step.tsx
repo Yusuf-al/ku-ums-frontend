@@ -786,7 +786,7 @@ export default function UserCreateStep({
     };
 
     return (
-        <div className="mx-auto w-full max-w-4xl space-y-6">
+        <div className="space-y-6">
             {/* Page heading */}
             <div className="flex items-start gap-4">
                 <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-secondary text-primary">

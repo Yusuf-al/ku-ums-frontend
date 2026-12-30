@@ -32,7 +32,7 @@ export function TeacherDashboardHome() {
   const todayClassCount = schedules.filter((s) => s.day === today).length;
 
   return (
-    <main className="mx-auto max-w-[1600px] space-y-7 p-4 sm:p-6 lg:p-8">
+    <main className="space-y-7">
       <TeacherHero
         profile={profile}
         isPending={profileLoading}

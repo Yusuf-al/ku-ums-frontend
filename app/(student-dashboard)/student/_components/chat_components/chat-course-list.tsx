@@ -23,7 +23,7 @@ export function ChatCourseList({ items, isLoading, emptyText = "No courses avail
   const unread = useUnreadCounts();
 
   return (
-    <div className="mx-auto w-full max-w-7xl p-4 md:p-6">
+    <div>
       <div className="mb-5">
         <h1 className="text-2xl font-bold tracking-tight text-foreground">Chat Groups</h1>
         <p className="mt-1 text-sm text-muted-foreground">One group per course for the current term. Pick a course to open its conversation.</p>

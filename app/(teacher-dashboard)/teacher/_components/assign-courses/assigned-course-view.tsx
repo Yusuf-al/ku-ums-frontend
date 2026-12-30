@@ -28,8 +28,8 @@ export default function AssignedCourseView({
     const course = data?.data;
 
     return (
-        <main className="min-h-screen">
-            <div className="mx-auto w-full max-w-[1800px] space-y-5 px-[clamp(0.5rem,1.5vw,1.5rem)] py-4">
+        <main>
+            <div className="space-y-5">
                 {/* Page heading */}
                 {backHref && <BackButton href={backHref}>{backLabel}</BackButton>}
 

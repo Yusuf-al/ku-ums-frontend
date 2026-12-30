@@ -13,7 +13,7 @@ export default function ViewTermPage() {
     if (isLoading) return <LoadingScreen inline message="Loading terms..." />;
 
     return (
-        <main className="container mx-auto space-y-6 p-4 md:p-6">
+        <main className="space-y-6">
             <TermList terms={terms} />
         </main>
     );

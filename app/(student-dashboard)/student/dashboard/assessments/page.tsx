@@ -289,7 +289,7 @@ export default function StudentAssessmentsPage() {
     // Loading state
     if (isPending) {
         return (
-            <div className="w-full space-y-6 p-4 sm:p-6 lg:p-8 xl:p-10">
+            <div className="space-y-6">
                 <div className="h-44 animate-pulse rounded-xl bg-muted" />
 
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -316,7 +316,7 @@ export default function StudentAssessmentsPage() {
     // Error state
     if (isError) {
         return (
-            <div className="w-full p-4 sm:p-6 lg:p-8 xl:p-10">
+            <div>
                 <div className="flex min-h-[300px] flex-col items-center justify-center rounded-xl border border-red-200 bg-red-50 p-6 text-center">
                     <h2 className="text-xl font-semibold text-red-700">
                         Failed to load assessments
@@ -338,7 +338,7 @@ export default function StudentAssessmentsPage() {
     }
 
     return (
-        <div className="w-full space-y-6 p-4 sm:p-6 lg:p-8 xl:p-10">
+        <div className="space-y-6">
 
             {/* Page Header */}
             <div className="relative overflow-hidden rounded-xl bg-hero p-6 text-white shadow-sm sm:p-8">

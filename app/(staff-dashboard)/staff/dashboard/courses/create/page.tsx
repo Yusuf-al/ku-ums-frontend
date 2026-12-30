@@ -4,7 +4,7 @@ import CreateCourseForm from "../../../_components/courses/create-course-form";
 
 export default function CreateCoursePage() {
     return (
-        <div className="mx-auto w-full max-w-4xl space-y-6 p-4 md:p-6">
+        <div className="space-y-6">
             <div>
                 <h1 className="text-2xl font-bold tracking-tight">
                     Create New Course

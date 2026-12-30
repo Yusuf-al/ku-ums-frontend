@@ -9,7 +9,7 @@ export default function TeacherCourseChatPage() {
 
   // If the course has no chat group (or the teacher is not a member), CourseChatPage
   // shows "Chat group unavailable" with a link back instead of opening a room.
-  return <div className="mx-auto w-full max-w-[1800px] space-y-5 px-[clamp(0.5rem,1.5vw,1.5rem)] py-4">
+  return <div className="space-y-5">
     <CourseChatPage courseId={courseId} backHref={TEACHER_CHATS_ROUTE} />
   </div>
 }

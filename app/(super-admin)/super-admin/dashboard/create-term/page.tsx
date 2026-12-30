@@ -82,7 +82,7 @@ export default function CreateTermPage() {
     };
 
     return (
-        <div className="mx-auto w-full max-w-5xl space-y-6 p-4 md:p-6">
+        <div className="space-y-6">
             <div>
                 <h1 className="text-2xl font-bold tracking-tight text-foreground">
                     Create Academic Term

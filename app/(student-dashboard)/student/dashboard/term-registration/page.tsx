@@ -486,7 +486,7 @@ export default function TermRegistrationPage() {
     }
 
     return (
-        <div className="mx-auto w-full max-w-6xl space-y-6 p-4 md:p-6">
+        <div className="space-y-6">
             {/* ---------- Hero ---------- */}
             <section className="relative overflow-hidden rounded-xl bg-hero p-6 text-white shadow-sm sm:p-8">
                 <div className="pointer-events-none absolute -right-10 -top-24 h-72 w-72 rounded-full border-[38px] border-white/[0.08]" />

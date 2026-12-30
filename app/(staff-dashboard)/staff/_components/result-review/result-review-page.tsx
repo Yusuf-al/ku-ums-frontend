@@ -37,7 +37,7 @@ function ResultReview() {
     const loadError = termsError ?? error;
 
     return (
-        <main className="container mx-auto space-y-6 p-4 md:p-6">
+        <main className="space-y-6">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div>
                     <h1 className="text-2xl font-bold tracking-tight text-foreground">Result Review</h1>

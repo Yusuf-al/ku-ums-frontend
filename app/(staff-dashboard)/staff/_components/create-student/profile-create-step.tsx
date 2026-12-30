@@ -351,7 +351,7 @@ export default function ProfileCreateStep({
 
     return (
         <form
-            className="mx-auto w-full max-w-4xl space-y-8"
+            className="space-y-8"
             noValidate
             onSubmit={(event) => {
                 event.preventDefault();

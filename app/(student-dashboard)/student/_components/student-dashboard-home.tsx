@@ -65,7 +65,7 @@ export function StudentDashboardHome() {
 
   console.log(assessments)
   return (
-    <main className="mx-auto max-w-[1600px] space-y-7 p-4 sm:p-6 lg:p-8">
+    <main className="space-y-7">
       {isPending && <HeroSkeleton />}
 
       {isError && !isPending && (

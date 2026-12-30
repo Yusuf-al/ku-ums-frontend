@@ -45,7 +45,7 @@ export default function TeacherAssessmentsPage() {
     // Loading state
     if (isPending) {
         return (
-            <div className="w-full space-y-6 p-4 sm:p-6 lg:p-8 xl:p-10">
+            <div className="space-y-6">
                 {/* Header skeleton */}
                 <div className="h-44 animate-pulse rounded-xl bg-muted" />
 
@@ -75,7 +75,7 @@ export default function TeacherAssessmentsPage() {
     // Error state
     if (isError) {
         return (
-            <div className="w-full p-4 sm:p-6 lg:p-8 xl:p-10">
+            <div>
                 <div className="flex min-h-[300px] flex-col items-center justify-center rounded-xl border border-red-200 bg-red-50 p-6 text-center">
                     <h2 className="text-xl font-semibold text-red-700">
                         Failed to load assessments
@@ -98,7 +98,7 @@ export default function TeacherAssessmentsPage() {
     }
 
     return (
-        <div className="w-full space-y-6 p-4 sm:p-6 lg:p-8 xl:p-10">
+        <div className="space-y-6">
             {/* ================= PAGE HEADER ================= */}
             <div className="relative overflow-hidden rounded-xl bg-hero p-6 text-white shadow-sm sm:p-8">
                 {/* Decorative circles */}

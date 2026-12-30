@@ -189,7 +189,7 @@ export default function CoursesPage() {
     // Skeleton only on the very first load, so the filters don't unmount while typing
     if (isLoading) {
         return (
-            <div className="space-y-6 p-4 md:p-6">
+            <div className="space-y-6">
                 <Skeleton className="h-8 w-56" />
                 <Skeleton className="h-4 w-80" />
                 <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
@@ -203,7 +203,7 @@ export default function CoursesPage() {
 
     if (isError) {
         return (
-            <div className="space-y-4 p-6">
+            <div className="space-y-4">
                 <h1 className="text-2xl font-bold tracking-tight">Courses</h1>
                 <p className="text-sm text-destructive">
                     Failed to load courses. Please try again.
@@ -216,7 +216,7 @@ export default function CoursesPage() {
     }
 
     return (
-        <div className="mx-auto w-full max-w-7xl space-y-6 p-4 md:p-6">
+        <div className="space-y-6">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                     <h1 className="text-2xl font-bold tracking-tight">Courses</h1>

@@ -1,0 +1,1024 @@
+diff --git a/app/(staff-dashboard)/staff/_components/change-requests/change-requests-page.tsx b/app/(staff-dashboard)/staff/_components/change-requests/change-requests-page.tsx
+index a6a2782..dd3bead 100644
+--- a/app/(staff-dashboard)/staff/_components/change-requests/change-requests-page.tsx
++++ b/app/(staff-dashboard)/staff/_components/change-requests/change-requests-page.tsx
+@@ -91,7 +91,7 @@ function ChangeRequests() {
+     });
+ 
+     return (
+-        <main className="mx-auto max-w-5xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
++        <main className="space-y-6">
+             <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                 <div>
+                     <h1 className="text-2xl font-bold tracking-tight text-foreground">Profile Change Requests</h1>
+diff --git a/app/(staff-dashboard)/staff/_components/class-schedule/class-schedule-page.tsx b/app/(staff-dashboard)/staff/_components/class-schedule/class-schedule-page.tsx
+index a433f5c..8548553 100644
+--- a/app/(staff-dashboard)/staff/_components/class-schedule/class-schedule-page.tsx
++++ b/app/(staff-dashboard)/staff/_components/class-schedule/class-schedule-page.tsx
+@@ -186,7 +186,7 @@ export default function ClassSchedulePage() {
+     }
+ 
+     return (
+-        <div className="space-y-6 pb-10">
++        <div className="space-y-6">
+             {/* Header */}
+             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+                 <div>
+diff --git a/app/(staff-dashboard)/staff/_components/create-student/profile-create-step.tsx b/app/(staff-dashboard)/staff/_components/create-student/profile-create-step.tsx
+index 3dd488f..496e6ce 100644
+--- a/app/(staff-dashboard)/staff/_components/create-student/profile-create-step.tsx
++++ b/app/(staff-dashboard)/staff/_components/create-student/profile-create-step.tsx
+@@ -351,7 +351,7 @@ export default function ProfileCreateStep({
+ 
+     return (
+         <form
+-            className="mx-auto w-full max-w-4xl space-y-8"
++            className="space-y-8"
+             noValidate
+             onSubmit={(event) => {
+                 event.preventDefault();
+diff --git a/app/(staff-dashboard)/staff/_components/create-student/user-create-step.tsx b/app/(staff-dashboard)/staff/_components/create-student/user-create-step.tsx
+index 91a1d24..ab443b8 100644
+--- a/app/(staff-dashboard)/staff/_components/create-student/user-create-step.tsx
++++ b/app/(staff-dashboard)/staff/_components/create-student/user-create-step.tsx
+@@ -786,7 +786,7 @@ export default function UserCreateStep({
+     };
+ 
+     return (
+-        <div className="mx-auto w-full max-w-4xl space-y-6">
++        <div className="space-y-6">
+             {/* Page heading */}
+             <div className="flex items-start gap-4">
+                 <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-secondary text-primary">
+diff --git a/app/(staff-dashboard)/staff/_components/offered-courses/offered-course-view.tsx b/app/(staff-dashboard)/staff/_components/offered-courses/offered-course-view.tsx
+index 6425a0f..da96b74 100644
+--- a/app/(staff-dashboard)/staff/_components/offered-courses/offered-course-view.tsx
++++ b/app/(staff-dashboard)/staff/_components/offered-courses/offered-course-view.tsx
+@@ -125,8 +125,8 @@ export default function OfferedCourseView({
+     };
+ 
+     return (
+-        <main className="min-h-screen">
+-            <div className="mx-auto max-w-[1440px] space-y-6 px-4 py-6 sm:px-6 lg:px-8">
++        <main>
++            <div className="space-y-6">
+ 
+                 {/* Page heading */}
+                 {backHref && <BackButton href={backHref}>{backLabel}</BackButton>}
+diff --git a/app/(staff-dashboard)/staff/_components/result-review/result-review-page.tsx b/app/(staff-dashboard)/staff/_components/result-review/result-review-page.tsx
+index efb6ed1..2be8525 100644
+--- a/app/(staff-dashboard)/staff/_components/result-review/result-review-page.tsx
++++ b/app/(staff-dashboard)/staff/_components/result-review/result-review-page.tsx
+@@ -37,7 +37,7 @@ function ResultReview() {
+     const loadError = termsError ?? error;
+ 
+     return (
+-        <main className="container mx-auto space-y-6 p-4 md:p-6">
++        <main className="space-y-6">
+             <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                 <div>
+                     <h1 className="text-2xl font-bold tracking-tight text-foreground">Result Review</h1>
+diff --git a/app/(staff-dashboard)/staff/_components/schedule/class-schedule-view.tsx b/app/(staff-dashboard)/staff/_components/schedule/class-schedule-view.tsx
+index b3348e7..7c95a48 100644
+--- a/app/(staff-dashboard)/staff/_components/schedule/class-schedule-view.tsx
++++ b/app/(staff-dashboard)/staff/_components/schedule/class-schedule-view.tsx
+@@ -45,8 +45,8 @@ export default function ClassScheduleView({
+         )[0];
+ 
+     return (
+-        <main className="min-h-screen">
+-            <div className="mx-auto w-full max-w-[1800px] space-y-5 px-[clamp(0.5rem,1.5vw,1.5rem)] py-4">
++        <main>
++            <div className="space-y-5">
+                 {/* Page heading */}
+                 <div className="flex items-center gap-3">
+                     <div className="rounded-xl bg-secondary p-2.5 text-primary">
+diff --git a/app/(staff-dashboard)/staff/_components/staff-dashboard-home.tsx b/app/(staff-dashboard)/staff/_components/staff-dashboard-home.tsx
+index 7d52689..bebeb35 100644
+--- a/app/(staff-dashboard)/staff/_components/staff-dashboard-home.tsx
++++ b/app/(staff-dashboard)/staff/_components/staff-dashboard-home.tsx
+@@ -78,7 +78,7 @@ export function StaffDashboardHome() {
+     ].filter(Boolean);
+ 
+     return (
+-        <main className="mx-auto max-w-[1600px] space-y-7 p-4 sm:p-6 lg:p-8">
++        <main className="space-y-7">
+             <section className="relative overflow-hidden rounded-xl bg-hero p-6 text-white shadow-sm sm:p-8">
+                 <div className="pointer-events-none absolute -right-8 -top-20 h-64 w-64 rounded-full border-[35px] border-white/[0.09]" />
+                 <div className="relative flex flex-col justify-between gap-6 sm:flex-row sm:items-center">
+diff --git a/app/(staff-dashboard)/staff/_components/staff-dashboard-shell.tsx b/app/(staff-dashboard)/staff/_components/staff-dashboard-shell.tsx
+index 6505d80..12f8e1c 100644
+--- a/app/(staff-dashboard)/staff/_components/staff-dashboard-shell.tsx
++++ b/app/(staff-dashboard)/staff/_components/staff-dashboard-shell.tsx
+@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
+ import { StaffSidebar } from "./staff-sidebar";
+ import { StaffHeader } from "./staff-header";
+ import { getPageTitle } from "@/lib/pageTitle";
++import PageContainer from "@/components/shared/PageContainer";
+ 
+ export function StaffDashboardShell({ children }: { children: React.ReactNode }) {
+   const [sidebarOpen, setSidebarOpen] = useState(false);
+@@ -13,7 +14,7 @@ export function StaffDashboardShell({ children }: { children: React.ReactNode })
+   return <div className="min-h-screen bg-canvas text-foreground">
+     <div className="flex min-h-screen"><StaffSidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
+       <div className="min-w-0 flex-1"><StaffHeader pageTitle={pageTitle} onOpenSidebar={() => setSidebarOpen(true)} />
+-        <div className="min-w-0">{children}</div>
++        <PageContainer>{children}</PageContainer>
+       </div>
+     </div>
+   </div>;
+diff --git a/app/(staff-dashboard)/staff/_components/student-report/student-report-page.tsx b/app/(staff-dashboard)/staff/_components/student-report/student-report-page.tsx
+index 85cb555..fb109ea 100644
+--- a/app/(staff-dashboard)/staff/_components/student-report/student-report-page.tsx
++++ b/app/(staff-dashboard)/staff/_components/student-report/student-report-page.tsx
+@@ -42,7 +42,7 @@ function StudentReport({ studentsHref }: Props) {
+     const { data: report, isPending, isFetching, error } = useStudentReport(useReviewQuery());
+ 
+     return (
+-        <main className="container mx-auto space-y-6 p-4 md:p-6">
++        <main className="space-y-6">
+             <div>
+                 <h1 className="text-2xl font-bold tracking-tight text-foreground">
+                     Attendance &amp; Performance Report
+diff --git a/app/(staff-dashboard)/staff/_components/teachers/teacher-profile-form.tsx b/app/(staff-dashboard)/staff/_components/teachers/teacher-profile-form.tsx
+index 7b64ce0..dfc6174 100644
+--- a/app/(staff-dashboard)/staff/_components/teachers/teacher-profile-form.tsx
++++ b/app/(staff-dashboard)/staff/_components/teachers/teacher-profile-form.tsx
+@@ -296,7 +296,7 @@ export default function TeacherProfileForm({
+     return (
+         <>
+             <form
+-                className="mx-auto w-full max-w-4xl space-y-6"
++                className="space-y-6"
+                 noValidate
+                 onSubmit={(event) => {
+                     event.preventDefault();
+diff --git a/app/(staff-dashboard)/staff/dashboard/class-schedule/page.tsx b/app/(staff-dashboard)/staff/dashboard/class-schedule/page.tsx
+index 15d7028..e7a6663 100644
+--- a/app/(staff-dashboard)/staff/dashboard/class-schedule/page.tsx
++++ b/app/(staff-dashboard)/staff/dashboard/class-schedule/page.tsx
+@@ -1,10 +1,5 @@
+ import ClassSchedulePage from "../../_components/class-schedule/class-schedule-page";
+ 
+-
+ export default function Page() {
+-    return <div className="min-h-screen bg-canvas">
+-        <div className="mx-auto w-full max-w-7xl px-4 py-5 sm:px-6 sm:py-6 lg:px-8 lg:py-8 2xl:max-w-[1600px]">
+-            <ClassSchedulePage />
+-        </div>
+-    </div>
+-}
+\ No newline at end of file
++    return <ClassSchedulePage />;
++}
+diff --git a/app/(staff-dashboard)/staff/dashboard/courses/create/page.tsx b/app/(staff-dashboard)/staff/dashboard/courses/create/page.tsx
+index 50cb54c..b3a750f 100644
+--- a/app/(staff-dashboard)/staff/dashboard/courses/create/page.tsx
++++ b/app/(staff-dashboard)/staff/dashboard/courses/create/page.tsx
+@@ -4,7 +4,7 @@ import CreateCourseForm from "../../../_components/courses/create-course-form";
+ 
+ export default function CreateCoursePage() {
+     return (
+-        <div className="mx-auto w-full max-w-4xl space-y-6 p-4 md:p-6">
++        <div className="space-y-6">
+             <div>
+                 <h1 className="text-2xl font-bold tracking-tight">
+                     Create New Course
+diff --git a/app/(staff-dashboard)/staff/dashboard/courses/page.tsx b/app/(staff-dashboard)/staff/dashboard/courses/page.tsx
+index e88ce52..d281998 100644
+--- a/app/(staff-dashboard)/staff/dashboard/courses/page.tsx
++++ b/app/(staff-dashboard)/staff/dashboard/courses/page.tsx
+@@ -189,7 +189,7 @@ export default function CoursesPage() {
+     // Skeleton only on the very first load, so the filters don't unmount while typing
+     if (isLoading) {
+         return (
+-            <div className="space-y-6 p-4 md:p-6">
++            <div className="space-y-6">
+                 <Skeleton className="h-8 w-56" />
+                 <Skeleton className="h-4 w-80" />
+                 <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+@@ -203,7 +203,7 @@ export default function CoursesPage() {
+ 
+     if (isError) {
+         return (
+-            <div className="space-y-4 p-6">
++            <div className="space-y-4">
+                 <h1 className="text-2xl font-bold tracking-tight">Courses</h1>
+                 <p className="text-sm text-destructive">
+                     Failed to load courses. Please try again.
+@@ -216,7 +216,7 @@ export default function CoursesPage() {
+     }
+ 
+     return (
+-        <div className="mx-auto w-full max-w-7xl space-y-6 p-4 md:p-6">
++        <div className="space-y-6">
+             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                 <div>
+                     <h1 className="text-2xl font-bold tracking-tight">Courses</h1>
+diff --git a/app/(staff-dashboard)/staff/dashboard/create-student/page.tsx b/app/(staff-dashboard)/staff/dashboard/create-student/page.tsx
+index bddddc1..2d691ae 100644
+--- a/app/(staff-dashboard)/staff/dashboard/create-student/page.tsx
++++ b/app/(staff-dashboard)/staff/dashboard/create-student/page.tsx
+@@ -7,8 +7,8 @@ export default function CreateStudentPage() {
+ 
+ 
+     return (
+-        <main className="min-h-screen p-4 sm:p-6 lg:p-8">
+-            <div className="mx-auto max-w-5xl space-y-6">
++        <main>
++            <div className="space-y-6">
+                 <BackButton href="/staff/dashboard">Back to dashboard</BackButton>
+ 
+                 <div>
+diff --git a/app/(staff-dashboard)/staff/dashboard/create-teacher/page.tsx b/app/(staff-dashboard)/staff/dashboard/create-teacher/page.tsx
+index 4fd64e9..9ccbfac 100644
+--- a/app/(staff-dashboard)/staff/dashboard/create-teacher/page.tsx
++++ b/app/(staff-dashboard)/staff/dashboard/create-teacher/page.tsx
+@@ -29,7 +29,7 @@ export default function CreateTeacherPage() {
+     };
+ 
+     return (
+-        <main className="mx-auto max-w-5xl space-y-6 p-4 md:p-6">
++        <main className="space-y-6">
+             <div>
+                 <h1 className="text-2xl font-bold tracking-tight">
+                     Create Teacher
+diff --git a/app/(staff-dashboard)/staff/dashboard/offered-courses/page.tsx b/app/(staff-dashboard)/staff/dashboard/offered-courses/page.tsx
+index 5ea14a9..ca281ec 100644
+--- a/app/(staff-dashboard)/staff/dashboard/offered-courses/page.tsx
++++ b/app/(staff-dashboard)/staff/dashboard/offered-courses/page.tsx
+@@ -74,7 +74,7 @@ export default function OfferedCoursesPage() {
+     // Skeleton only on the first load, so filters don't unmount while changing
+     if (isLoading || isAuthPending) {
+         return (
+-            <div className="space-y-6 p-4 md:p-6">
++            <div className="space-y-6">
+                 <div className="space-y-2">
+                     <Skeleton className="h-8 w-64" />
+                     <Skeleton className="h-4 w-80 max-w-full" />
+@@ -90,7 +90,7 @@ export default function OfferedCoursesPage() {
+ 
+     if (isError) {
+         return (
+-            <div className="space-y-4 p-4 md:p-6">
++            <div className="space-y-4">
+                 <h1 className="text-2xl font-bold tracking-tight">Offered Courses</h1>
+                 <Card className="gap-0 py-0">
+                     <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
+@@ -114,7 +114,7 @@ export default function OfferedCoursesPage() {
+     }
+ 
+     return (
+-        <div className="mx-auto w-full max-w-7xl space-y-6 p-4 md:p-6">
++        <div className="space-y-6">
+             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                 <div>
+                     <h1 className="text-2xl font-bold tracking-tight">
+diff --git a/app/(staff-dashboard)/staff/dashboard/registration-requests/page.tsx b/app/(staff-dashboard)/staff/dashboard/registration-requests/page.tsx
+index c70d735..8babd4a 100644
+--- a/app/(staff-dashboard)/staff/dashboard/registration-requests/page.tsx
++++ b/app/(staff-dashboard)/staff/dashboard/registration-requests/page.tsx
+@@ -150,7 +150,7 @@ function RegistrationRequestsPage() {
+     ];
+ 
+     return (
+-        <div className="space-y-6 p-4 md:p-6">
++        <div className="space-y-6">
+             {/* Page Header */}
+             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                 <div>
+diff --git a/app/(staff-dashboard)/staff/dashboard/students/page.tsx b/app/(staff-dashboard)/staff/dashboard/students/page.tsx
+index e596503..c1d5858 100644
+--- a/app/(staff-dashboard)/staff/dashboard/students/page.tsx
++++ b/app/(staff-dashboard)/staff/dashboard/students/page.tsx
+@@ -145,8 +145,8 @@ export default function StudentsPage() {
+     ).size;
+ 
+     return (
+-        <div className="min-h-screen bg-canvas">
+-            <div className="mx-auto max-w-7xl space-y-8 p-4 sm:p-6 lg:p-8">
++        <div>
++            <div className="space-y-8">
+                 {/* Page heading */}
+                 <section className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+                     <div>
+diff --git a/app/(staff-dashboard)/staff/dashboard/teachers/page.tsx b/app/(staff-dashboard)/staff/dashboard/teachers/page.tsx
+index e4b57c2..0b9bc9b 100644
+--- a/app/(staff-dashboard)/staff/dashboard/teachers/page.tsx
++++ b/app/(staff-dashboard)/staff/dashboard/teachers/page.tsx
+@@ -134,8 +134,8 @@ export default function TeachersPage() {
+     ).size;
+ 
+     return (
+-        <div className="min-h-screen bg-canvas">
+-            <div className="mx-auto max-w-7xl space-y-8 p-4 sm:p-6 lg:p-8">
++        <div>
++            <div className="space-y-8">
+                 {/* Page heading */}
+                 <section className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+                     <div>
+diff --git a/app/(staff-dashboard)/staff/dashboard/view-term/page.tsx b/app/(staff-dashboard)/staff/dashboard/view-term/page.tsx
+index 85ab521..fef4bfd 100644
+--- a/app/(staff-dashboard)/staff/dashboard/view-term/page.tsx
++++ b/app/(staff-dashboard)/staff/dashboard/view-term/page.tsx
+@@ -13,7 +13,7 @@ export default function ViewTermPage() {
+     if (isLoading) return <LoadingScreen inline message="Loading terms..." />;
+ 
+     return (
+-        <main className="container mx-auto space-y-6 p-4 md:p-6">
++        <main className="space-y-6">
+             <TermList terms={terms} />
+         </main>
+     );
+diff --git a/app/(student-dashboard)/student/_components/chat_components/chat-course-list.tsx b/app/(student-dashboard)/student/_components/chat_components/chat-course-list.tsx
+index 3ef2ae9..cdd25ab 100644
+--- a/app/(student-dashboard)/student/_components/chat_components/chat-course-list.tsx
++++ b/app/(student-dashboard)/student/_components/chat_components/chat-course-list.tsx
+@@ -23,7 +23,7 @@ export function ChatCourseList({ items, isLoading, emptyText = "No courses avail
+   const unread = useUnreadCounts();
+ 
+   return (
+-    <div className="mx-auto w-full max-w-7xl p-4 md:p-6">
++    <div>
+       <div className="mb-5">
+         <h1 className="text-2xl font-bold tracking-tight text-foreground">Chat Groups</h1>
+         <p className="mt-1 text-sm text-muted-foreground">One group per course for the current term. Pick a course to open its conversation.</p>
+diff --git a/app/(student-dashboard)/student/_components/chat_components/chat-room.tsx b/app/(student-dashboard)/student/_components/chat_components/chat-room.tsx
+index cbc8cf5..70f73d3 100644
+--- a/app/(student-dashboard)/student/_components/chat_components/chat-room.tsx
++++ b/app/(student-dashboard)/student/_components/chat_components/chat-room.tsx
+@@ -97,7 +97,7 @@ export function ChatRoom({ group, backHref }: ChatRoomProps) {
+   );
+ 
+   return (
+-    <section className="flex h-[calc(100dvh-7rem)] min-h-[480px] flex-col overflow-hidden rounded-xl border border-border bg-card shadow-sm">
++    <section className="flex h-[calc(100dvh-7rem)] sm:h-[calc(100dvh-7.5rem)] lg:h-[calc(100dvh-8.5rem)] min-h-[480px] flex-col overflow-hidden rounded-xl border border-border bg-card shadow-sm">
+       <header className="flex items-center gap-3 border-b border-border px-3 py-3 sm:px-5">
+         {backHref && (
+           <Link
+diff --git a/app/(student-dashboard)/student/_components/chat_components/course-chat-page.tsx b/app/(student-dashboard)/student/_components/chat_components/course-chat-page.tsx
+index 9e01f0c..3489933 100644
+--- a/app/(student-dashboard)/student/_components/chat_components/course-chat-page.tsx
++++ b/app/(student-dashboard)/student/_components/chat_components/course-chat-page.tsx
+@@ -12,7 +12,7 @@ export function CourseChatPage({ courseId, backHref }: { courseId: string; backH
+   const { data: group, isPending, isError, error, refetch } = useChatGroupByCourse(courseId);
+ 
+   if (isPending) {
+-    return <div className="h-[calc(100dvh-7rem)] min-h-[480px] animate-pulse rounded-xl bg-muted" />;
++    return <div className="h-[calc(100dvh-7rem)] sm:h-[calc(100dvh-7.5rem)] lg:h-[calc(100dvh-8.5rem)] min-h-[480px] animate-pulse rounded-xl bg-muted" />;
+   }
+ 
+   if (isError || !group) {
+diff --git a/app/(student-dashboard)/student/_components/exam-routine/student-exam-routine.tsx b/app/(student-dashboard)/student/_components/exam-routine/student-exam-routine.tsx
+index 489fe29..a26c9df 100644
+--- a/app/(student-dashboard)/student/_components/exam-routine/student-exam-routine.tsx
++++ b/app/(student-dashboard)/student/_components/exam-routine/student-exam-routine.tsx
+@@ -13,7 +13,7 @@ export function StudentExamRoutine() {
+   const exams = data ?? []
+ 
+   return (
+-    <div className="space-y-6 p-4 lg:p-6">
++    <div className="space-y-6">
+       <div>
+         <h1 className="text-2xl font-bold tracking-tight text-foreground">Exam Routine</h1>
+         <p className="mt-1 text-sm text-muted-foreground">
+diff --git a/app/(student-dashboard)/student/_components/student-dashboard-home.tsx b/app/(student-dashboard)/student/_components/student-dashboard-home.tsx
+index 906fb50..875b1ff 100644
+--- a/app/(student-dashboard)/student/_components/student-dashboard-home.tsx
++++ b/app/(student-dashboard)/student/_components/student-dashboard-home.tsx
+@@ -65,7 +65,7 @@ export function StudentDashboardHome() {
+ 
+   console.log(assessments)
+   return (
+-    <main className="mx-auto max-w-[1600px] space-y-7 p-4 sm:p-6 lg:p-8">
++    <main className="space-y-7">
+       {isPending && <HeroSkeleton />}
+ 
+       {isError && !isPending && (
+diff --git a/app/(student-dashboard)/student/_components/student-dashboard-shell.tsx b/app/(student-dashboard)/student/_components/student-dashboard-shell.tsx
+index e65acc6..f7fb404 100644
+--- a/app/(student-dashboard)/student/_components/student-dashboard-shell.tsx
++++ b/app/(student-dashboard)/student/_components/student-dashboard-shell.tsx
+@@ -7,6 +7,7 @@ import { StudentHeader } from "./student-header";
+ import { useAuth } from "@/context/auth.context";
+ import LoadingScreen from "@/components/shared/LoadingScreen";
+ import { getPageTitle } from "@/lib/pageTitle";
++import PageContainer from "@/components/shared/PageContainer";
+ 
+ export function StudentDashboardShell({ children }: { children: React.ReactNode }) {
+   // All hooks first, before any conditional return
+@@ -26,7 +27,7 @@ export function StudentDashboardShell({ children }: { children: React.ReactNode
+         <StudentSidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
+         <div className="min-w-0 flex-1">
+           <StudentHeader pageTitle={pageTitle} onOpenSidebar={() => setSidebarOpen(true)} />
+-          <div className="min-w-0">{children}</div>
++          <PageContainer>{children}</PageContainer>
+         </div>
+       </div>
+     </div>
+diff --git a/app/(student-dashboard)/student/dashboard/assessments/page.tsx b/app/(student-dashboard)/student/dashboard/assessments/page.tsx
+index d7931c4..4a9ca2a 100644
+--- a/app/(student-dashboard)/student/dashboard/assessments/page.tsx
++++ b/app/(student-dashboard)/student/dashboard/assessments/page.tsx
+@@ -289,7 +289,7 @@ export default function StudentAssessmentsPage() {
+     // Loading state
+     if (isPending) {
+         return (
+-            <div className="w-full space-y-6 p-4 sm:p-6 lg:p-8 xl:p-10">
++            <div className="space-y-6">
+                 <div className="h-44 animate-pulse rounded-xl bg-muted" />
+ 
+                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+@@ -316,7 +316,7 @@ export default function StudentAssessmentsPage() {
+     // Error state
+     if (isError) {
+         return (
+-            <div className="w-full p-4 sm:p-6 lg:p-8 xl:p-10">
++            <div>
+                 <div className="flex min-h-[300px] flex-col items-center justify-center rounded-xl border border-red-200 bg-red-50 p-6 text-center">
+                     <h2 className="text-xl font-semibold text-red-700">
+                         Failed to load assessments
+@@ -338,7 +338,7 @@ export default function StudentAssessmentsPage() {
+     }
+ 
+     return (
+-        <div className="w-full space-y-6 p-4 sm:p-6 lg:p-8 xl:p-10">
++        <div className="space-y-6">
+ 
+             {/* Page Header */}
+             <div className="relative overflow-hidden rounded-xl bg-hero p-6 text-white shadow-sm sm:p-8">
+diff --git a/app/(student-dashboard)/student/dashboard/attendance/page.tsx b/app/(student-dashboard)/student/dashboard/attendance/page.tsx
+index b28f3b2..4e31b6a 100644
+--- a/app/(student-dashboard)/student/dashboard/attendance/page.tsx
++++ b/app/(student-dashboard)/student/dashboard/attendance/page.tsx
+@@ -71,7 +71,7 @@ export default function StudentAttendancePage() {
+     const overall = averageAttendance?.overall;
+ 
+     return (
+-        <main className="mx-auto max-w-[1600px] space-y-6 p-4 sm:p-6 lg:p-8">
++        <main className="space-y-6">
+             <div>
+                 <h1 className="text-2xl font-bold tracking-tight text-foreground">My Attendance</h1>
+                 <p className="mt-1 text-sm text-muted-foreground">Course-wise attendance for your registered courses</p>
+diff --git a/app/(student-dashboard)/student/dashboard/chats/course/[courseId]/page.tsx b/app/(student-dashboard)/student/dashboard/chats/course/[courseId]/page.tsx
+index 0845580..951e2a1 100644
+--- a/app/(student-dashboard)/student/dashboard/chats/course/[courseId]/page.tsx
++++ b/app/(student-dashboard)/student/dashboard/chats/course/[courseId]/page.tsx
+@@ -6,7 +6,7 @@ import { useParams } from "next/navigation";
+ 
+ export default function StudentCourseChatPage() {
+     const { courseId } = useParams<{ courseId: string }>();
+-    return <div className="mx-auto w-full max-w-[1800px] space-y-5 px-[clamp(0.5rem,1.5vw,1.5rem)] py-4">
++    return <div className="space-y-5">
+ 
+         <CourseChatPage courseId={courseId} backHref="/student/dashboard/chats" />
+     </div>
+diff --git a/app/(student-dashboard)/student/dashboard/my-courses/page.tsx b/app/(student-dashboard)/student/dashboard/my-courses/page.tsx
+index e86a8c2..8e6019d 100644
+--- a/app/(student-dashboard)/student/dashboard/my-courses/page.tsx
++++ b/app/(student-dashboard)/student/dashboard/my-courses/page.tsx
+@@ -83,7 +83,7 @@ export default function MyCoursesPage() {
+     const [first] = registeredCourses;
+ 
+     return (
+-        <div className="mx-auto w-full max-w-[1800px] space-y-5 px-[clamp(0.5rem,1.5vw,1.5rem)] py-4 sm:py-6">
++        <div className="space-y-5">
+             <RegisteredCoursesSummary
+                 totalCourses={registeredCourses.length}
+                 totalCredits={totalCredits}
+diff --git a/app/(student-dashboard)/student/dashboard/results/page.tsx b/app/(student-dashboard)/student/dashboard/results/page.tsx
+index 6df061c..e2035f4 100644
+--- a/app/(student-dashboard)/student/dashboard/results/page.tsx
++++ b/app/(student-dashboard)/student/dashboard/results/page.tsx
+@@ -23,7 +23,7 @@ export default function ResultsPage() {
+     const termResult = useMyTermResult(selectedTermId);
+ 
+     return (
+-        <div className="space-y-6 p-4 lg:p-6">
++        <div className="space-y-6">
+             <div>
+                 <h1 className="text-2xl font-bold tracking-tight text-foreground">Results &amp; Grades</h1>
+                 <p className="mt-1 text-sm text-muted-foreground">Only published results are shown here.</p>
+diff --git a/app/(student-dashboard)/student/dashboard/term-registration/page.tsx b/app/(student-dashboard)/student/dashboard/term-registration/page.tsx
+index 7f6c46f..93eccb9 100644
+--- a/app/(student-dashboard)/student/dashboard/term-registration/page.tsx
++++ b/app/(student-dashboard)/student/dashboard/term-registration/page.tsx
+@@ -486,7 +486,7 @@ export default function TermRegistrationPage() {
+     }
+ 
+     return (
+-        <div className="mx-auto w-full max-w-6xl space-y-6 p-4 md:p-6">
++        <div className="space-y-6">
+             {/* ---------- Hero ---------- */}
+             <section className="relative overflow-hidden rounded-xl bg-hero p-6 text-white shadow-sm sm:p-8">
+                 <div className="pointer-events-none absolute -right-10 -top-24 h-72 w-72 rounded-full border-[38px] border-white/[0.08]" />
+diff --git a/app/(super-admin)/super-admin/_components/bus-management/bus-management-page.tsx b/app/(super-admin)/super-admin/_components/bus-management/bus-management-page.tsx
+index f9b3971..ce07cbb 100644
+--- a/app/(super-admin)/super-admin/_components/bus-management/bus-management-page.tsx
++++ b/app/(super-admin)/super-admin/_components/bus-management/bus-management-page.tsx
+@@ -316,7 +316,7 @@ function BusManagement() {
+     ];
+ 
+     return (
+-        <main className="mx-auto max-w-[1440px] space-y-6 px-4 py-6 sm:px-6 lg:px-8">
++        <main className="space-y-6">
+             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+                 <div>
+                     <h1 className="text-2xl font-bold tracking-tight text-foreground">Bus Tracking</h1>
+diff --git a/app/(super-admin)/super-admin/_components/exam-routine/exam-routine-page.tsx b/app/(super-admin)/super-admin/_components/exam-routine/exam-routine-page.tsx
+index 2b1bf23..e05db88 100644
+--- a/app/(super-admin)/super-admin/_components/exam-routine/exam-routine-page.tsx
++++ b/app/(super-admin)/super-admin/_components/exam-routine/exam-routine-page.tsx
+@@ -16,7 +16,7 @@ export function ExamRoutinePage() {
+   const data = options.data
+ 
+   return (
+-    <div className="space-y-6 p-4 lg:p-6">
++    <div className="space-y-6">
+       <div className="flex flex-wrap items-end justify-between gap-3">
+         <div>
+           <h1 className="text-2xl font-bold tracking-tight text-foreground">Exam Routine</h1>
+diff --git a/app/(super-admin)/super-admin/_components/manage_staff/staff-profile-form.tsx b/app/(super-admin)/super-admin/_components/manage_staff/staff-profile-form.tsx
+index 8b85b47..3c58241 100644
+--- a/app/(super-admin)/super-admin/_components/manage_staff/staff-profile-form.tsx
++++ b/app/(super-admin)/super-admin/_components/manage_staff/staff-profile-form.tsx
+@@ -293,7 +293,7 @@ export default function StaffProfileForm({
+     return (
+         <>
+             <form
+-                className="mx-auto w-full max-w-4xl space-y-6"
++                className="space-y-6"
+                 noValidate
+                 onSubmit={(event) => {
+                     event.preventDefault();
+diff --git a/app/(super-admin)/super-admin/_components/manage_staff/staff-table.tsx b/app/(super-admin)/super-admin/_components/manage_staff/staff-table.tsx
+index a36e186..4f68c91 100644
+--- a/app/(super-admin)/super-admin/_components/manage_staff/staff-table.tsx
++++ b/app/(super-admin)/super-admin/_components/manage_staff/staff-table.tsx
+@@ -104,7 +104,7 @@ function StaffDirectory() {
+     ];
+ 
+     return (
+-        <main className="mx-auto max-w-[1440px] space-y-6 px-4 py-6 sm:px-6 lg:px-8">
++        <main className="space-y-6">
+             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+                 <div>
+                     <h1 className="text-2xl font-bold tracking-tight text-foreground">Manage Staff</h1>
+diff --git a/app/(super-admin)/super-admin/_components/result-publication/result-publication-page.tsx b/app/(super-admin)/super-admin/_components/result-publication/result-publication-page.tsx
+index 2355a71..5292b8b 100644
+--- a/app/(super-admin)/super-admin/_components/result-publication/result-publication-page.tsx
++++ b/app/(super-admin)/super-admin/_components/result-publication/result-publication-page.tsx
+@@ -28,7 +28,7 @@ export default function ResultPublicationPage() {
+     const loadError = termsError ?? error;
+ 
+     return (
+-        <main className="container mx-auto space-y-6 p-4 md:p-6">
++        <main className="space-y-6">
+             <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                 <div>
+                     <h1 className="text-2xl font-bold tracking-tight text-foreground">Result Publication</h1>
+diff --git a/app/(super-admin)/super-admin/_components/superadmin-dashboard-home.tsx b/app/(super-admin)/super-admin/_components/superadmin-dashboard-home.tsx
+index 676eaf1..af7d7bb 100644
+--- a/app/(super-admin)/super-admin/_components/superadmin-dashboard-home.tsx
++++ b/app/(super-admin)/super-admin/_components/superadmin-dashboard-home.tsx
+@@ -72,7 +72,7 @@ export function SuperAdminDashboardHome() {
+     if (isPending) return <LoadingScreen inline message="Loading your dashboard..." />;
+ 
+     return (
+-        <main className="mx-auto max-w-[1600px] space-y-7 p-4 sm:p-6 lg:p-8">
++        <main className="space-y-7">
+             <Hero term={data?.term ?? null} />
+ 
+             {data ? <Totals data={data} /> : <ReviewNotice tone="error">{getApiError(error)}</ReviewNotice>}
+diff --git a/app/(super-admin)/super-admin/_components/superadmin-dashboard-shell.tsx b/app/(super-admin)/super-admin/_components/superadmin-dashboard-shell.tsx
+index bf853d5..e0e6afd 100644
+--- a/app/(super-admin)/super-admin/_components/superadmin-dashboard-shell.tsx
++++ b/app/(super-admin)/super-admin/_components/superadmin-dashboard-shell.tsx
+@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
+ 
+ import { SuperAdminSidebar } from "./superadmin-sidebar";
+ import { SuperAdminHeader } from "./superadmin-header";
++import PageContainer from "@/components/shared/PageContainer";
+ 
+ interface Props {
+     children: ReactNode;
+@@ -66,7 +67,7 @@ export function SuperAdminDashboardShell({ children }: Props) {
+                     onOpenSidebar={() => setSidebarOpen(true)}
+                 />
+ 
+-                <div>{children}</div>
++                <PageContainer>{children}</PageContainer>
+             </div>
+         </div>
+     );
+diff --git a/app/(super-admin)/super-admin/_components/superadmin-sidebar.tsx b/app/(super-admin)/super-admin/_components/superadmin-sidebar.tsx
+index ea45b4d..c85e4bf 100644
+--- a/app/(super-admin)/super-admin/_components/superadmin-sidebar.tsx
++++ b/app/(super-admin)/super-admin/_components/superadmin-sidebar.tsx
+@@ -175,9 +175,11 @@ export function SuperAdminSidebar({
+                         onClick={onClose}
+                         className="flex items-center gap-3"
+                     >
+-                        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-secondary text-primary">
+-                            <Building2 size={23} />
+-                        </div>
++                        <img
++                            src="https://upload.wikimedia.org/wikipedia/en/1/13/Khulna_University_Logo.svg"
++                            alt="Khulna University logo"
++                            className="h-12 w-10 object-contain"
++                        />
+ 
+                         <div>
+                             <h1 className="text-base font-bold text-foreground">
+diff --git a/app/(super-admin)/super-admin/_components/university-structure/university-structure-page.tsx b/app/(super-admin)/super-admin/_components/university-structure/university-structure-page.tsx
+index a97caef..804acfa 100644
+--- a/app/(super-admin)/super-admin/_components/university-structure/university-structure-page.tsx
++++ b/app/(super-admin)/super-admin/_components/university-structure/university-structure-page.tsx
+@@ -243,7 +243,7 @@ export default function UniversityStructurePage() {
+     ];
+ 
+     return (
+-        <main className="mx-auto max-w-[1440px] space-y-6 px-4 py-6 sm:px-6 lg:px-8">
++        <main className="space-y-6">
+             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+                 <div>
+                     <h1 className="text-2xl font-bold tracking-tight text-foreground">University Structure</h1>
+diff --git a/app/(super-admin)/super-admin/dashboard/create-staff/page.tsx b/app/(super-admin)/super-admin/dashboard/create-staff/page.tsx
+index 78d28c3..4f728b2 100644
+--- a/app/(super-admin)/super-admin/dashboard/create-staff/page.tsx
++++ b/app/(super-admin)/super-admin/dashboard/create-staff/page.tsx
+@@ -29,7 +29,7 @@ export default function CreateStaffPage() {
+     };
+ 
+     return (
+-        <main className="mx-auto max-w-5xl space-y-6 p-4 md:p-6">
++        <main className="space-y-6">
+             <div>
+                 <h1 className="text-2xl font-bold tracking-tight">
+                     Create Staff
+diff --git a/app/(super-admin)/super-admin/dashboard/create-term/page.tsx b/app/(super-admin)/super-admin/dashboard/create-term/page.tsx
+index dd301b0..8474ad2 100644
+--- a/app/(super-admin)/super-admin/dashboard/create-term/page.tsx
++++ b/app/(super-admin)/super-admin/dashboard/create-term/page.tsx
+@@ -82,7 +82,7 @@ export default function CreateTermPage() {
+     };
+ 
+     return (
+-        <div className="mx-auto w-full max-w-5xl space-y-6 p-4 md:p-6">
++        <div className="space-y-6">
+             <div>
+                 <h1 className="text-2xl font-bold tracking-tight text-foreground">
+                     Create Academic Term
+diff --git a/app/(super-admin)/super-admin/dashboard/my-profile/page.tsx b/app/(super-admin)/super-admin/dashboard/my-profile/page.tsx
+index efc4570..0915b7f 100644
+--- a/app/(super-admin)/super-admin/dashboard/my-profile/page.tsx
++++ b/app/(super-admin)/super-admin/dashboard/my-profile/page.tsx
+@@ -16,7 +16,7 @@ export default function SuperAdminMyProfilePage() {
+     if (!admin) return <ProfilePageState isPending={isPending} error={error} onRetry={refetch} />;
+ 
+     return (
+-        <main className="mx-auto max-w-[1440px] space-y-6 px-4 py-6 sm:px-6 lg:px-8">
++        <main className="space-y-6">
+             <h1 className="text-2xl font-bold tracking-tight text-foreground">My Profile</h1>
+             <SectionCard icon={UserRound} title={admin.name} description={formatStatus(admin.role)}>
+                 <InfoGrid
+diff --git a/app/(super-admin)/super-admin/dashboard/view-term/page.tsx b/app/(super-admin)/super-admin/dashboard/view-term/page.tsx
+index a1146f7..d3b0265 100644
+--- a/app/(super-admin)/super-admin/dashboard/view-term/page.tsx
++++ b/app/(super-admin)/super-admin/dashboard/view-term/page.tsx
+@@ -13,7 +13,7 @@ export default function ViewTermPage() {
+     if (isLoading) return <LoadingScreen inline message="Loading terms..." />;
+ 
+     return (
+-        <main className="container mx-auto space-y-6 p-4 md:p-6">
++        <main className="space-y-6">
+             <TermList terms={terms} isSuperAdmin />
+         </main>
+     );
+diff --git a/app/(teacher-dashboard)/teacher/_components/assign-courses/assigned-course-view.tsx b/app/(teacher-dashboard)/teacher/_components/assign-courses/assigned-course-view.tsx
+index 90f7098..3a37f66 100644
+--- a/app/(teacher-dashboard)/teacher/_components/assign-courses/assigned-course-view.tsx
++++ b/app/(teacher-dashboard)/teacher/_components/assign-courses/assigned-course-view.tsx
+@@ -28,8 +28,8 @@ export default function AssignedCourseView({
+     const course = data?.data;
+ 
+     return (
+-        <main className="min-h-screen">
+-            <div className="mx-auto w-full max-w-[1800px] space-y-5 px-[clamp(0.5rem,1.5vw,1.5rem)] py-4">
++        <main>
++            <div className="space-y-5">
+                 {/* Page heading */}
+                 {backHref && <BackButton href={backHref}>{backLabel}</BackButton>}
+ 
+diff --git a/app/(teacher-dashboard)/teacher/_components/course-assessment/assessment-view.tsx b/app/(teacher-dashboard)/teacher/_components/course-assessment/assessment-view.tsx
+index fdc4192..f5afcda 100644
+--- a/app/(teacher-dashboard)/teacher/_components/course-assessment/assessment-view.tsx
++++ b/app/(teacher-dashboard)/teacher/_components/course-assessment/assessment-view.tsx
+@@ -24,8 +24,8 @@ export default function AssessmentView({ assessmentId }: Props) {
+     console.log(assessmentData)
+ 
+     return (
+-        <main className="min-h-screen">
+-            <div className="mx-auto w-full max-w-[1800px] space-y-5 px-[clamp(0.5rem,1.5vw,1.5rem)] py-4">
++        <main>
++            <div className="space-y-5">
+                 {/* Page heading */}
+                 {assessmentData && (
+                         <BackButton href={`/teacher/dashboard/courses/${assessmentData.offeredCourse.id}`}>Back to course</BackButton>
+diff --git a/app/(teacher-dashboard)/teacher/_components/quiz/quiz-questions-view.tsx b/app/(teacher-dashboard)/teacher/_components/quiz/quiz-questions-view.tsx
+index ff22bec..48e6e21 100644
+--- a/app/(teacher-dashboard)/teacher/_components/quiz/quiz-questions-view.tsx
++++ b/app/(teacher-dashboard)/teacher/_components/quiz/quiz-questions-view.tsx
+@@ -22,8 +22,8 @@ export default function QuizQuestionsView({ quizId }: { quizId: string }) {
+     const isDraft = quiz?.status === "DRAFT";
+ 
+     return (
+-        <main className="min-h-screen">
+-            <div className="mx-auto w-full max-w-[1000px] space-y-5 px-[clamp(0.5rem,1.5vw,1.5rem)] py-4">
++        <main>
++            <div className="space-y-5">
+                 {/* Page heading */}
+                 <BackButton onClick={() => router.back()} />
+ 
+diff --git a/app/(teacher-dashboard)/teacher/_components/result/create-result-view.tsx b/app/(teacher-dashboard)/teacher/_components/result/create-result-view.tsx
+index 6487235..0c454d1 100644
+--- a/app/(teacher-dashboard)/teacher/_components/result/create-result-view.tsx
++++ b/app/(teacher-dashboard)/teacher/_components/result/create-result-view.tsx
+@@ -160,8 +160,8 @@ export default function CreateResultView({ offeredCourseId }: Props) {
+     const busy = isSubmitting || isFetching;
+ 
+     return (
+-        <main className="min-h-screen">
+-            <div className="mx-auto w-full max-w-[1800px] space-y-5 px-[clamp(0.5rem,1.5vw,1.5rem)] py-4">
++        <main>
++            <div className="space-y-5">
+                 {/* Page heading */}
+                 <BackButton href={`/teacher/dashboard/courses/${offeredCourseId}`}>Back to course</BackButton>
+ 
+diff --git a/app/(teacher-dashboard)/teacher/_components/teacher-dashboard-home.tsx b/app/(teacher-dashboard)/teacher/_components/teacher-dashboard-home.tsx
+index fb39b11..e7338de 100644
+--- a/app/(teacher-dashboard)/teacher/_components/teacher-dashboard-home.tsx
++++ b/app/(teacher-dashboard)/teacher/_components/teacher-dashboard-home.tsx
+@@ -32,7 +32,7 @@ export function TeacherDashboardHome() {
+   const todayClassCount = schedules.filter((s) => s.day === today).length;
+ 
+   return (
+-    <main className="mx-auto max-w-[1600px] space-y-7 p-4 sm:p-6 lg:p-8">
++    <main className="space-y-7">
+       <TeacherHero
+         profile={profile}
+         isPending={profileLoading}
+diff --git a/app/(teacher-dashboard)/teacher/_components/teacher-dashboard-shell.tsx b/app/(teacher-dashboard)/teacher/_components/teacher-dashboard-shell.tsx
+index e0249ed..ba89840 100644
+--- a/app/(teacher-dashboard)/teacher/_components/teacher-dashboard-shell.tsx
++++ b/app/(teacher-dashboard)/teacher/_components/teacher-dashboard-shell.tsx
+@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
+ import { TeacherSidebar } from "./teacher-sidebar";
+ import { TeacherHeader } from "./teacher-header";
+ import { getPageTitle } from "@/lib/pageTitle";
++import PageContainer from "@/components/shared/PageContainer";
+ 
+ export function TeacherDashboardShell({ children }: { children: React.ReactNode }) {
+   const [sidebarOpen, setSidebarOpen] = useState(false);
+@@ -21,7 +22,7 @@ export function TeacherDashboardShell({ children }: { children: React.ReactNode
+             pageTitle={pageTitle}
+             onOpenSidebar={() => setSidebarOpen(true)}
+           />
+-          <div className="min-w-0">{children}</div>
++          <PageContainer>{children}</PageContainer>
+         </div>
+       </div>
+     </div>
+diff --git a/app/(teacher-dashboard)/teacher/dashboard/assessments/page.tsx b/app/(teacher-dashboard)/teacher/dashboard/assessments/page.tsx
+index 232298f..56fbf0e 100644
+--- a/app/(teacher-dashboard)/teacher/dashboard/assessments/page.tsx
++++ b/app/(teacher-dashboard)/teacher/dashboard/assessments/page.tsx
+@@ -45,7 +45,7 @@ export default function TeacherAssessmentsPage() {
+     // Loading state
+     if (isPending) {
+         return (
+-            <div className="w-full space-y-6 p-4 sm:p-6 lg:p-8 xl:p-10">
++            <div className="space-y-6">
+                 {/* Header skeleton */}
+                 <div className="h-44 animate-pulse rounded-xl bg-muted" />
+ 
+@@ -75,7 +75,7 @@ export default function TeacherAssessmentsPage() {
+     // Error state
+     if (isError) {
+         return (
+-            <div className="w-full p-4 sm:p-6 lg:p-8 xl:p-10">
++            <div>
+                 <div className="flex min-h-[300px] flex-col items-center justify-center rounded-xl border border-red-200 bg-red-50 p-6 text-center">
+                     <h2 className="text-xl font-semibold text-red-700">
+                         Failed to load assessments
+@@ -98,7 +98,7 @@ export default function TeacherAssessmentsPage() {
+     }
+ 
+     return (
+-        <div className="w-full space-y-6 p-4 sm:p-6 lg:p-8 xl:p-10">
++        <div className="space-y-6">
+             {/* ================= PAGE HEADER ================= */}
+             <div className="relative overflow-hidden rounded-xl bg-hero p-6 text-white shadow-sm sm:p-8">
+                 {/* Decorative circles */}
+diff --git a/app/(teacher-dashboard)/teacher/dashboard/attendance/[classScheduleId]/page.tsx b/app/(teacher-dashboard)/teacher/dashboard/attendance/[classScheduleId]/page.tsx
+index aae26c7..4248ec3 100644
+--- a/app/(teacher-dashboard)/teacher/dashboard/attendance/[classScheduleId]/page.tsx
++++ b/app/(teacher-dashboard)/teacher/dashboard/attendance/[classScheduleId]/page.tsx
+@@ -43,9 +43,6 @@ import BackButton from "@/components/shared/BackButton";
+ 
+ const SCHEDULE_PAGE = "/teacher/dashboard/schedule";
+ 
+-const PAGE_CLASS =
+-    "mx-auto w-full max-w-[1800px] px-[clamp(0.5rem,1.5vw,1.5rem)] py-4";
+-
+ // Use browser-local date instead of UTC date.
+ const getLocalDate = () => {
+     const now = new Date();
+@@ -337,7 +334,7 @@ export default function OfferedCourseAttendancePage() {
+         (schedule && courseLoading)
+     ) {
+         return (
+-            <div className={`${PAGE_CLASS} space-y-5`}>
++            <div className="space-y-5">
+                 <div className="h-8 w-64 animate-pulse rounded bg-muted" />
+                 <div className="h-36 animate-pulse rounded-xl border bg-muted/40" />
+                 <div className="h-64 animate-pulse rounded-xl border bg-muted/40" />
+@@ -348,7 +345,7 @@ export default function OfferedCourseAttendancePage() {
+ 
+     if (scheduleError || !schedule || courseError || !course) {
+         return (
+-            <div className={PAGE_CLASS}>
++            <div>
+                 <div className="flex flex-col items-center justify-center rounded-xl border border-dashed py-16 text-center">
+                     <AlertCircle className="mb-3 h-10 w-10 text-destructive" />
+ 
+@@ -381,7 +378,7 @@ export default function OfferedCourseAttendancePage() {
+     const isScheduledToday = schedule.day === todayName;
+ 
+     return (
+-        <div className={`${PAGE_CLASS} space-y-6`}>
++        <div className="space-y-6">
+             <BackButton href={SCHEDULE_PAGE}>Back to class schedule</BackButton>
+ 
+             {/* Course + class schedule banner */}
+diff --git a/app/(teacher-dashboard)/teacher/dashboard/chats/course/[courseId]/page.tsx b/app/(teacher-dashboard)/teacher/dashboard/chats/course/[courseId]/page.tsx
+index 8c910da..a117140 100644
+--- a/app/(teacher-dashboard)/teacher/dashboard/chats/course/[courseId]/page.tsx
++++ b/app/(teacher-dashboard)/teacher/dashboard/chats/course/[courseId]/page.tsx
+@@ -9,7 +9,7 @@ export default function TeacherCourseChatPage() {
+ 
+   // If the course has no chat group (or the teacher is not a member), CourseChatPage
+   // shows "Chat group unavailable" with a link back instead of opening a room.
+-  return <div className="mx-auto w-full max-w-[1800px] space-y-5 px-[clamp(0.5rem,1.5vw,1.5rem)] py-4">
++  return <div className="space-y-5">
+     <CourseChatPage courseId={courseId} backHref={TEACHER_CHATS_ROUTE} />
+   </div>
+ }
+diff --git a/app/(teacher-dashboard)/teacher/dashboard/courses/page.tsx b/app/(teacher-dashboard)/teacher/dashboard/courses/page.tsx
+index e8494a6..8bfa0e7 100644
+--- a/app/(teacher-dashboard)/teacher/dashboard/courses/page.tsx
++++ b/app/(teacher-dashboard)/teacher/dashboard/courses/page.tsx
+@@ -29,9 +29,9 @@ export default function TeacherCoursesPage() {
+     ).length;
+ 
+     return (
+-        <main className="min-h-screen">
++        <main>
+             {/* Side padding scales with screen width: 1.5% of the viewport, kept between 8px and 24px */}
+-            <div className="mx-auto w-full max-w-[1800px] space-y-5 px-[clamp(0.5rem,1.5vw,1.5rem)] py-4">
++            <div className="space-y-5">
+ 
+                 {/* Page header */}
+                 <div className="flex items-center gap-3">
+diff --git a/app/(teacher-dashboard)/teacher/dashboard/my-students/page.tsx b/app/(teacher-dashboard)/teacher/dashboard/my-students/page.tsx
+index 976c711..01e6cc8 100644
+--- a/app/(teacher-dashboard)/teacher/dashboard/my-students/page.tsx
++++ b/app/(teacher-dashboard)/teacher/dashboard/my-students/page.tsx
+@@ -42,7 +42,7 @@ const getPositiveNumber = (
+ 
+ function MyStudentsLoading() {
+     return (
+-        <div className="w-full space-y-6 p-4 sm:p-5 lg:p-6 xl:p-8">
++        <div className="space-y-6">
+             <div className="space-y-2">
+                 <div className="h-8 w-48 animate-pulse rounded-lg bg-slate-200" />
+                 <div className="h-4 w-72 animate-pulse rounded-lg bg-muted" />
+@@ -123,7 +123,7 @@ function MyStudentPageContent() {
+     ];
+ 
+     return (
+-        <div className="w-full space-y-6 p-4 sm:p-5 lg:p-6 xl:p-8">
++        <div className="space-y-6">
+ 
+             {/* Page heading */}
+             <div>
+diff --git a/components/shared/PageContainer.tsx b/components/shared/PageContainer.tsx
+new file mode 100644
+index 0000000..2dc1797
+--- /dev/null
++++ b/components/shared/PageContainer.tsx
+@@ -0,0 +1,9 @@
++import type { ReactNode } from "react";
++
++/**
++ * The width and the outer spacing of every dashboard page, in all four portals.
++ * The shells put it around each page, so a page must not add its own.
++ */
++export default function PageContainer({ children }: { children: ReactNode }) {
++    return <div className="mx-auto w-full max-w-[1600px] p-4 sm:p-6 lg:p-8">{children}</div>;
++}
+diff --git a/components/shared/announcements/announcements-page.tsx b/components/shared/announcements/announcements-page.tsx
+index bf3ccac..ce0aa7e 100644
+--- a/components/shared/announcements/announcements-page.tsx
++++ b/components/shared/announcements/announcements-page.tsx
+@@ -186,7 +186,7 @@ function Announcements() {
+     const openId = getQuery("id");
+ 
+     return (
+-        <main className="mx-auto max-w-5xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
++        <main className="space-y-6">
+             <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                 <div>
+                     <h1 className="text-2xl font-bold tracking-tight text-foreground">Announcements</h1>
+diff --git a/components/shared/profile/people-directory.tsx b/components/shared/profile/people-directory.tsx
+index 0d4e297..aa7e9cf 100644
+--- a/components/shared/profile/people-directory.tsx
++++ b/components/shared/profile/people-directory.tsx
+@@ -145,7 +145,7 @@ function Directory({ kind, basePath, withDisciplineFilter = false }: Props) {
+     );
+ 
+     return (
+-        <main className="mx-auto max-w-[1440px] space-y-6 px-4 py-6 sm:px-6 lg:px-8">
++        <main className="space-y-6">
+             <div>
+                 <h1 className="text-2xl font-bold tracking-tight text-foreground">
+                     {isStudent ? "Students" : "Teachers"}
+diff --git a/components/shared/profile/profile-page-state.tsx b/components/shared/profile/profile-page-state.tsx
+index 5765611..0317ecd 100644
+--- a/components/shared/profile/profile-page-state.tsx
++++ b/components/shared/profile/profile-page-state.tsx
+@@ -13,7 +13,7 @@ interface Props {
+ /** What a profile page shows until there is a profile */
+ export default function ProfilePageState({ isPending, error, onRetry, backHref, backLabel }: Props) {
+     return (
+-        <main className="mx-auto max-w-[1440px] space-y-6 px-4 py-6 sm:px-6 lg:px-8" aria-busy={isPending}>
++        <main className="space-y-6" aria-busy={isPending}>
+             {backHref && <BackButton href={backHref}>{backLabel}</BackButton>}
+ 
+             {isPending ? (
+diff --git a/components/shared/profile/staff-profile-view.tsx b/components/shared/profile/staff-profile-view.tsx
+index 28f1a86..d882c79 100644
+--- a/components/shared/profile/staff-profile-view.tsx
++++ b/components/shared/profile/staff-profile-view.tsx
+@@ -76,7 +76,7 @@ export default function StaffProfileView({ staff, asAdmin = false, backHref }: P
+     };
+ 
+     return (
+-        <main className="mx-auto max-w-[1440px] space-y-6 px-4 py-6 sm:px-6 lg:px-8">
++        <main className="space-y-6">
+             {backHref && <BackButton href={backHref}>Back to staff</BackButton>}
+ 
+             <div className="flex flex-wrap items-center justify-between gap-4">
+diff --git a/components/shared/settings/settings-page.tsx b/components/shared/settings/settings-page.tsx
+index 40058f1..534c2ca 100644
+--- a/components/shared/settings/settings-page.tsx
++++ b/components/shared/settings/settings-page.tsx
+@@ -4,7 +4,7 @@ import SecuritySettings from "./security-settings";
+ /** The same settings for every role */
+ export default function SettingsPage() {
+     return (
+-        <main className="mx-auto max-w-4xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
++        <main className="space-y-6">
+             <div>
+                 <h1 className="text-2xl font-bold tracking-tight text-foreground">Settings</h1>
+                 <p className="mt-1 text-sm text-muted-foreground">
+diff --git a/components/shared/studentProfile/student-profile-view.tsx b/components/shared/studentProfile/student-profile-view.tsx
+index 4f8908d..7f38a06 100644
+--- a/components/shared/studentProfile/student-profile-view.tsx
++++ b/components/shared/studentProfile/student-profile-view.tsx
+@@ -27,8 +27,8 @@ export default function StudentProfileView({
+     children,
+ }: Props) {
+     return (
+-        <main className="min-h-screen">
+-            <div className="mx-auto max-w-[1440px] space-y-6 px-4 py-6 sm:px-6 lg:px-8">
++        <main>
++            <div className="space-y-6">
+                 {backHref && <BackButton href={backHref}>{backLabel}</BackButton>}
+ 
+                 <div className="flex flex-wrap items-center justify-between gap-3">
+diff --git a/components/shared/teacherProfile/teacher-profile-view.tsx b/components/shared/teacherProfile/teacher-profile-view.tsx
+index 627c7d4..0116c3b 100644
+--- a/components/shared/teacherProfile/teacher-profile-view.tsx
++++ b/components/shared/teacherProfile/teacher-profile-view.tsx
+@@ -27,8 +27,8 @@ export default function TeacherProfileView({
+     children,
+ }: Props) {
+     return (
+-        <main className="min-h-screen">
+-            <div className="mx-auto max-w-[1440px] space-y-6 px-4 py-6 sm:px-6 lg:px-8">
++        <main>
++            <div className="space-y-6">
+                 {backHref && <BackButton href={backHref}>{backLabel}</BackButton>}
+ 
+                 <div className="flex flex-wrap items-center justify-between gap-3">

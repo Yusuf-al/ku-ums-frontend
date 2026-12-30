@@ -145,8 +145,8 @@ export default function StudentsPage() {
     ).size;
 
     return (
-        <div className="min-h-screen bg-canvas">
-            <div className="mx-auto max-w-7xl space-y-8 p-4 sm:p-6 lg:p-8">
+        <div>
+            <div className="space-y-8">
                 {/* Page heading */}
                 <section className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
                     <div>

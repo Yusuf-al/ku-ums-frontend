@@ -42,7 +42,7 @@ const getPositiveNumber = (
 
 function MyStudentsLoading() {
     return (
-        <div className="w-full space-y-6 p-4 sm:p-5 lg:p-6 xl:p-8">
+        <div className="space-y-6">
             <div className="space-y-2">
                 <div className="h-8 w-48 animate-pulse rounded-lg bg-slate-200" />
                 <div className="h-4 w-72 animate-pulse rounded-lg bg-muted" />
@@ -123,7 +123,7 @@ function MyStudentPageContent() {
     ];
 
     return (
-        <div className="w-full space-y-6 p-4 sm:p-5 lg:p-6 xl:p-8">
+        <div className="space-y-6">
 
             {/* Page heading */}
             <div>

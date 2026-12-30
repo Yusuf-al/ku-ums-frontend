@@ -78,7 +78,7 @@ export function StaffDashboardHome() {
     ].filter(Boolean);
 
     return (
-        <main className="mx-auto max-w-[1600px] space-y-7 p-4 sm:p-6 lg:p-8">
+        <main className="space-y-7">
             <section className="relative overflow-hidden rounded-xl bg-hero p-6 text-white shadow-sm sm:p-8">
                 <div className="pointer-events-none absolute -right-8 -top-20 h-64 w-64 rounded-full border-[35px] border-white/[0.09]" />
                 <div className="relative flex flex-col justify-between gap-6 sm:flex-row sm:items-center">

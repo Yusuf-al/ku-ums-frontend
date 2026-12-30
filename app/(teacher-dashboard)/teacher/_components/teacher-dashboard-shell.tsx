@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { TeacherSidebar } from "./teacher-sidebar";
 import { TeacherHeader } from "./teacher-header";
 import { getPageTitle } from "@/lib/pageTitle";
+import PageContainer from "@/components/shared/PageContainer";
 
 export function TeacherDashboardShell({ children }: { children: React.ReactNode }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -21,7 +22,7 @@ export function TeacherDashboardShell({ children }: { children: React.ReactNode 
             pageTitle={pageTitle}
             onOpenSidebar={() => setSidebarOpen(true)}
           />
-          <div className="min-w-0">{children}</div>
+          <PageContainer>{children}</PageContainer>
         </div>
       </div>
     </div>

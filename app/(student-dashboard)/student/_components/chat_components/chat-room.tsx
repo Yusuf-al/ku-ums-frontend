@@ -97,7 +97,7 @@ export function ChatRoom({ group, backHref }: ChatRoomProps) {
   );
 
   return (
-    <section className="flex h-[calc(100dvh-7rem)] min-h-[480px] flex-col overflow-hidden rounded-xl border border-border bg-card shadow-sm">
+    <section className="flex h-[calc(100dvh-7rem)] sm:h-[calc(100dvh-7.5rem)] lg:h-[calc(100dvh-8.5rem)] min-h-[480px] flex-col overflow-hidden rounded-xl border border-border bg-card shadow-sm">
       <header className="flex items-center gap-3 border-b border-border px-3 py-3 sm:px-5">
         {backHref && (
           <Link

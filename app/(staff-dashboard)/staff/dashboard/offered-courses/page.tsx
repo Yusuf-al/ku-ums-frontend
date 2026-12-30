@@ -74,7 +74,7 @@ export default function OfferedCoursesPage() {
     // Skeleton only on the first load, so filters don't unmount while changing
     if (isLoading || isAuthPending) {
         return (
-            <div className="space-y-6 p-4 md:p-6">
+            <div className="space-y-6">
                 <div className="space-y-2">
                     <Skeleton className="h-8 w-64" />
                     <Skeleton className="h-4 w-80 max-w-full" />
@@ -90,7 +90,7 @@ export default function OfferedCoursesPage() {
 
     if (isError) {
         return (
-            <div className="space-y-4 p-4 md:p-6">
+            <div className="space-y-4">
                 <h1 className="text-2xl font-bold tracking-tight">Offered Courses</h1>
                 <Card className="gap-0 py-0">
                     <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
@@ -114,7 +114,7 @@ export default function OfferedCoursesPage() {
     }
 
     return (
-        <div className="mx-auto w-full max-w-7xl space-y-6 p-4 md:p-6">
+        <div className="space-y-6">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                     <h1 className="text-2xl font-bold tracking-tight">

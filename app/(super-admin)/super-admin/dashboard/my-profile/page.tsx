@@ -16,7 +16,7 @@ export default function SuperAdminMyProfilePage() {
     if (!admin) return <ProfilePageState isPending={isPending} error={error} onRetry={refetch} />;
 
     return (
-        <main className="mx-auto max-w-[1440px] space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+        <main className="space-y-6">
             <h1 className="text-2xl font-bold tracking-tight text-foreground">My Profile</h1>
             <SectionCard icon={UserRound} title={admin.name} description={formatStatus(admin.role)}>
                 <InfoGrid

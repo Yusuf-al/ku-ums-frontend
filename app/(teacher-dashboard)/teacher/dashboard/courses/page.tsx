@@ -29,9 +29,9 @@ export default function TeacherCoursesPage() {
     ).length;
 
     return (
-        <main className="min-h-screen">
+        <main>
             {/* Side padding scales with screen width: 1.5% of the viewport, kept between 8px and 24px */}
-            <div className="mx-auto w-full max-w-[1800px] space-y-5 px-[clamp(0.5rem,1.5vw,1.5rem)] py-4">
+            <div className="space-y-5">
 
                 {/* Page header */}
                 <div className="flex items-center gap-3">

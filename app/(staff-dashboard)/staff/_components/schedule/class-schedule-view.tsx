@@ -45,8 +45,8 @@ export default function ClassScheduleView({
         )[0];
 
     return (
-        <main className="min-h-screen">
-            <div className="mx-auto w-full max-w-[1800px] space-y-5 px-[clamp(0.5rem,1.5vw,1.5rem)] py-4">
+        <main>
+            <div className="space-y-5">
                 {/* Page heading */}
                 <div className="flex items-center gap-3">
                     <div className="rounded-xl bg-secondary p-2.5 text-primary">

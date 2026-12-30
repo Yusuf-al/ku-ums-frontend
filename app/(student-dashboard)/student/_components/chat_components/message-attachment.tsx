@@ -4,7 +4,8 @@ import { useState } from "react";
 import { Download, File, FileArchive, FileSpreadsheet, FileText, ImageOff } from "lucide-react";
 
 import type { ChatMessage } from "@/types/chat.types";
-import { apiBase, formatFileSize } from "@/lib/chat.upload";
+import { formatFileSize } from "@/lib/chat.upload";
+import { apiBase } from "@/lib/env";
 
 type AttachmentFields = Pick<
   ChatMessage,

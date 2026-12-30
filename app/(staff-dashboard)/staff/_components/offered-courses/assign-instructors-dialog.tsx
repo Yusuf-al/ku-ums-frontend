@@ -66,7 +66,7 @@ export default function AssignInstructorsDialog({
                     String(teacher.employeeOId ?? "").toLowerCase().includes(query)
                 );
             });
-    }, [teachers, assignedTeacherIds, disciplineId, search]);
+    }, [teachers, assignedTeacherIds, disciplineName, search]);
 
     // Reset state each time the dialog opens
     useEffect(() => {

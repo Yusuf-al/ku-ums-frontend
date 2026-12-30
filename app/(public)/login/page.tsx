@@ -29,7 +29,7 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/auth.context";
 
 export const KU_LOGO =
-    "https://upload.wikimedia.org/wikipedia/en/1/13/Khulna_University_Logo.svg";
+    "/ku-logo.png";
 
 export const SLIDES = [
     {

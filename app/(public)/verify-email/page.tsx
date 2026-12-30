@@ -15,7 +15,7 @@ import { Label } from "@/components/ui/label";
 import BackButton from "@/components/shared/BackButton";
 
 export const KU_LOGO =
-    "https://upload.wikimedia.org/wikipedia/en/1/13/Khulna_University_Logo.svg";
+    "/ku-logo.png";
 
 export const sendOTPZodSchema = z.object({
     email: z.email("Please enter a valid email address."),

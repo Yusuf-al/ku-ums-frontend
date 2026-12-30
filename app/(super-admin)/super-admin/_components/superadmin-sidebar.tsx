@@ -187,7 +187,7 @@ export function SuperAdminSidebar({
                         className="flex items-center gap-3"
                     >
                         <img
-                            src="https://upload.wikimedia.org/wikipedia/en/1/13/Khulna_University_Logo.svg"
+                            src="/ku-logo.png"
                             alt="Khulna University logo"
                             className="h-12 w-10 object-contain"
                         />

@@ -1,8 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { useForm } from "@tanstack/react-form";
-import { ofetch } from "ofetch";
+import { useState, type ReactNode } from "react";
+import { useForm, useStore } from "@tanstack/react-form";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import {
@@ -26,6 +25,8 @@ import { Textarea } from "@/components/ui/textarea";
 
 
 import { useDisciplines } from "@/hooks/discipline.hooks";
+import { useBdAddress } from "@/lib/bd-address";
+import ListLoadError from "@/components/shared/ListLoadError";
 import { IStaff } from "@/types/sa.types";
 import { useCreateStaff } from "@/hooks/sa.hook";
 import { staffValidationSchema } from "./staff.validation";
@@ -39,19 +40,6 @@ import { clearAllDrafts } from "@/lib/storage";
 
 interface StaffProfileFormProps {
     userId: string;
-}
-
-interface DistrictApiItem {
-    district?: string;
-    name?: string;
-}
-
-interface DistrictDetail {
-    upazillas?: string[];
-}
-
-interface DistrictDetailResponse {
-    data?: DistrictDetail[] | DistrictDetail;
 }
 
 interface Discipline {
@@ -94,13 +82,7 @@ export default function StaffProfileForm({
     userId,
 }: StaffProfileFormProps) {
     const router = useRouter();
-    const latestDistrict = useRef("");
 
-    const [districts, setDistricts] = useState<string[]>([]);
-    const [upazillas, setUpazillas] = useState<string[]>([]);
-
-    const [loadingDistricts, setLoadingDistricts] = useState(false);
-    const [loadingUpazillas, setLoadingUpazillas] = useState(false);
     const [reviewOpen, setReviewOpen] = useState(false);
 
     // --------------------------------------------------
@@ -133,100 +115,17 @@ export default function StaffProfileForm({
         },
     });
 
-    // --------------------------------------------------
-    // District API
-    // --------------------------------------------------
-
-    useEffect(() => {
-        let cancelled = false;
-
-        async function loadDistricts() {
-            setLoadingDistricts(true);
-
-            try {
-                const response = await ofetch<
-                    DistrictApiItem[] | { data?: DistrictApiItem[] }
-                >("https://bdapis.com/api/v1.2/districts");
-
-                const items = Array.isArray(response)
-                    ? response
-                    : response.data ?? [];
-
-                const names = items
-                    .map((item) => item.district ?? item.name ?? "")
-                    .filter(Boolean)
-                    .sort((a, b) => a.localeCompare(b));
-
-                if (!cancelled) {
-                    setDistricts(names);
-                }
-            } catch (error) {
-                console.error("District loading error:", error);
-
-                if (!cancelled) {
-                    toast.error("Could not load districts.");
-                }
-            } finally {
-                if (!cancelled) {
-                    setLoadingDistricts(false);
-                }
-            }
-        }
-
-        void loadDistricts();
-
-        return () => {
-            cancelled = true;
-        };
-    }, []);
-
-    // --------------------------------------------------
-    // Upazila API
-    // --------------------------------------------------
-
-    async function loadUpazillas(district: string) {
-        latestDistrict.current = district;
-
-        if (!district) {
-            setUpazillas([]);
-            setLoadingUpazillas(false);
-            return;
-        }
-
-        setLoadingUpazillas(true);
-
-        try {
-            const response = await ofetch<DistrictDetailResponse>(
-                `https://bdapis.com/api/v1.2/district/${encodeURIComponent(
-                    district.toLowerCase(),
-                )}`,
-            );
-
-            // Ignore an outdated response if another district was selected.
-            if (latestDistrict.current !== district) return;
-
-            const detail = Array.isArray(response.data)
-                ? response.data[0]
-                : response.data;
-
-            setUpazillas(
-                [...(detail?.upazillas ?? [])].sort((a, b) =>
-                    a.localeCompare(b),
-                ),
-            );
-        } catch (error) {
-            console.error("Upazila loading error:", error);
-
-            if (latestDistrict.current === district) {
-                setUpazillas([]);
-                toast.error("Could not load upazilas.");
-            }
-        } finally {
-            if (latestDistrict.current === district) {
-                setLoadingUpazillas(false);
-            }
-        }
-    }
+    const district = useStore(form.store, (state) => state.values.district);
+    const {
+        districts,
+        loadingDistricts,
+        districtsFailed,
+        retryDistricts,
+        upazillas,
+        loadingUpazillas,
+        upazillasFailed,
+        retryUpazillas,
+    } = useBdAddress(district);
 
     // --------------------------------------------------
     // Discipline & School Selection
@@ -269,8 +168,6 @@ export default function StaffProfileForm({
 
             setReviewOpen(false);
             form.reset();
-            setUpazillas([]);
-            latestDistrict.current = "";
             clearAllDrafts()
 
             router.push("/super-admin/dashboard/manage-staff");
@@ -567,13 +464,8 @@ export default function StaffProfileForm({
                                         aria-invalid={field.state.meta.errors.length > 0}
                                         onBlur={field.handleBlur}
                                         onChange={(event) => {
-                                            const district = event.target.value;
-
-                                            field.handleChange(district);
+                                            field.handleChange(event.target.value);
                                             form.setFieldValue("upazilla", "");
-                                            setUpazillas([]);
-
-                                            void loadUpazillas(district);
                                         }}
                                     >
                                         <option value="">
@@ -589,6 +481,12 @@ export default function StaffProfileForm({
                                         ))}
                                     </select>
                                 </SelectShell>
+                                {districtsFailed && (
+                                    <ListLoadError
+                                        message="Could not load the districts."
+                                        onRetry={retryDistricts}
+                                    />
+                                )}
                             </FieldWrapper>
                         )}
                     </form.Field>
@@ -634,6 +532,12 @@ export default function StaffProfileForm({
                                         ))}
                                     </select>
                                 </SelectShell>
+                                {upazillasFailed && (
+                                    <ListLoadError
+                                        message="Could not load the upazilas."
+                                        onRetry={retryUpazillas}
+                                    />
+                                )}
                             </FieldWrapper>
                         )}
                     </form.Field>

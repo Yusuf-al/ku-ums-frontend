@@ -116,7 +116,7 @@ export function StudentSidebar({ open, onClose }: { open: boolean; onClose: () =
       {open && <button aria-label="Close navigation overlay" onClick={onClose} className="fixed inset-0 z-40 bg-slate-950/40 lg:hidden" />}
       <aside className={`fixed inset-y-0 left-0 z-50 flex w-[260px] flex-col border-r border-border bg-card transition-transform duration-300 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${open ? "translate-x-0" : "-translate-x-full"}`}>
         <Link href="/student" onClick={onClose} className="flex items-center gap-3 px-5 py-5">
-          <img src="https://upload.wikimedia.org/wikipedia/en/1/13/Khulna_University_Logo.svg" alt="Khulna University" className="h-12 w-10 object-contain" />
+          <img src="/ku-logo.png" alt="Khulna University" className="h-12 w-10 object-contain" />
           <span>
             <span className="block text-sm font-bold leading-tight text-foreground">Khulna University</span>
             <span className="mt-1 block text-[10px] text-muted-foreground">Student Portal</span>

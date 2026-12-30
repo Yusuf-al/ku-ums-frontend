@@ -66,7 +66,7 @@ export function TeacherSidebar({
         <div className="flex items-center justify-between px-5 py-5">
           <Link href="/teacher" className="flex items-center gap-3" onClick={onClose}>
             <img
-              src="https://upload.wikimedia.org/wikipedia/en/1/13/Khulna_University_Logo.svg"
+              src="/ku-logo.png"
               alt="Khulna University"
               className="h-12 w-10 object-contain"
             />

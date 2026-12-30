@@ -18,7 +18,7 @@ import {
     ShieldCheck,
 } from "lucide-react";
 
-import { useForgetPassword, useResendOtp, useResetPassword } from "@/hooks/auth.hooks";
+import { useResendOtp, useResetPassword } from "@/hooks/auth.hooks";
 import { resetPassZodSchema } from "./reset-password.validation";
 
 import { Button } from "@/components/ui/button";
@@ -179,13 +179,11 @@ function ResetPasswordContent() {
     const email = searchParams.get("email") ?? "";
 
     const { mutate: resetPassword, isPending } = useResetPassword();
-    const { mutate: resendOtp } = useResendOtp();
-    const { mutate: forgetPassword } = useForgetPassword();
+    const { mutate: resendOtp, isPending: isResending } = useResendOtp();
 
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
     const [countdown, setCountdown] = useState(60);
-    const [isResending, setIsResending] = useState(false);
 
     // OTP countdown
     useEffect(() => {
@@ -239,26 +237,20 @@ function ResetPasswordContent() {
     const handleResendOtp = () => {
         if (countdown > 0 || !email) return;
 
-        try {
-            setIsResending(true);
-
-            const userEmail = {
-                email,
-            };
-            forgetPassword(userEmail, {
-                onSuccess: () => {
-                    setCountdown(10);
+        resendOtp(
+            { email },
+            {
+                onSuccess: (response) => {
+                    setCountdown(response?.data?.retryAfter ?? 60);
                     toast.success("A new OTP has been sent to your email.");
                 },
-                onError: () => {
-                    toast.error("Failed to resend OTP. Please try again.");
+                onError: (error) => {
+                    toast.error(
+                        error?.message || "Failed to resend OTP. Please try again."
+                    );
                 },
-            });
-        } catch (error) {
-            toast.error("Failed to resend OTP.");
-        } finally {
-            setIsResending(false);
-        }
+            }
+        );
     };
 
     const formatTime = (seconds: number) => {

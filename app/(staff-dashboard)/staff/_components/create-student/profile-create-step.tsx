@@ -1,8 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { useForm } from "@tanstack/react-form";
-import { ofetch } from "ofetch";
+import { useState } from "react";
+import { useForm, useStore } from "@tanstack/react-form";
 import { ShieldCheck } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -10,6 +9,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useDisciplines } from "@/hooks/discipline.hooks";
+import { useBdAddress } from "@/lib/bd-address";
+import ListLoadError from "@/components/shared/ListLoadError";
 
 import { initialStudentFormData } from "./student-form.defaults";
 import type { IStudentProfileInput } from "@/types/student.type";
@@ -19,24 +20,6 @@ import {
 } from "./validation";
 
 
-
-interface DistrictApiItem {
-    district?: string;
-    name?: string;
-}
-
-interface DistrictDetail {
-    district?: string;
-    upazillas?: string[];
-}
-
-interface DistrictDetailResponse {
-    data?: DistrictDetail[] | DistrictDetail;
-}
-
-interface ApiResponse<T> {
-    data?: T;
-}
 
 const currentYear = new Date().getFullYear();
 
@@ -73,13 +56,6 @@ export default function ProfileCreateStep({
     onNext: () => void;
     onBack: () => void;
 }) {
-    const latestDistrict = useRef("");
-    const [districts, setDistricts] = useState<string[]>([]);
-    const [upazillas, setUpazillas] = useState<string[]>([]);
-    const [loadingDistricts, setLoadingDistricts] = useState(false);
-    const [loadingUpazillas, setLoadingUpazillas] = useState(false);
-
-
     const [saved, setSaved] = useState(false);
     const [statusMessage, setStatusMessage] = useState("");
 
@@ -124,84 +100,17 @@ export default function ProfileCreateStep({
         },
     });
 
-    // Load districts.
-    useEffect(() => {
-        let cancelled = false;
-
-        async function loadDistricts() {
-            setLoadingDistricts(true);
-
-            try {
-                const response = await ofetch<
-                    ApiResponse<DistrictApiItem[]> | DistrictApiItem[]
-                >("https://bdapis.com/api/v1.2/districts");
-
-                const items = Array.isArray(response) ? response : response.data ?? [];
-
-                const names = items
-                    .map((item) => item.district ?? item.name ?? "")
-                    .filter(Boolean)
-                    .sort((a, b) => a.localeCompare(b));
-
-                if (!cancelled) {
-                    setDistricts(names);
-                }
-            } catch {
-                if (!cancelled) {
-                    setStatusMessage(
-                        "Could not load districts. Please refresh and try again.",
-                    );
-                }
-            } finally {
-                if (!cancelled) {
-                    setLoadingDistricts(false);
-                }
-            }
-        }
-
-        void loadDistricts();
-
-        return () => {
-            cancelled = true;
-        };
-    }, []);
-
-    useEffect(() => {
-        const saved = form.getFieldValue("district");
-        if (saved) void loadUpazillas(saved);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
-
-    async function loadUpazillas(district: string) {
-        latestDistrict.current = district;
-
-        if (!district) {
-            setUpazillas([]);
-            return;
-        }
-
-        setLoadingUpazillas(true);
-        try {
-            const response = await ofetch<DistrictDetailResponse>(
-                `https://bdapis.com/api/v1.2/district/${encodeURIComponent(district.toLowerCase())}`,
-            );
-
-            // Ignore stale responses if the user picked another district meanwhile.
-            if (latestDistrict.current !== district) return;
-
-            const detail = Array.isArray(response.data) ? response.data[0] : response.data;
-            setUpazillas(
-                [...(detail?.upazillas ?? [])].sort((a, b) => a.localeCompare(b)),
-            );
-        } catch {
-            if (latestDistrict.current === district) {
-                setUpazillas([]);
-                setStatusMessage("Could not load upazilas for the selected district.");
-            }
-        } finally {
-            if (latestDistrict.current === district) setLoadingUpazillas(false);
-        }
-    }
+    const district = useStore(form.store, (state) => state.values.district);
+    const {
+        districts,
+        loadingDistricts,
+        districtsFailed,
+        retryDistricts,
+        upazillas,
+        loadingUpazillas,
+        upazillasFailed,
+        retryUpazillas,
+    } = useBdAddress(district);
 
     // Reusable academic section. It closes over the inferred form instance.
     function renderAcademicSection(
@@ -593,12 +502,9 @@ export default function ProfileCreateStep({
                                     disabled={loadingDistricts}
                                     onBlur={field.handleBlur}
                                     onChange={(event) => {
-                                        const district = event.target.value;
-                                        field.handleChange(district);
+                                        field.handleChange(event.target.value);
                                         form.setFieldValue("upazilla", "");
-                                        setUpazillas([]);
                                         setSaved(false);
-                                        void loadUpazillas(district);
                                     }}
                                 >
                                     <option value="">
@@ -611,6 +517,13 @@ export default function ProfileCreateStep({
                                         </option>
                                     ))}
                                 </select>
+
+                                {districtsFailed && (
+                                    <ListLoadError
+                                        message="Could not load the districts."
+                                        onRetry={retryDistricts}
+                                    />
+                                )}
 
                                 {field.state.meta.errors.length > 0 && (
                                     <p className="text-sm text-destructive">
@@ -635,7 +548,7 @@ export default function ProfileCreateStep({
                                     id="upazilla"
                                     className="flex h-10 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm"
                                     value={field.state.value}
-                                    disabled={!districts.length || loadingUpazillas}
+                                    disabled={!district || loadingUpazillas}
                                     onBlur={field.handleBlur}
                                     onChange={(event) => {
                                         field.handleChange(event.target.value);
@@ -652,6 +565,13 @@ export default function ProfileCreateStep({
                                         </option>
                                     ))}
                                 </select>
+
+                                {upazillasFailed && (
+                                    <ListLoadError
+                                        message="Could not load the upazilas."
+                                        onRetry={retryUpazillas}
+                                    />
+                                )}
 
                                 {field.state.meta.errors.length > 0 && (
                                     <p className="text-sm text-destructive">

@@ -13,7 +13,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
     useEmailVerifyOTP,
-    useResendOtp,
     useVerifyEmail,
 } from "@/hooks/auth.hooks";
 import { KU_LOGO } from "../login/page";
@@ -33,10 +32,8 @@ function VerifyEmailContent() {
     const { mutateAsync: verifyEmail, isPending: isVerifying } =
         useVerifyEmail();
 
-    const { mutateAsync: sendOTP, isPending } = useEmailVerifyOTP();
-
-    const { mutateAsync: resendOtp, isPending: isResending } =
-        useResendOtp();
+    const { mutateAsync: sendOTP, isPending: isResending } =
+        useEmailVerifyOTP();
 
     useEffect(() => {
         if (countdown <= 0) return;
@@ -78,9 +75,9 @@ function VerifyEmailContent() {
         if (countdown > 0 || isResending || !email) return;
 
         try {
-            await sendOTP({ email });
+            const response = await sendOTP({ email });
 
-            setCountdown(60);
+            setCountdown(response?.data?.retryAfter ?? 60);
             setOtp("");
 
             toast.success("A new OTP has been sent to your email.");

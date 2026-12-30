@@ -210,7 +210,7 @@ export default function TeacherDashboardPage() {
 //     return (
 //         <div className="flex items-center gap-3 px-5 py-5">
 //             <img
-//                 src="https://upload.wikimedia.org/wikipedia/en/1/13/Khulna_University_Logo.svg"
+//                 src="/ku-logo.png"
 //                 alt="Khulna University"
 //                 className="h-12 w-10 object-contain"
 //             />

@@ -1,25 +1,15 @@
 import { io, type Socket } from "socket.io-client"
+import { apiBase } from "@/lib/env"
 import type { SocketAck } from "@/types/chat.types"
 
-/**
- * Resolved lazily (not at import time) so a relative or malformed
- * NEXT_PUBLIC_API_URL such as "/api/v1" can never throw "Failed to parse URL"
- * while the module loads.
- */
+/** The server of the API, unless NEXT_PUBLIC_SOCKET_URL names another one */
 function resolveSocketUrl(): string {
   const explicit = process.env.NEXT_PUBLIC_SOCKET_URL
   if (explicit) return explicit
 
-  const api = process.env.NEXT_PUBLIC_API_URL
-  if (api) {
-    try {
-      return new URL(api).origin
-    } catch {
-      /* relative or invalid URL: fall through to the default */
-    }
-  }
-
-  return "http://localhost:5000"
+  const api = process.env.NEXT_PUBLIC_API_URL || apiBase()
+  // The second argument is for a relative address such as "/api/v1"
+  return new URL(api, window.location.origin).origin
 }
 
 let socket: Socket | null = null

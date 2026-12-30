@@ -1,3 +1,4 @@
+import { apiBase } from "@/lib/env"
 import type { ChatAttachment } from "@/types/chat.types"
 
 export const MAX_CHAT_FILE_SIZE = 15 * 1024 * 1024 // 15 MB (must match the backend)
@@ -76,12 +77,6 @@ export function validateChatFile(file: File): string | null {
 
 export function getResourceType(file: File): ChatResourceType {
   return RULES[extOf(file.name)]?.resourceType ?? "raw"
-}
-
-export function apiBase(): string {
-  return (
-    process.env.NEXT_PUBLIC_BASE_API ?? "http://localhost:4040/api/v1"
-  ).replace(/\/$/, "")
 }
 
 export interface UploadHandle {

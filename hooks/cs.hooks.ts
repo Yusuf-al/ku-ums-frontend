@@ -1,11 +1,13 @@
 import {
+  createBulkClassSchedulesApi,
   createMultipleClassSchedulesApi,
   deleteClassScheduleApi,
+  draftClassScheduleApi,
   getAllClassSchedule,
   getClassScheduleById,
   updateClassScheduleApi,
 } from "@/api/cs.api"
-import { IUpdateClassSchedulePayload } from "@/types/cs.types"
+import { IClassScheduleQuery, IUpdateClassSchedulePayload } from "@/types/cs.types"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 
 const classScheduleKey = (classScheduleId: string) =>
@@ -13,12 +15,17 @@ const classScheduleKey = (classScheduleId: string) =>
 
 export const classScheduleKeys = {
   all: ["all-class-schedule"] as const,
+  // Without a filter it is the same list as `all`
+  list: (query: IClassScheduleQuery) =>
+    query.academicYear || query.academicTerm
+      ? ([...classScheduleKeys.all, query] as const)
+      : classScheduleKeys.all,
 }
 
-export function useClassSchedule() {
+export function useClassSchedule(query: IClassScheduleQuery = {}) {
   return useQuery({
-    queryKey: classScheduleKeys.all,
-    queryFn: () => getAllClassSchedule(),
+    queryKey: classScheduleKeys.list(query),
+    queryFn: () => getAllClassSchedule(query),
     placeholderData: (previousData) => previousData,
   })
 }
@@ -48,6 +55,22 @@ export function useCreateMultipleClassSchedules() {
   return useMutation({
     mutationFn: createMultipleClassSchedulesApi,
     // Also after an error: someone else may have just taken the room
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: classScheduleKeys.all })
+      void queryClient.invalidateQueries({ queryKey: ["offered-courses"] })
+    },
+  })
+}
+
+export function useDraftClassSchedule() {
+  return useMutation({ mutationFn: draftClassScheduleApi })
+}
+
+export function useCreateBulkClassSchedules() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: createBulkClassSchedulesApi,
     onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: classScheduleKeys.all })
       void queryClient.invalidateQueries({ queryKey: ["offered-courses"] })

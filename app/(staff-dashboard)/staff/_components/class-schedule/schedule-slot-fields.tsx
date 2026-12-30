@@ -8,6 +8,7 @@ import { formatStatus } from "@/lib/formatStatus";
 import {
     CLASS_DAYS,
     findOverlapping,
+    floorName,
     formatClassTime,
     getTeacherConflicts,
     isTimeRange,
@@ -330,9 +331,7 @@ export function ScheduleSlotFields({
                                                     Room {room.roomNo}
                                                 </span>
                                                 <span className="block text-xs text-muted-foreground">
-                                                    {room.floorNo === 0
-                                                        ? "Ground floor"
-                                                        : `Floor ${room.floorNo}`}
+                                                    {floorName(room.floorNo)}
                                                     {room.capacity
                                                         ? `, ${room.capacity} seats`
                                                         : ""}

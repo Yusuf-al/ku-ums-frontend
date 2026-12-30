@@ -18,6 +18,7 @@ import type { ITerm } from "@/types/term.types";
 
 import ReviewNotice from "@/components/shared/result-review/review-notice";
 
+import { AutoScheduleDialog } from "./auto-schedule-dialog";
 import { ClassScheduleStats } from "./class-schedule-stats";
 import { ClassScheduleFilters } from "./class-schedule-filters";
 import { ClassScheduleTable } from "./class-schedule-table";
@@ -42,7 +43,6 @@ export default function ClassSchedulePage() {
 
     const {
         data: scheduleResponse,
-        isPending,
         isError,
         refetch,
     } = useClassSchedule();
@@ -65,10 +65,25 @@ export default function ClassSchedulePage() {
         currentTerm?.status === "IN_PROGRESS";
 
     const [search, setSearch] = useState("");
+    const [selectedYear, setSelectedYear] = useState("ALL");
+    const [selectedTerm, setSelectedTerm] = useState("ALL");
     const [selectedDay, setSelectedDay] = useState("ALL");
     const [selectedStatus, setSelectedStatus] = useState("ALL");
     const [pageSet, setPage] = useState(1);
     const [limit, setLimit] = useState(DEFAULT_LIMIT);
+
+    // The table: the backend filters by year and term. The numbers above it and the
+    // forms still need every class
+    const {
+        data: listResponse,
+        isPending: listPending,
+        isPlaceholderData: isListChanging,
+        isError: isListError,
+        refetch: refetchList,
+    } = useClassSchedule({
+        academicYear: selectedYear === "ALL" ? undefined : selectedYear,
+        academicTerm: selectedTerm === "ALL" ? undefined : selectedTerm,
+    });
 
     // Supports either a direct array or a { data: [] } API response.
     const allSchedules: ClassScheduleItem[] = Array.isArray(scheduleResponse)
@@ -108,8 +123,13 @@ export default function ClassSchedulePage() {
 
     const filteredSchedules = useMemo(() => {
         const searchValue = search.toLowerCase();
+        const listSchedules: ClassScheduleItem[] = listResponse?.data ?? [];
 
-        return schedules.filter((schedule) => {
+        return listSchedules.filter((schedule) => {
+            const matchesDiscipline =
+                !staffDisciplineId ||
+                schedule.offeredCourse.disciplineId === staffDisciplineId;
+
             const matchesSearch =
                 schedule.offeredCourse.course.courseCode
                     .toLowerCase()
@@ -134,13 +154,15 @@ export default function ClassSchedulePage() {
                 (selectedStatus === "ACTIVE" && isActive) ||
                 (selectedStatus === "INACTIVE" && !isActive);
 
-            return matchesSearch && matchesDay && matchesStatus;
+            return (
+                matchesDiscipline && matchesSearch && matchesDay && matchesStatus
+            );
         }).sort(
             (a, b) =>
                 dayOrder.indexOf(a.day) - dayOrder.indexOf(b.day) ||
                 sortByStartTime(a, b),
         );
-    }, [schedules, search, selectedDay, selectedStatus]);
+    }, [listResponse, staffDisciplineId, search, selectedDay, selectedStatus]);
 
     // Deleting the last row of the last page must not leave an empty page
     const totalPages = Math.max(Math.ceil(filteredSchedules.length / limit), 1);
@@ -167,9 +189,9 @@ export default function ClassSchedulePage() {
         schedules.map((item) => item.classroom.id),
     ).size;
 
-    const tableLoading = isPending || isAuthPending;
+    const tableLoading = listPending || isListChanging || isAuthPending;
 
-    if (isError) {
+    if (isError || isListError) {
         return (
             <div className="flex min-h-[400px] flex-col items-center justify-center gap-4 rounded-xl border bg-card p-8 text-center">
                 <CalendarDays className="h-12 w-12 text-red-400" />
@@ -184,7 +206,10 @@ export default function ClassSchedulePage() {
                 </div>
 
                 <Button
-                    onClick={() => refetch()}
+                    onClick={() => {
+                        void refetch();
+                        void refetchList();
+                    }}
                 >
                     <RefreshCw />
                     Try again
@@ -215,10 +240,13 @@ export default function ClassSchedulePage() {
                 </div>
 
                 {isTermRunning && (
-                    <CreateClassScheduleDialog
-                        offeredCourses={schedulableCourses}
-                        isLoading={courseLoading}
-                    />
+                    <div className="flex flex-wrap gap-3 lg:shrink-0 lg:flex-nowrap">
+                        <AutoScheduleDialog />
+                        <CreateClassScheduleDialog
+                            offeredCourses={schedulableCourses}
+                            isLoading={courseLoading}
+                        />
+                    </div>
                 )}
             </div>
 
@@ -252,6 +280,10 @@ export default function ClassSchedulePage() {
                 <ClassScheduleFilters
                     search={search}
                     onSearchChange={withPageReset(setSearch)}
+                    year={selectedYear}
+                    onYearChange={withPageReset(setSelectedYear)}
+                    term={selectedTerm}
+                    onTermChange={withPageReset(setSelectedTerm)}
                     day={selectedDay}
                     onDayChange={withPageReset(setSelectedDay)}
                     status={selectedStatus}

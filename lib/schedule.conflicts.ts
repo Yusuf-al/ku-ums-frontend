@@ -11,6 +11,9 @@ export const CLASS_DAYS: DayOfWeek[] = [
   "THURSDAY",
 ]
 
+export const floorName = (floorNo: number) =>
+  floorNo === 0 ? "Ground floor" : `Floor ${floorNo}`
+
 /** The course that gets the new class */
 export interface IScheduleCourse {
   id: string

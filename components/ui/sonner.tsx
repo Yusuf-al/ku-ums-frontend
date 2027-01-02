@@ -37,13 +37,14 @@ const Toaster = ({ ...props }: ToasterProps) => {
           "--normal-text": "var(--popover-foreground)",
           "--normal-border": "var(--border)",
           "--border-radius": "var(--radius)",
+          "--width": "388px",
         } as React.CSSProperties
       }
       toastOptions={{
         classNames: {
           toast: "cn-toast",
-          title: "font-semibold text-sm",
-          description: "text-sm opacity-80",
+          title: "font-semibold! text-sm",
+          description: "text-[13px]",
           success: "cn-toast-success",
           error: "cn-toast-error",
           warning: "cn-toast-warning",

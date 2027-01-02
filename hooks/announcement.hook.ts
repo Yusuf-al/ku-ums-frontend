@@ -1,6 +1,7 @@
 import {
   approveAnnouncementApi,
   createAnnouncementApi,
+  deleteAnnouncementApi,
   downloadAnnouncementFileApi,
   getAnnouncementApi,
   getAnnouncementApprovalsApi,
@@ -136,6 +137,22 @@ export function useWithdrawAnnouncement() {
   return useMutation({
     mutationFn: withdrawAnnouncementApi,
     onSettled: invalidate,
+  })
+}
+
+export function useDeleteAnnouncement() {
+  const queryClient = useQueryClient()
+  const invalidate = useAnnouncementInvalidation()
+
+  return useMutation({
+    mutationFn: deleteAnnouncementApi,
+    // Not the details: the open dialog would ask for what is gone
+    onSuccess: () =>
+      queryClient.invalidateQueries({
+        queryKey: ANNOUNCEMENT_KEYS.all,
+        predicate: ({ queryKey }) => queryKey[1] !== "details",
+      }),
+    onError: invalidate,
   })
 }
 

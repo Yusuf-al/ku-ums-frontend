@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Download, FileText, Loader2, PenLine } from "lucide-react";
+import { Download, FileText, Loader2, PenLine, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import ConfirmSubmitDialog from "@/components/shared/ConfirmSubmitDialog";
@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import {
     useAnnouncement,
+    useDeleteAnnouncement,
     useDownloadAnnouncementFile,
     useWithdrawAnnouncement,
 } from "@/hooks/announcement.hook";
@@ -65,7 +66,9 @@ interface Props {
 /** The whole announcement; authors and approvers also get their actions here */
 export default function AnnouncementDetailsDialog({ id, onEdit, onClose }: Props) {
     const [isWithdrawing, setIsWithdrawing] = useState(false);
+    const [isDeleting, setIsDeleting] = useState(false);
     const { data, isPending, error } = useAnnouncement(id);
+    const { mutateAsync: deleteAnnouncement, isPending: isDeletePending } = useDeleteAnnouncement();
     const { mutateAsync: withdraw, isPending: isWithdrawPending } = useWithdrawAnnouncement();
 
     const handleWithdraw = async () => {
@@ -78,7 +81,19 @@ export default function AnnouncementDetailsDialog({ id, onEdit, onClose }: Props
         }
     };
 
-    const hasActions = data && (data.can.decide || data.can.edit || data.can.withdraw);
+    const handleDelete = async () => {
+        try {
+            await deleteAnnouncement(id);
+            toast.success("Announcement deleted.");
+            onClose();
+        } catch (deleteError) {
+            toast.error(getApiError(deleteError));
+            setIsDeleting(false);
+        }
+    };
+
+    const hasActions =
+        data && (data.can.decide || data.can.edit || data.can.withdraw || data.can.delete);
 
     return (
         <>
@@ -129,14 +144,23 @@ export default function AnnouncementDetailsDialog({ id, onEdit, onClose }: Props
 
                         {hasActions && (
                             <div className="flex flex-wrap justify-end gap-3 border-t pt-4">
-                                {data.can.withdraw && (
-                                    <Button
-                                        variant="danger"
-                                        className="sm:mr-auto"
-                                        onClick={() => setIsWithdrawing(true)}
-                                    >
-                                        Withdraw
-                                    </Button>
+                                {(data.can.delete || data.can.withdraw) && (
+                                    <div className="flex flex-wrap gap-3 sm:mr-auto">
+                                        {data.can.delete && (
+                                            <Button variant="danger" onClick={() => setIsDeleting(true)}>
+                                                <Trash2 />
+                                                Delete
+                                            </Button>
+                                        )}
+                                        {data.can.withdraw && (
+                                            <Button
+                                                variant={data.can.delete ? "outline" : "danger"}
+                                                onClick={() => setIsWithdrawing(true)}
+                                            >
+                                                Withdraw
+                                            </Button>
+                                        )}
+                                    </div>
                                 )}
                                 {data.can.edit && (
                                     <Button onClick={() => onEdit(data)}>
@@ -159,6 +183,17 @@ export default function AnnouncementDetailsDialog({ id, onEdit, onClose }: Props
                 title="Withdraw this announcement?"
                 description="Nobody will see it any more. This can't be undone, but you can post a new one."
                 confirmText="Withdraw"
+            />
+            <ConfirmSubmitDialog
+                open={isDeleting}
+                onOpenChange={setIsDeleting}
+                onConfirm={handleDelete}
+                isLoading={isDeletePending}
+                title="Delete this announcement?"
+                description="It is removed for everyone, together with its files. This can't be undone."
+                confirmText="Delete"
+                loadingText="Deleting..."
+                destructive
             />
         </>
     );

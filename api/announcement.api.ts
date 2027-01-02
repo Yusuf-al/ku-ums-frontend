@@ -102,6 +102,14 @@ export function withdrawAnnouncementApi(id: string) {
   })
 }
 
+/** For good, unlike a withdrawal */
+export function deleteAnnouncementApi(id: string) {
+  return apiClinet<IApiResponse<{ id: string }>>(`${BASE}/${id}`, {
+    method: "DELETE",
+    credentials: "include",
+  })
+}
+
 export function uploadAnnouncementFileApi(file: File) {
   const body = new FormData()
   body.append("file", file)

@@ -77,7 +77,13 @@ export interface IAnnouncementDetails extends IAnnouncement {
   attachments: IAnnouncementAttachment[]
   /** null for recipients */
   approvals: IApprovalDecision[] | null
-  can: { decide: boolean; edit: boolean; withdraw: boolean }
+  can: {
+    decide: boolean
+    edit: boolean
+    withdraw: boolean
+    /** Missing while the backend is older than this page */
+    delete?: boolean
+  }
 }
 
 export interface IAnnouncementList {

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+import type { IClassChange } from "@/lib/class-changes"
 
 // ---------- Types (move these to "@/types/teacher.types" if you prefer) ----------
 
@@ -7,6 +8,7 @@ export interface ITeacherScheduleItem {
   day: string // "MONDAY"
   startTime: string // "11:00 AM"
   endTime: string // "12:00 PM"
+  changes?: IClassChange[]
   classroom: {
     id: string
     roomNo: string

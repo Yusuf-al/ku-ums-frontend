@@ -4,6 +4,7 @@ import { AlertCircle, CalendarClock, CalendarDays, Clock } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { getClassState, getUpcomingDays, sortByStartTime } from "@/lib/schedule.utils";
+import { classesOnDate, takesPlace, toDateKey } from "@/lib/class-changes";
 import type { ClassScheduleResponse } from "@/types/schedule.types";
 
 import ScheduleDaySection from "./schedule-day-section";
@@ -28,18 +29,17 @@ export default function ClassScheduleView({
     const now = new Date();
     const groups = getUpcomingDays(5, now).map((day) => ({
         day,
-        classes: schedules
-            .filter((item) => item.day === day.key)
-            .sort(sortByStartTime),
+        classes: classesOnDate(schedules, toDateKey(day.date)).sort(sortByStartTime),
     }));
 
-    const totalClasses = groups.reduce((sum, group) => sum + group.classes.length, 0);
-    const todayClasses = groups[0]?.classes ?? [];
+    const totalClasses = groups.reduce((sum, group) => sum + group.classes.filter(takesPlace).length, 0);
+    const todayClasses = (groups[0]?.classes ?? []).filter(takesPlace);
 
     // First class that has not ended yet
     const nextClass = groups
         .flatMap(({ day, classes }) =>
             classes
+                .filter(takesPlace)
                 .filter((item) => !day.isToday || getClassState(item, now) !== "ended")
                 .map((item) => ({ day, item }))
         )[0];

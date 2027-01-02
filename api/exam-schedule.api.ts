@@ -82,6 +82,13 @@ export function saveExamCalendarApi(days: ICalendarDay[]) {
   })
 }
 
+export function deleteExamCalendarDayApi(date: string) {
+  return apiClinet(`/exam/calendar/${date}`, {
+    credentials: "include",
+    method: "DELETE",
+  })
+}
+
 export function getMyExamRoutineApi() {
   return apiClinet("/exam/my-routine", { credentials: "include" })
 }

@@ -9,6 +9,8 @@ interface AttendanceSessionBannerProps {
     schedule: ClassScheduleItem;
     totalStudents: number;
     isScheduledToday: boolean;
+    /** Today's class was cancelled or moved to another date */
+    isChangedToday?: boolean;
 }
 
 const toTitleCase = (value: string) => value.charAt(0) + value.slice(1).toLowerCase();
@@ -40,6 +42,7 @@ export default function AttendanceSessionBanner({
     schedule,
     totalStudents,
     isScheduledToday,
+    isChangedToday,
 }: AttendanceSessionBannerProps) {
     return (
         <section className="relative overflow-hidden rounded-xl bg-hero p-4 text-white shadow-sm sm:p-6">
@@ -90,7 +93,9 @@ export default function AttendanceSessionBanner({
                     <div className="flex items-start gap-2 rounded-xl border border-amber-200/60 bg-amber-100 p-3 text-sm text-amber-900">
                         <AlertTriangle className="mt-0.5 size-4 shrink-0 text-amber-600" />
                         <p>
-                            This class is scheduled on {toTitleCase(schedule.day)}, which is not today.
+                            {isChangedToday
+                                ? "Today's class was cancelled or moved, so attendance cannot be taken."
+                                : `This class is scheduled on ${toTitleCase(schedule.day)}, which is not today.`}
                         </p>
                     </div>
                 )}

@@ -1,6 +1,7 @@
 "use client";
 
 import { ClassState } from "@/lib/schedule.utils";
+import { shortDate, takesPlace, type ClassNotice, type DatedClass } from "@/lib/class-changes";
 import { ClassScheduleItem } from "@/types/schedule.types";
 import { Building2, Clock, DoorOpen, ClipboardCheck } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -8,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { useUserProfile } from "@/hooks/user.hook";
 
 interface Props {
-    item: ClassScheduleItem;
+    item: DatedClass<ClassScheduleItem>;
     /** Only passed for today's classes */
     state?: ClassState;
 }
@@ -34,11 +35,35 @@ const STATE_STYLES: Record<
     },
 };
 
-export default function ScheduleCard({ item, state }: Props) {
+const NOTICES: Record<ClassNotice, { label: string; pill: string }> = {
+    CANCELLED: { label: "Cancelled", pill: "bg-red-50 text-red-700 ring-red-600/25" },
+    MOVED_AWAY: { label: "Moved", pill: "bg-amber-50 text-amber-800 ring-amber-600/25" },
+    MOVED_HERE: { label: "New time", pill: "bg-amber-50 text-amber-800 ring-amber-600/25" },
+};
+
+/** Where the class went, or where it came from */
+function changeText({ notice, change }: Props["item"]) {
+    if (!change) return null;
+    const text =
+        notice === "MOVED_AWAY" && change.newDate
+            ? `Moved to ${shortDate(change.newDate)}, ${change.newStartTime}, room ${change.newClassroom?.roomNo}.`
+            : notice === "MOVED_HERE"
+                ? `Instead of ${shortDate(change.date)}.`
+                : "";
+    return [text, change.note].filter(Boolean).join(" ");
+}
+
+export default function ScheduleCard({ item, state: todayState }: Props) {
     const router = useRouter();
 
     const { course } = item.offeredCourse;
     const { classroom } = item;
+
+    const isHeld = takesPlace(item);
+    const notice = item.notice ? NOTICES[item.notice] : null;
+    const noticeText = changeText(item);
+    // A cancelled class is not upcoming or ongoing
+    const state = isHeld ? todayState : undefined;
 
     const stateStyle = state ? STATE_STYLES[state] : null;
 
@@ -58,7 +83,7 @@ export default function ScheduleCard({ item, state }: Props) {
 
     return (
         <article
-            className={`flex flex-col gap-4 rounded-xl border bg-card p-4 shadow-sm transition-shadow hover:shadow-md sm:flex-row sm:items-center ${state === "ended"
+            className={`flex flex-col gap-4 rounded-xl border bg-card p-4 shadow-sm transition-shadow hover:shadow-md sm:flex-row sm:items-center ${state === "ended" || !isHeld
                 ? "border-border opacity-70"
                 : state === "ongoing"
                     ? "border-emerald-300 ring-1 ring-emerald-200"
@@ -72,7 +97,7 @@ export default function ScheduleCard({ item, state }: Props) {
                 </div>
 
                 <div>
-                    <p className="text-sm font-bold text-foreground">
+                    <p className={`text-sm font-bold text-foreground ${isHeld ? "" : "line-through"}`}>
                         {item.startTime}
                     </p>
                     <p className="text-xs text-muted-foreground">
@@ -98,6 +123,10 @@ export default function ScheduleCard({ item, state }: Props) {
                 <h3 className="mt-1 break-words font-bold text-foreground">
                     {course.title}
                 </h3>
+
+                {noticeText && (
+                    <p className="mt-1 break-words text-xs font-medium text-amber-800">{noticeText}</p>
+                )}
             </div>
 
             {/* Room */}
@@ -115,6 +144,15 @@ export default function ScheduleCard({ item, state }: Props) {
                     </span>
                 </p>
             </div>
+
+            {/* Cancelled or moved */}
+            {notice && (
+                <span
+                    className={`inline-flex w-fit shrink-0 items-center whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-bold ring-1 ring-inset ${notice.pill}`}
+                >
+                    {notice.label}
+                </span>
+            )}
 
             {/* State */}
             {stateStyle && (

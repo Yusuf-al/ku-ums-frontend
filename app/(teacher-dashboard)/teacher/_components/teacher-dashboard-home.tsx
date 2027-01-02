@@ -4,6 +4,7 @@ import { useTeacherAssignCourses, useTeacherClassSchedule, useTeacherProfile } f
 import { TeacherProfile } from "@/components/shared/teacherProfile/teacher-profile.types";
 import { ITeacherAssignedCoursesResponse } from "@/types/teacher.types";
 import { getTodayName, ITeacherClassScheduleResponse, useNow } from "@/lib/teacher-dashboard.utils";
+import { classesInNextDays } from "@/lib/class-changes";
 import { TeacherHero } from "./teacher-home/teacher-hero";
 import { TeacherStats } from "./teacher-home/teacher-stats";
 import { TeacherCoursesCard } from "./teacher-home/teacher-courses-card";
@@ -29,7 +30,9 @@ export function TeacherDashboardHome() {
   const profile = profileData?.data as TeacherProfile | undefined;
 
   const today = getTodayName(now);
-  const todayClassCount = schedules.filter((s) => s.day === today).length;
+  // Without cancelled classes, and with moved ones on their new day
+  const comingClasses = classesInNextDays(schedules, now);
+  const todayClassCount = comingClasses.filter((s) => s.day === today).length;
 
   return (
     <main className="space-y-7">
@@ -44,7 +47,7 @@ export function TeacherDashboardHome() {
 
       <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-3">
         <div className="space-y-6 xl:col-span-2">
-          <TeacherScheduleCard schedules={schedules} now={now} isLoading={scheduleLoading} />
+          <TeacherScheduleCard schedules={comingClasses} now={now} isLoading={scheduleLoading} />
           <TeacherCoursesCard courses={courses} isLoading={coursesLoading} isError={coursesError} onRetry={refetch} />
           <TeacherAssessmentQueue courses={courses} isLoading={coursesLoading} />
         </div>

@@ -1,5 +1,6 @@
 import {
   createExamScheduleApi,
+  deleteExamCalendarDayApi,
   deleteExamSessionApi,
   discardExamDraftsApi,
   generateExamRoutineApi,
@@ -192,6 +193,17 @@ export function useSaveExamCalendar() {
   return useMutation({
     mutationFn: saveExamCalendarApi,
     onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: EXAM_KEYS.calendar }),
+    retry: false,
+  })
+}
+
+export function useDeleteExamCalendarDay() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: deleteExamCalendarDayApi,
+    onSettled: () =>
       queryClient.invalidateQueries({ queryKey: EXAM_KEYS.calendar }),
     retry: false,
   })

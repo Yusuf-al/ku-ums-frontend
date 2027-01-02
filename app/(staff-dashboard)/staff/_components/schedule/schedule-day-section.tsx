@@ -1,17 +1,20 @@
 import { CalendarDays } from "lucide-react";
 import ScheduleCard from "./schedule-card";
 import { formatDayDate, formatDayTitle, getClassState, UpcomingDay } from "@/lib/schedule.utils";
+import { takesPlace, type DatedClass } from "@/lib/class-changes";
 import { ClassScheduleItem } from "@/types/schedule.types";
 
 
 
 interface Props {
     day: UpcomingDay;
-    classes: ClassScheduleItem[];
+    classes: DatedClass<ClassScheduleItem>[];
     now: Date;
 }
 
 export default function ScheduleDaySection({ day, classes, now }: Props) {
+    const heldCount = classes.filter(takesPlace).length;
+
     return (
         <section className="space-y-3">
             {/* Day heading */}
@@ -31,7 +34,7 @@ export default function ScheduleDaySection({ day, classes, now }: Props) {
                 </div>
 
                 <span className="ml-auto rounded-full bg-muted px-2.5 py-0.5 text-xs font-semibold text-muted-foreground">
-                    {classes.length} class{classes.length === 1 ? "" : "es"}
+                    {heldCount} class{heldCount === 1 ? "" : "es"}
                 </span>
             </div>
 
@@ -40,7 +43,7 @@ export default function ScheduleDaySection({ day, classes, now }: Props) {
                 <div className="space-y-3">
                     {classes.map((item) => (
                         <ScheduleCard
-                            key={item.id}
+                            key={`${item.id}-${item.notice ?? ""}`}
                             item={item}
                             state={day.isToday ? getClassState(item, now) : undefined}
                         />

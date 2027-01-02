@@ -30,6 +30,9 @@ const ICONS: Record<NotificationType, LucideIcon> = {
     REGISTRATION_APPROVED: CircleCheck,
     REGISTRATION_REJECTED: CircleX,
     STUDENT_ALERT: TriangleAlert,
+    CLASS_CANCELLED: CircleX,
+    CLASS_MOVED: CalendarClock,
+    CLASS_RESTORED: CircleCheck,
 };
 
 interface Props {

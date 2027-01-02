@@ -90,7 +90,7 @@ const navigation = [
         icon: School,
         children: [
             { label: "Create New Term", href: "/super-admin/dashboard/create-term", icon: CalendarPlus },
-            { label: "Exam Routine", href: "/super-admin/dashboard/exam-routine", icon: CalendarClock },
+            { label: "Exam Routine & Calendar", href: "/super-admin/dashboard/exam-routine", icon: CalendarClock },
             { label: "View Current Term", href: "/super-admin/dashboard/view-term", icon: PenBox },
             { label: "Result Publication", href: "/super-admin/dashboard/result-publication", icon: FileCheck2 },
         ],

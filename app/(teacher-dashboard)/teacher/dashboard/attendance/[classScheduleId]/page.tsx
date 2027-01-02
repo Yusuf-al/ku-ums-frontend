@@ -35,6 +35,7 @@ import type {
 import AttendanceStudentTable from "../../../_components/attendance/attendance-student-table";
 import AttendanceConfirmDialog from "../../../_components/attendance/attendance-confirm-dialog";
 import AttendanceSessionBanner from "../../../_components/attendance/attendance-session-banner";
+import { classesOnDate, takesPlace } from "@/lib/class-changes";
 import { ClassScheduleItem } from "@/types/schedule.types";
 import StudentAttendanceHistoryDialog from "../../../_components/attendance/student-attendance-history-dialog";
 import BackButton from "@/components/shared/BackButton";
@@ -79,8 +80,16 @@ export default function OfferedCourseAttendancePage() {
         isError: scheduleError,
     } = useClassScheduleById(classScheduleId);
 
-    const schedule: ClassScheduleItem | undefined =
+    const weeklyClass: ClassScheduleItem | undefined =
         scheduleResponse?.data;
+
+    // A moved class has another time and room today
+    const classesToday = weeklyClass
+        ? classesOnDate([weeklyClass], getLocalDate())
+        : [];
+    const todaysClass = classesToday.find(takesPlace);
+    const schedule: ClassScheduleItem | undefined =
+        todaysClass ?? weeklyClass;
 
     const offeredCourseId = schedule?.offeredCourse.id ?? "";
 
@@ -369,13 +378,7 @@ export default function OfferedCourseAttendancePage() {
         );
     }
 
-    const todayName = new Date()
-        .toLocaleDateString("en-US", {
-            weekday: "long",
-        })
-        .toUpperCase();
-
-    const isScheduledToday = schedule.day === todayName;
+    const isScheduledToday = Boolean(todaysClass);
 
     return (
         <div className="space-y-6">
@@ -388,6 +391,7 @@ export default function OfferedCourseAttendancePage() {
                 schedule={schedule}
                 totalStudents={totalStudents}
                 isScheduledToday={isScheduledToday}
+                isChangedToday={!isScheduledToday && classesToday.length > 0}
             />
 
             {/* Attendance check loading */}

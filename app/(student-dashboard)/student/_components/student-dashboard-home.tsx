@@ -2,7 +2,7 @@
 
 import { BookOpen, CalendarDays, ClipboardList, GraduationCap } from "lucide-react";
 
-import { useStudentAssessments, useStudentDailyAttendance, useStudentProfile, useStudentRegisterCourses } from "@/hooks/use-student";
+import { useStudentAssessments, useStudentClassSchedule, useStudentDailyAttendance, useStudentProfile, useStudentRegisterCourses } from "@/hooks/use-student";
 import type { IRegisteredCourse } from "@/types/course.types";
 
 import {
@@ -10,8 +10,11 @@ import {
   countTodayClasses,
   getActiveAssessments,
   getTodayClasses,
+  getZonedNow,
   totalCredits,
 } from "@/lib/student-dashboard.utils";
+import { classesOnDate, takesPlace } from "@/lib/class-changes";
+import type { ClassScheduleItem } from "@/types/schedule.types";
 import HeroSkeleton from "./profile/hero-skeleton";
 import ProfileHero, { StudentProfile } from "./profile/profile-hero";
 import StatCard from "./profile/stat-card";
@@ -49,7 +52,20 @@ export function StudentDashboardHome() {
     [averageAttendance],
   );
 
-  const todayClasses = getTodayClasses(courses, attendance, now);
+  // The weekly classes as they really are today: cancelled or moved ones included
+  const { data: scheduleData } = useStudentClassSchedule();
+  const schedules = asArray<ClassScheduleItem>(scheduleData?.data);
+  const todaySchedules = classesOnDate(schedules, getZonedNow(now).dateKey).filter(takesPlace);
+  const todayCourses = scheduleData
+    ? courses.map((course) => ({
+        ...course,
+        classSchedules: todaySchedules.filter(
+          (item) => item.offeredCourse.id === course.id
+        ) as unknown as IRegisteredCourse["classSchedules"],
+      }))
+    : courses;
+
+  const todayClasses = getTodayClasses(todayCourses, attendance, now);
   const remainingClasses = todayClasses.filter((item) => item.status !== "ENDED").length;
   const activeAssessments = getActiveAssessments(courses);
   const todayLabel = now.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "Asia/Dhaka" });
@@ -79,7 +95,7 @@ export function StudentDashboardHome() {
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <StatCard title="Registered Courses" value={pad(courses.length)} detail="Current academic term" icon={BookOpen} color="#00AEEF" tint="#E5F7FD" />
           <StatCard title="Total Credits" value={String(totalCredits(courses))} detail="Across registered courses" icon={GraduationCap} color="#7C6CE0" tint="#F0EDFF" />
-          <StatCard title="Classes Today" value={pad(countTodayClasses(courses, now))} detail={`${remainingClasses} still to come`} icon={CalendarDays} color="#159D78" tint="#E4F7EF" />
+          <StatCard title="Classes Today" value={pad(countTodayClasses(todayCourses, now))} detail={`${remainingClasses} still to come`} icon={CalendarDays} color="#159D78" tint="#E4F7EF" />
           <StatCard title="Active Assessments" value={pad(activeAssessments.length)} detail="Planned or in progress" icon={ClipboardList} color="#F58220" tint="#FFF0E2" />
         </div>
       </section>

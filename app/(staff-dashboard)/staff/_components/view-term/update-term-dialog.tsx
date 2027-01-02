@@ -97,16 +97,6 @@ export default function UpdateTermDialog({
         }
 
         if (
-            values.registrationStart &&
-            values.registrationStart < values.startDate
-        ) {
-            toast.error(
-                "Registration should not start before the term start date.",
-            );
-            return;
-        }
-
-        if (
             values.registrationEnd &&
             values.endDate &&
             values.registrationEnd > values.endDate

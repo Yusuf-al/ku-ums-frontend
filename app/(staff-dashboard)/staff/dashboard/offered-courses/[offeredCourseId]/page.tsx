@@ -1,41 +1,41 @@
-import { notFound } from "next/navigation";
+"use client";
 
-import { getofferedCourseApi } from "@/api/course.api";
-import OfferedCourseView from "../../../_components/offered-courses/offered-course-view";
+import { useParams } from "next/navigation";
+
+import ButtonLink from "@/components/shared/ButtonLink";
+import LoadingScreen from "@/components/shared/LoadingScreen";
+import { useSingleOfferedCourse } from "@/hooks/courses.hook";
 import { OfferedCourseDetails } from "@/types/course.types";
+import OfferedCourseView from "../../../_components/offered-courses/offered-course-view";
 
-interface PageProps {
-    params: Promise<{
-        offeredCourseId: string;
-    }>;
-}
+const BACK_HREF = "/staff/dashboard/offered-courses";
 
-export default async function OfferedCoursePage({ params }: PageProps) {
-    const { offeredCourseId } = await params;
+// Loaded in the browser: only the browser has the login cookie that the backend asks for
+export default function OfferedCoursePage() {
+    const { offeredCourseId } = useParams<{ offeredCourseId: string }>();
+    const { data, isPending, error } = useSingleOfferedCourse(offeredCourseId);
 
-    if (!offeredCourseId) {
-        notFound();
-    }
+    const offeredCourse: OfferedCourseDetails | undefined = data?.data;
 
-    let offeredCourse: OfferedCourseDetails | undefined;
-
-    try {
-        const response = await getofferedCourseApi(offeredCourseId);
-
-        offeredCourse = response.data;
-    } catch (error) {
-        console.error("Failed to load offered course:", error);
-        throw error;
+    if (isPending) {
+        return <LoadingScreen inline message="Loading the offered course..." />;
     }
 
     if (!offeredCourse?.id) {
-        notFound();
+        return (
+            <div className="flex min-h-72 flex-col items-center justify-center gap-4 text-center">
+                <p className="text-sm text-muted-foreground">
+                    {error?.message || "The offered course could not be loaded."}
+                </p>
+                <ButtonLink href={BACK_HREF}>Back to offered courses</ButtonLink>
+            </div>
+        );
     }
 
     return (
         <OfferedCourseView
             offeredCourse={offeredCourse}
-            backHref="/staff/dashboard/offered-courses"
+            backHref={BACK_HREF}
             backLabel="Back to offered courses"
         />
     );

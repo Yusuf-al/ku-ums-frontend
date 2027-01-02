@@ -8,12 +8,14 @@ import {
   sendVerificationOTPApi,
   verifyEmailApi,
 } from "@/api/auth.api"
-import { reconnectChatSocket } from "@/lib/chat.socket"
+import { closeChatSocket, reconnectChatSocket } from "@/lib/chat.socket"
 import { useMutation } from "@tanstack/react-query"
 
 export function useLogin() {
   return useMutation({
     mutationFn: LoginApi,
+    // The last session may have ended without a logout
+    onSuccess: closeChatSocket,
   })
 }
 
@@ -38,6 +40,8 @@ export function useResendOtp() {
 export function useLogout() {
   return useMutation({
     mutationFn: LogOutApi,
+    // Also when the server could not be reached
+    onSettled: closeChatSocket,
   })
 }
 

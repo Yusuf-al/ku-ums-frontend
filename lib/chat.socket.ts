@@ -35,6 +35,15 @@ export function reconnectChatSocket() {
 }
 
 /**
+ * For logout and login. The server knows a connection by the user who opened it,
+ * so the next user must not get the old one.
+ */
+export function closeChatSocket() {
+  socket?.disconnect()
+  socket = null
+}
+
+/**
  * Emits an event and resolves with the `data` of the server acknowledgement.
  *
  * The backend replies with an envelope: { success, data } or { success, message }.

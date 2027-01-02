@@ -46,7 +46,7 @@ export default function StudentQuizSummaryPage() {
     const quizId = params.quizId;
 
     const router = useRouter();
-    const { data, isPending, isError, refetch } = useStudentQuiz(quizId);
+    const { data, isPending, isError, error, refetch } = useStudentQuiz(quizId);
 
     // Starting the attempt (hooks must stay above the early returns below)
     const startAttempt = useStartQuizAttempt();
@@ -138,7 +138,8 @@ export default function StudentQuizSummaryPage() {
                 </h1>
 
                 <p className="mt-2 max-w-md text-sm text-red-600">
-                    We could not retrieve the quiz details. Please try again.
+                    {error?.message ||
+                        "We could not retrieve the quiz details. Please try again."}
                 </p>
 
                 <Button

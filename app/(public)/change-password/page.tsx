@@ -24,6 +24,7 @@ import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import { useChangePassword } from "@/hooks/user.hook";
 import { LogOutApi } from "@/api/auth.api";
+import { closeChatSocket } from "@/lib/chat.socket";
 
 import { useQueryClient } from "@tanstack/react-query"
 import { changePasswordValidationSchema } from "./password.validation";
@@ -63,6 +64,7 @@ function ChangePasswordPage() {
                 toast.success("Password changed successfully! Please login again.");
 
                 queryClient.setQueryData(["auth-user"], null);
+                closeChatSocket();
                 await LogOutApi();
 
                 router.replace("/login");

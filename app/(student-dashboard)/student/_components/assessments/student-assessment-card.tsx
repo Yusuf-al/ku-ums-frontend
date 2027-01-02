@@ -99,9 +99,9 @@ export default function AssessmentCard({
 
 
     const handleAttemptQuiz = () => {
-        if (!isAvailable) return;
+        if (!isAvailable || !assessment.quiz) return;
 
-        router.push(`/quiz-portal/${assessment.id}`);
+        router.push(`/quiz-portal/${assessment.quiz.id}`);
     };
 
     return (

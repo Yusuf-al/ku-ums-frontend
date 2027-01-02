@@ -155,7 +155,7 @@ export default function StudentsPage() {
                             className="mb-4 flex items-center gap-1.5 text-xs text-muted-foreground"
                         >
                             <Link
-                                href="/staff"
+                                href="/staff/dashboard"
                                 className="transition-colors hover:text-primary"
                             >
                                 Staff Portal

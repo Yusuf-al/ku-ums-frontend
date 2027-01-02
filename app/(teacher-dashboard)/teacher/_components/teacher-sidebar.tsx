@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   LayoutDashboard, BookOpen, CalendarDays, FileCheck,
-  Users, Megaphone, Settings, CircleHelp, GraduationCap, X, MessagesSquare, UserRound, UsersRound, Building2, ClipboardCheck,
+  Users, Megaphone, Settings, GraduationCap, X, MessagesSquare, UserRound, UsersRound, Building2, ClipboardCheck,
 } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { useTeacherChatCourses } from "@/hooks/teacher-chat.hooks";
@@ -64,7 +64,7 @@ export function TeacherSidebar({
           }`}
       >
         <div className="flex items-center justify-between px-5 py-5">
-          <Link href="/teacher" className="flex items-center gap-3" onClick={onClose}>
+          <Link href="/teacher/dashboard" className="flex items-center gap-3" onClick={onClose}>
             <img
               src="/ku-logo.png"
               alt="Khulna University"
@@ -125,15 +125,6 @@ export function TeacherSidebar({
               </Link>
             );
           })}
-          <Separator className="my-4" />
-          <Link
-            href="/teacher/help"
-            onClick={onClose}
-            className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-muted-foreground hover:bg-muted/50"
-          >
-            <CircleHelp size={19} />
-            Help &amp; Support
-          </Link>
         </nav>
 
         <div className="m-3 rounded-xl bg-secondary p-4">

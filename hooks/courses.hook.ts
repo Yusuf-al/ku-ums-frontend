@@ -13,7 +13,9 @@ import {
   updateCourseStatusApi,
   updateOfferedCourseApi,
 } from "@/api/course.api"
+import type { IOfferedCourse } from "@/types/offered-course.types"
 import {
+  ICourse,
   ICourseQuery,
   ICreateCourseAssessment,
   IOfferedCourseFilters,
@@ -138,6 +140,52 @@ export function useOfferedCourses(
     queryFn: () => getOfferedCoursesApi(query),
     placeholderData: (previousData) => previousData,
     enabled: options?.enabled ?? true,
+  })
+}
+
+/** The backend sends at most 100 rows at a time, and some lists need every one */
+async function loadAllPages<T>(
+  loadPage: (
+    page: number
+  ) => Promise<{ data?: T[]; meta?: { totalPages?: number } }>
+) {
+  const first = await loadPage(1)
+  const rest = await Promise.all(
+    Array.from({ length: (first.meta?.totalPages ?? 1) - 1 }, (_, i) =>
+      loadPage(i + 2)
+    )
+  )
+  return [first, ...rest].flatMap((response) => response.data ?? [])
+}
+
+export function useAllActiveCourses(options: { enabled: boolean }) {
+  return useQuery({
+    queryKey: [...COURSE_KEYS.courses, "every-active"],
+    queryFn: () =>
+      loadAllPages<ICourse>((page) =>
+        getAllCoursesApi({
+          status: "ACTIVE",
+          sortBy: "courseCode",
+          sortOrder: "asc",
+          page,
+          limit: 100,
+        })
+      ),
+    ...options,
+  })
+}
+
+export function useAllOfferedCourses(
+  filters: IOfferedCourseFilters,
+  options: { enabled: boolean }
+) {
+  return useQuery({
+    queryKey: [...COURSE_KEYS.offeredCourses, "every", filters],
+    queryFn: () =>
+      loadAllPages<IOfferedCourse>((page) =>
+        getOfferedCoursesApi({ ...filters, page, limit: 100 })
+      ),
+    ...options,
   })
 }
 

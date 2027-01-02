@@ -41,7 +41,8 @@ export function useCreateQuiz(offeredCourseId: string, assessmentId: string) {
       toast.success("Quiz created")
       qc.invalidateQueries({ queryKey: assessmentKey(assessmentId) })
     },
-    onError: () => toast.error("Failed to create quiz"),
+    onError: (error: Error) =>
+      toast.error(error.message || "Failed to create quiz"),
   })
 }
 
@@ -54,7 +55,8 @@ export function useUpdateQuiz(quizId: string, assessmentId: string) {
       qc.invalidateQueries({ queryKey: ["quiz", quizId] })
       qc.invalidateQueries({ queryKey: assessmentKey(assessmentId) })
     },
-    onError: () => toast.error("Failed to update quiz"),
+    onError: (error: Error) =>
+      toast.error(error.message || "Failed to update quiz"),
   })
 }
 
@@ -122,7 +124,8 @@ export function useUpdateQuizQuestion(quizId: string) {
       toast.success("Question updated")
       qc.invalidateQueries({ queryKey: ["quiz", quizId] })
     },
-    onError: () => toast.error("Failed to update question"),
+    onError: (error: Error) =>
+      toast.error(error.message || "Failed to update question"),
   })
 }
 

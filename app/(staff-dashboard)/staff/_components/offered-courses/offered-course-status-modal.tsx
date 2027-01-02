@@ -23,14 +23,16 @@ const STATUS_LABEL: Record<string, string> = Object.fromEntries(
 interface MultipleOfferedCourseStatusModalProps {
     open: boolean;
     onClose: () => void;
-    /** The offered courses currently loaded on the page (already filtered). */
+    /** Every offered course of the page's filters. */
     offeredCourses: IOfferedCourse[];
+    isLoading: boolean;
 }
 
 export function MultipleOfferedCourseStatusModal({
     open,
     onClose,
     offeredCourses,
+    isLoading,
 }: MultipleOfferedCourseStatusModalProps) {
     const [selected, setSelected] = useState<Set<string>>(new Set());
     const [status, setStatus] = useState<OfferedCourseStatus>("OPEN");
@@ -195,7 +197,9 @@ export function MultipleOfferedCourseStatusModal({
                     <div className="max-h-[360px] overflow-y-auto rounded-lg border">
                         {visible.length === 0 ? (
                             <p className="p-6 text-center text-sm text-muted-foreground">
-                                No offered courses found.
+                                {isLoading
+                                    ? "Loading offered courses..."
+                                    : "No offered courses found."}
                             </p>
                         ) : (
                             <ul className="divide-y">

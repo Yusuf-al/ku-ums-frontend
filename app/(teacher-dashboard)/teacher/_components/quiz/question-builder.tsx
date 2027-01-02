@@ -22,7 +22,15 @@ const isPristine = (d: DraftQuestion[]) =>
     !d[0].questionText.trim() &&
     d[0].options.every((o) => !o.optionText.trim());
 
-export default function QuestionBuilder({ quizId }: { quizId: string }) {
+interface Props {
+    quizId: string;
+    /** Position of the last saved question: the new ones come after it */
+    lastOrder?: number;
+    /** With saved questions above, the builder can be closed again */
+    onDone?: () => void;
+}
+
+export default function QuestionBuilder({ quizId, lastOrder = 0, onDone }: Props) {
     const [drafts, setDrafts] = useState<DraftQuestion[]>([newQuestion()]);
     const [error, setError] = useState<string | null>(null);
     const [imported, setImported] = useState({ ai: 0, json: 0 });
@@ -57,8 +65,13 @@ export default function QuestionBuilder({ quizId }: { quizId: string }) {
     // Step 2: only runs after the teacher confirms in the modal
     const handleConfirm = () => {
         mutate(
-            drafts.map((q, i) => toPayload(q, i + 1)),
-            { onSuccess: () => setConfirmOpen(false) },
+            drafts.map((q, i) => toPayload(q, lastOrder + i + 1)),
+            {
+                onSuccess: () => {
+                    setConfirmOpen(false);
+                    onDone?.();
+                },
+            },
         );
     };
 
@@ -132,7 +145,17 @@ export default function QuestionBuilder({ quizId }: { quizId: string }) {
                 </p>
             )}
 
-            <div className="flex justify-end">
+            <div className="flex justify-end gap-2">
+                {onDone && (
+                    <Button
+                        type="button"
+                        variant="outline"
+                        onClick={onDone}
+                        isDisabled={isPending}
+                    >
+                        Cancel
+                    </Button>
+                )}
                 <Button
                     type="button"
                     onClick={handleSubmit}

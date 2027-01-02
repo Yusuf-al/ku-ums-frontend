@@ -341,6 +341,8 @@ import { GoogleGenAI } from "@google/genai"
 import mammoth from "mammoth"
 import { NextRequest, NextResponse } from "next/server"
 
+import { apiBase } from "@/lib/env"
+
 export const runtime = "nodejs"
 
 const ai = new GoogleGenAI({
@@ -501,8 +503,30 @@ function getErrorMessage(error: unknown): string {
   return "AI extraction failed. Please try again."
 }
 
+/** Every call costs Gemini quota, so only teachers may use it */
+async function isTeacher(request: NextRequest) {
+  const authorization = request.headers.get("authorization")
+  if (!authorization?.startsWith("Bearer ")) return false
+
+  const response = await fetch(`${apiBase()}/user/user-data`, {
+    headers: { Authorization: authorization },
+    cache: "no-store",
+  })
+  if (!response.ok) return false
+
+  const body = await response.json()
+  return body?.data?.role === "TEACHER"
+}
+
 export async function POST(request: NextRequest) {
   try {
+    if (!(await isTeacher(request))) {
+      return NextResponse.json(
+        { message: "Log in as a teacher to read questions from a file." },
+        { status: 401 }
+      )
+    }
+
     if (!process.env.GEMINI_API_KEY) {
       return NextResponse.json(
         { message: "AI extraction is not configured." },

@@ -111,7 +111,10 @@ export default function AssignInstructorsDialog({
             router.refresh(); // re-fetch the server component with the new instructors
         } catch (error) {
             console.error("Assign instructors error:", error);
-            toast.error("Failed to add instructors.");
+            toast.error(
+                (error instanceof Error && error.message) ||
+                "Failed to add instructors."
+            );
         }
     };
 

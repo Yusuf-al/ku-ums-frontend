@@ -64,7 +64,10 @@ export default function AssessmentSection({
             toast.success("Assessment deleted successfully");
             setDeleteAssessmentId(null);
         } catch (error) {
-            toast.error("Failed to delete assessment");
+            toast.error(
+                (error instanceof Error && error.message) ||
+                "Failed to delete assessment"
+            );
         }
     };
 

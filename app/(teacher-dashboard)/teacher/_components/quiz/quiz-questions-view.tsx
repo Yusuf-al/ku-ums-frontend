@@ -1,17 +1,20 @@
 "use client";
 
+import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { AlertCircle, ListChecks } from "lucide-react";
+import { AlertCircle, ListChecks, Plus } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { useQuizWithQuestions } from "@/hooks/quiz.hook";
 
+import { EditQuizDialog } from "./create-quiz-dialog";
 import QuestionBuilder from "./question-builder";
 import QuestionCard from "./question-card";
 import BackButton from "@/components/shared/BackButton";
 
 export default function QuizQuestionsView({ quizId }: { quizId: string }) {
     const router = useRouter();
+    const [isAdding, setIsAdding] = useState(false);
     const { data, isPending, isError, refetch } = useQuizWithQuestions(quizId);
 
     const quiz = data?.data;
@@ -42,6 +45,7 @@ export default function QuizQuestionsView({ quizId }: { quizId: string }) {
                         </div>
                     </div>
 
+                    {quiz && isDraft && <EditQuizDialog quiz={quiz} />}
                 </div>
 
                 {/* Loading */}
@@ -109,6 +113,20 @@ export default function QuizQuestionsView({ quizId }: { quizId: string }) {
                                         />
                                     ))}
                                 </div>
+
+                                {isDraft &&
+                                    (isAdding ? (
+                                        <QuestionBuilder
+                                            quizId={quizId}
+                                            lastOrder={questions[questions.length - 1].displayOrder}
+                                            onDone={() => setIsAdding(false)}
+                                        />
+                                    ) : (
+                                        <Button variant="outline" onClick={() => setIsAdding(true)}>
+                                            <Plus />
+                                            Add more questions
+                                        </Button>
+                                    ))}
                             </>
                         )}
                     </>

@@ -27,10 +27,16 @@ export const createCourseValidationSchema = z.object({
     }, "Credit must be greater than 0")
     .refine((value) => Number(value) <= 99.99, "Credit cannot exceed 99.99")
     .refine(
-      (value) => Number.isInteger(Number(value) * 100),
+      (value) => {
+        // 1.1 * 100 is 110.00000000000001
+        const hundredths = Number(value) * 100
+        return Math.abs(hundredths - Math.round(hundredths)) < 1e-6
+      },
       "Credit can have at most 2 decimal places"
     )
     .transform(Number),
+
+  type: z.enum(["Theory", "Lab"]),
 
   status: z.enum(["ACTIVE", "ARCHIVED", "INACTIVE"]),
 })

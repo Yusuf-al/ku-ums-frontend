@@ -21,7 +21,7 @@ import {
     useStartQuizAttempt,
     useStudentQuiz,
 } from "@/hooks/quiz-attempt.hooks";
-import { formatDate } from "@/lib/formateDate";
+import { formatDateTime } from "@/lib/formateDate";
 import BackButton from "@/components/shared/BackButton";
 
 
@@ -256,7 +256,7 @@ export default function StudentQuizSummaryPage() {
                                 Starts At
                             </p>
                             <p className="mt-2 text-sm font-semibold text-foreground">
-                                {formatDate(quiz.startAt)}
+                                {formatDateTime(quiz.startAt)}
                             </p>
                         </div>
 
@@ -265,7 +265,7 @@ export default function StudentQuizSummaryPage() {
                                 Ends At
                             </p>
                             <p className="mt-2 text-sm font-semibold text-foreground">
-                                {formatDate(quiz.endAt)}
+                                {formatDateTime(quiz.endAt)}
                             </p>
                         </div>
                     </div>

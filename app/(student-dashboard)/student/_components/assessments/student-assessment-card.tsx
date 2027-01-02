@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button";
 import { IStudentAssessment } from "@/types/assesment.types";
 import { getSectionLabel } from "@/lib/assesment.utils";
 import { formatLabel } from "@/lib/teacher-dashboard.utils";
-import { formatDate } from "@/lib/formateDate";
+import { formatDateTime } from "@/lib/formateDate";
 
 // --------------------------------------------------
 // Styles
@@ -77,19 +77,21 @@ export default function AssessmentCard({
         currentTime !== null &&
         hasValidSchedule &&
         currentTime >= startTime &&
-        currentTime <= endTime;
+        currentTime <= endTime &&
+        assessment.quiz?.status !== "CLOSED";
 
     const isUpcoming =
         isQuiz &&
         currentTime !== null &&
         hasValidSchedule &&
-        currentTime < startTime;
+        currentTime < startTime &&
+        assessment.quiz?.status !== "CLOSED";
 
     const isClosed =
         isQuiz &&
         currentTime !== null &&
         hasValidSchedule &&
-        currentTime > endTime;
+        (currentTime > endTime || assessment.quiz?.status === "CLOSED");
 
 
     const course = assessment.offeredCourse?.course;
@@ -213,12 +215,12 @@ export default function AssessmentCard({
                             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
                                 <span className="flex items-center gap-1">
                                     <CalendarDays size={13} />
-                                    {formatDate(startAt)}
+                                    {startAt ? formatDateTime(startAt) : "Not set"}
                                 </span>
 
                                 <span className="flex items-center gap-1">
                                     <Clock3 size={13} />
-                                    {formatDate(endAt)}
+                                    {endAt ? formatDateTime(endAt) : "Not set"}
                                 </span>
                             </div>
 

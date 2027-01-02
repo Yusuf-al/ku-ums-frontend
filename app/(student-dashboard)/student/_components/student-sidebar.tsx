@@ -7,7 +7,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   LayoutDashboard, BookOpen, CalendarDays, ClipboardCheck, GraduationCap,
-  FileText, Megaphone, Settings, CircleHelp, X, ChevronDown, MessagesSquare,
+  FileText, Megaphone, Settings, X, ChevronDown, MessagesSquare,
   ClipboardPenLineIcon, CalendarClock, UserRound, Building2,
 } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
@@ -115,7 +115,7 @@ export function StudentSidebar({ open, onClose }: { open: boolean; onClose: () =
     <>
       {open && <button aria-label="Close navigation overlay" onClick={onClose} className="fixed inset-0 z-40 bg-slate-950/40 lg:hidden" />}
       <aside className={`fixed inset-y-0 left-0 z-50 flex w-[260px] flex-col border-r border-border bg-card transition-transform duration-300 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${open ? "translate-x-0" : "-translate-x-full"}`}>
-        <Link href="/student" onClick={onClose} className="flex items-center gap-3 px-5 py-5">
+        <Link href="/student/dashboard" onClick={onClose} className="flex items-center gap-3 px-5 py-5">
           <img src="/ku-logo.png" alt="Khulna University" className="h-12 w-10 object-contain" />
           <span>
             <span className="block text-sm font-bold leading-tight text-foreground">Khulna University</span>
@@ -136,8 +136,6 @@ export function StudentSidebar({ open, onClose }: { open: boolean; onClose: () =
               <Icon size={19} /><span className="flex-1">{label}</span>{active && <span className="h-5 w-1 rounded-full bg-brand" />}
             </Link>;
           })}
-          <Separator className="my-4" />
-          <Link href="/student/help" onClick={onClose} className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-muted-foreground hover:bg-muted/50"><CircleHelp size={19} />Help &amp; Support</Link>
         </nav>
         <div className="m-3 rounded-xl bg-secondary p-4">
           <div className="flex items-center gap-2"><div className="rounded-lg bg-card p-2 text-primary"><GraduationCap size={20} /></div><div><p className="text-xs font-semibold text-foreground">Academic support</p><p className="mt-1 text-[10px] text-muted-foreground">Student services center</p></div></div>

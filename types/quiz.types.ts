@@ -18,11 +18,11 @@ export interface Quiz {
 
 export interface QuizPayload {
   title: string
-  description?: string
-  instructions?: string
+  description?: string | null
+  instructions?: string | null
   startAt: string // ISO string
   endAt: string // ISO string
-  durationMinutes?: number
+  durationMinutes?: number | null
   shuffleQuestions: boolean
   shuffleOptions: boolean
 }

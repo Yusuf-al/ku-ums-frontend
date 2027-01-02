@@ -17,7 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { IStudentAssessment } from "@/types/assesment.types";
 import { getSectionLabel } from "@/lib/assesment.utils";
-import { formatDate } from "@/lib/formateDate";
+import { formatDateTime } from "@/lib/formateDate";
 import { useStudentAssessments } from "@/hooks/use-student";
 import ButtonLink from "@/components/shared/ButtonLink";
 import { formatStatus } from "@/lib/formatStatus";
@@ -42,7 +42,12 @@ function getQuizAvailability(
     now: number,
 ) {
     if (!quiz) {
-        return "Schedule unavailable";
+        // The teacher has not published it yet
+        return "Not ready yet";
+    }
+
+    if (quiz.status === "CLOSED") {
+        return "Closed";
     }
 
     const startAt = new Date(quiz.startAt).getTime();
@@ -151,11 +156,11 @@ function QuizCard({
                         <div className="space-y-1 text-xs text-muted-foreground">
                             <p>
                                 <span className="font-medium text-foreground">Starts:</span>{" "}
-                                {formatDate(quiz.startAt)}
+                                {formatDateTime(quiz.startAt)}
                             </p>
                             <p>
                                 <span className="font-medium text-foreground">Ends:</span>{" "}
-                                {formatDate(quiz.endAt)}
+                                {formatDateTime(quiz.endAt)}
                             </p>
                         </div>
                     )}

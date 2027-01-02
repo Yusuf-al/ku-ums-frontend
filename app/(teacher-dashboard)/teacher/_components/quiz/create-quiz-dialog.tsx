@@ -1,17 +1,29 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Plus, X } from "lucide-react";
+import { Pencil, Plus, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { useCreateQuiz } from "@/hooks/quiz.hook";
+import { useCreateQuiz, useUpdateQuiz } from "@/hooks/quiz.hook";
+import type { Quiz } from "@/types/quiz.types";
 
-interface Props {
+interface CreateProps {
     offeredCourseId: string;
     assessmentId: string;
 }
 
-const initial = {
+interface DialogProps {
+    label: string;
+    saveLabel: string;
+    hint: string;
+    icon: React.ReactNode;
+    variant?: "default" | "outline";
+    initial: QuizForm;
+    isPending: boolean;
+    onSave: (values: QuizValues, close: () => void) => void;
+}
+
+const emptyForm = {
     title: "",
     description: "",
     instructions: "",
@@ -22,23 +34,99 @@ const initial = {
     shuffleOptions: false,
 };
 
+type QuizForm = typeof emptyForm;
+
+interface QuizValues {
+    title: string;
+    description: string | null;
+    instructions: string | null;
+    startAt: string;
+    endAt: string;
+    durationMinutes: number | null;
+    shuffleQuestions: boolean;
+    shuffleOptions: boolean;
+}
+
+/** ISO time -> value of a datetime-local input, in the time of this computer */
+const toLocalInput = (iso: string) => {
+    const date = new Date(iso);
+    return new Date(date.getTime() - date.getTimezoneOffset() * 60_000)
+        .toISOString()
+        .slice(0, 16);
+};
+
+const formFromQuiz = (quiz: Quiz): QuizForm => ({
+    title: quiz.title,
+    description: quiz.description ?? "",
+    instructions: quiz.instructions ?? "",
+    startAt: toLocalInput(quiz.startAt),
+    endAt: toLocalInput(quiz.endAt),
+    durationMinutes: quiz.durationMinutes ? String(quiz.durationMinutes) : "",
+    shuffleQuestions: quiz.shuffleQuestions,
+    shuffleOptions: quiz.shuffleOptions,
+});
+
 const inputClass =
     "w-full rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/20";
 
 export default function CreateQuizDialog({
     offeredCourseId,
     assessmentId,
-}: Props) {
+}: CreateProps) {
+    const { mutate, isPending } = useCreateQuiz(offeredCourseId, assessmentId);
+
+    return (
+        <QuizDialog
+            label="Create quiz"
+            saveLabel="Create quiz"
+            hint="Set up the quiz details. You can add questions after creating it."
+            icon={<Plus />}
+            initial={emptyForm}
+            isPending={isPending}
+            onSave={(values, close) => mutate(values, { onSuccess: close })}
+        />
+    );
+}
+
+/** Only for drafts: the backend refuses changes once the quiz is published */
+export function EditQuizDialog({ quiz }: { quiz: Quiz }) {
+    const { mutate, isPending } = useUpdateQuiz(quiz.id, quiz.assessmentId);
+
+    return (
+        <QuizDialog
+            label="Edit quiz"
+            saveLabel="Save changes"
+            hint="Change the title, times and settings. This is possible until you publish the quiz."
+            icon={<Pencil />}
+            variant="outline"
+            initial={formFromQuiz(quiz)}
+            isPending={isPending}
+            onSave={(values, close) => mutate(values, { onSuccess: close })}
+        />
+    );
+}
+
+function QuizDialog({
+    label,
+    saveLabel,
+    hint,
+    icon,
+    variant = "default",
+    initial,
+    isPending,
+    onSave,
+}: DialogProps) {
     const [open, setOpen] = useState(false);
     const [form, setForm] = useState(initial);
     const [error, setError] = useState<string | null>(null);
 
-    const { mutate, isPending } = useCreateQuiz(offeredCourseId, assessmentId);
+    const openDialog = () => {
+        setForm(initial);
+        setError(null);
+        setOpen(true);
+    };
 
-    const set = <K extends keyof typeof initial>(
-        key: K,
-        value: (typeof initial)[K],
-    ) => setForm((f) => ({ ...f, [key]: value }));
+    const set = <K extends keyof QuizForm>(key: K, value: QuizForm[K]) => setForm((f) => ({ ...f, [key]: value }));
 
     // Close on Escape + lock body scroll while open
     useEffect(() => {
@@ -67,33 +155,28 @@ export default function CreateQuizDialog({
         const end = new Date(form.endAt);
         if (end <= start) return setError("End time must be after start time");
 
-        mutate(
+        onSave(
             {
                 title: form.title.trim(),
-                description: form.description.trim() || undefined,
-                instructions: form.instructions.trim() || undefined,
+                description: form.description.trim() || null,
+                instructions: form.instructions.trim() || null,
                 startAt: start.toISOString(),
                 endAt: end.toISOString(),
                 durationMinutes: form.durationMinutes
                     ? Number(form.durationMinutes)
-                    : undefined,
+                    : null,
                 shuffleQuestions: form.shuffleQuestions,
                 shuffleOptions: form.shuffleOptions,
             },
-            {
-                onSuccess: () => {
-                    setOpen(false);
-                    setForm(initial);
-                },
-            },
+            () => setOpen(false),
         );
     };
 
     return (
         <>
-            <Button  onClick={() => setOpen(true)}>
-                <Plus />
-                Create quiz
+            <Button variant={variant} onClick={openDialog}>
+                {icon}
+                {label}
             </Button>
 
             {open && (
@@ -115,11 +198,10 @@ export default function CreateQuizDialog({
                                     id="create-quiz-title"
                                     className="text-lg font-bold text-foreground"
                                 >
-                                    Create quiz
+                                    {label}
                                 </h2>
                                 <p className="text-sm text-muted-foreground">
-                                    Set up the quiz details. You can add questions after creating
-                                    it.
+                                    {hint}
                                 </p>
                             </div>
                             <Button variant="ghost" size="icon-sm"
@@ -248,7 +330,7 @@ export default function CreateQuizDialog({
                                     Cancel
                                 </Button>
                                 <Button type="submit" isDisabled={isPending}>
-                                    {isPending ? "Creating..." : "Create quiz"}
+                                    {isPending ? "Saving..." : saveLabel}
                                 </Button>
                             </div>
                         </form>

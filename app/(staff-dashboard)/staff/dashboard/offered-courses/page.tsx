@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { BookOpen, ListChecks, RefreshCw } from "lucide-react";
 
-import { useOfferedCourses } from "@/hooks/courses.hook";
+import { useAllOfferedCourses, useOfferedCourses } from "@/hooks/courses.hook";
 import { useQueryFilter } from "@/hooks/queries.hook";
 import { useAuth } from "@/context/auth.context";
 
@@ -28,6 +28,8 @@ const academicTermOptions = ["1st Term", "2nd Term", "Short Term"].map((v) => ({
     value: v,
     label: v,
 }));
+
+const NO_COURSES: IOfferedCourse[] = [];
 
 export default function OfferedCoursesPage() {
     const { getQuery } = useQueryFilter();
@@ -67,6 +69,13 @@ export default function OfferedCoursesPage() {
         refetch,
         isRefetching,
     } = useOfferedCourses(query, { enabled: !isAuthPending }); // wait for the user so we never fetch unfiltered first
+
+    // The status dialog lists every course of these filters, not only this page
+    const { data: allOfferedCourses = NO_COURSES, isLoading: isLoadingAll } =
+        useAllOfferedCourses(
+            { academicYear, academicTerm, disciplineId: staffDisciplineId },
+            { enabled: bulkOpen },
+        );
 
     const offeredCourses: IOfferedCourse[] = offeredCoursesResponse?.data ?? [];
     const total: number = offeredCoursesResponse?.meta?.total ?? 0;
@@ -219,7 +228,8 @@ export default function OfferedCoursesPage() {
             <MultipleOfferedCourseStatusModal
                 open={bulkOpen}
                 onClose={() => setBulkOpen(false)}
-                offeredCourses={offeredCourses}
+                offeredCourses={allOfferedCourses}
+                isLoading={isLoadingAll}
             />
         </div>
     );

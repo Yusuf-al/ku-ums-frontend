@@ -6,7 +6,7 @@ import type { Quiz } from "@/types/quiz.types";
 import { Button } from "@/components/ui/button";
 import { useCloseQuiz, usePublishQuiz } from "@/hooks/quiz.hook";
 
-import CreateQuizDialog from "./create-quiz-dialog";
+import CreateQuizDialog, { EditQuizDialog } from "./create-quiz-dialog";
 import ButtonLink from "@/components/shared/ButtonLink";
 import { formatStatus } from "@/lib/formatStatus";
 
@@ -62,15 +62,17 @@ function QuizActions({
     const close = useCloseQuiz(quiz.id, assessmentId);
 
     return (
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
             <span
                 className={`rounded-full px-2.5 py-1 text-xs font-medium ${statusStyle[quiz.status]}`}
             >
                 {formatStatus(quiz.status)}
             </span>
 
-            <ButtonLink href={`/teacher/dashboard/quiz/${quiz.id}/questions`} variant="outline"><ListPlus />Create questions
+            <ButtonLink href={`/teacher/dashboard/quiz/${quiz.id}/questions`} variant="outline"><ListPlus />{quiz.status === "DRAFT" ? "Questions" : "View questions"}
                 </ButtonLink>
+
+            {quiz.status === "DRAFT" && <EditQuizDialog quiz={quiz} />}
 
             {quiz.status === "DRAFT" && (
                 <Button

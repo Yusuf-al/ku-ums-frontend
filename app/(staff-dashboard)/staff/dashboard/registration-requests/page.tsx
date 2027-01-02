@@ -26,9 +26,9 @@ export const REGISTRATION_STATUS_OPTIONS = [
 ];
 
 export const TERM_OPTIONS = [
-    { value: "FIRST", label: "1st Term" },
-    { value: "SECOND", label: "2nd Term" },
-    { value: "THIRD", label: "3rd Term" },
+    { value: "1st Term", label: "1st Term" },
+    { value: "2nd Term", label: "2nd Term" },
+    { value: "Short Term", label: "Short Term" },
 ];
 
 export const YEAR_OPTIONS = [

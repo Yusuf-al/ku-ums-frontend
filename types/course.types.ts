@@ -13,6 +13,7 @@ export interface ICourse {
   title: string
   description: string | null
   credit: string | number
+  type?: string | null
   /** Offered in the current active term. Worked out by the backend */
   isOffered: boolean
   status: CourseStatus

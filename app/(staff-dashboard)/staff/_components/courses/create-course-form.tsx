@@ -49,6 +49,7 @@ export default function CreateCourseForm() {
             description: "",
             credit: "",
             disciplineId: "",
+            type: "Theory",
             status: "ACTIVE",
         },
 
@@ -92,6 +93,7 @@ export default function CreateCourseForm() {
                 : pendingCourse.disciplineId
             }`,
             `Credit: ${pendingCourse.credit}`,
+            `Type: ${pendingCourse.type}`,
             `Description: ${pendingCourse.description || "Not provided"}`,
             `Status: ${pendingCourse.status}`,
         ].join(" | ")
@@ -232,6 +234,30 @@ export default function CreateCourseForm() {
                         }}
                     </form.Field>
 
+                    {/* Type */}
+                    <form.Field name="type">
+                        {(field) => (
+                            <Field className="gap-2 sm:col-span-2">
+                                <FieldLabel htmlFor={field.name}>Course Type</FieldLabel>
+
+                                <select
+                                    id={field.name}
+                                    value={field.state.value}
+                                    onChange={(event) => field.handleChange(event.target.value)}
+                                    className="flex h-10 w-full rounded-lg border border-input bg-background px-3 text-sm"
+                                >
+                                    <option value="Theory">Theory</option>
+                                    <option value="Lab">Lab</option>
+                                </select>
+
+                                <p className="text-xs text-muted-foreground">
+                                    A lab gets one long weekly class in a lab room in the
+                                    one-click class schedule.
+                                </p>
+                            </Field>
+                        )}
+                    </form.Field>
+
                     {/* Description */}
                     <form.Field name="description">
                         {(field) => (
@@ -293,7 +319,8 @@ export default function CreateCourseForm() {
 
                 {createError && (
                     <p className="text-sm text-destructive">
-                        Failed to create the course. Please check your information and try again.
+                        {createError.message ||
+                            "Failed to create the course. Please check your information and try again."}
                     </p>
                 )}
 

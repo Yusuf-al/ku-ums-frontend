@@ -118,6 +118,7 @@ export interface IStudentAssessment {
     id: string
     startAt: string
     endAt: string
+    status: "PUBLISHED" | "CLOSED"
   } | null
 
   offeredCourse: {

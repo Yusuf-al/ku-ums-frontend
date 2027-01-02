@@ -143,7 +143,7 @@ export default function TeachersPage() {
                             aria-label="Breadcrumb"
                             className="mb-4 flex items-center gap-1.5 text-xs text-muted-foreground"
                         >
-                            <Link href="/staff" className="transition-colors hover:text-primary">
+                            <Link href="/staff/dashboard" className="transition-colors hover:text-primary">
                                 Staff Portal
                             </Link>
                             <ChevronRight className="h-3.5 w-3.5 text-slate-300" />

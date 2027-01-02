@@ -115,8 +115,15 @@ export async function extractQuestionsFromFile(
   formData.append("file", file)
   formData.append("prompt", instructions)
 
+  // The login cookie belongs to the backend, so our own server cannot see it.
+  // It gets a fresh access token instead, and asks the backend who that is
+  const session = await apiClinet<{ data: string }>("/auth/refresh-token", {
+    method: "POST",
+  })
+
   const response = await fetch("/api/extract-questions", {
     method: "POST",
+    headers: { Authorization: `Bearer ${session.data}` },
     body: formData,
   })
 

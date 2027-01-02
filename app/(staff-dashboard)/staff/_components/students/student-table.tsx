@@ -11,6 +11,7 @@ import {
     ArrowUpRight,
 } from "lucide-react";
 
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -105,13 +106,14 @@ function StatusBadge({ status }: { status: string }) {
     );
 }
 
-function StudentAvatar({ name }: { name: string }) {
+function StudentAvatar({ name, image }: { name: string; image?: string | null }) {
     return (
-        <div
-            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-sm font-bold ${getAvatarColor(name)}`}
-        >
-            {getInitials(name)}
-        </div>
+        <Avatar className="h-10 w-10 rounded-lg after:rounded-lg">
+            <AvatarImage src={image ?? undefined} alt="" className="rounded-lg" />
+            <AvatarFallback className={`rounded-lg text-sm font-bold ${getAvatarColor(name)}`}>
+                {getInitials(name)}
+            </AvatarFallback>
+        </Avatar>
     );
 }
 
@@ -178,7 +180,7 @@ export function StudentTable({ students }: StudentTableProps) {
             sortable: true,
             render: (student) => (
                 <div className="flex min-w-0 items-center gap-2.5">
-                    <StudentAvatar name={student.user.profileImage ?? student.user.name} />
+                    <StudentAvatar name={student.user.name} image={student.user.profileImage} />
 
                     <div className="min-w-0">
                         <p

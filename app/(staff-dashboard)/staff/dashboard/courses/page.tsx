@@ -13,6 +13,7 @@ import type { ICourseQuery } from "@/types/course.types"; // adjust to where it 
 import CourseList from "../../_components/courses/course-list";
 import CourseOfferMultipleDialog from "../../_components/courses/course-offer-multiple-dialog";
 import {
+    useAllActiveCourses,
     useCourses,
     useOfferCourse,
     useOfferMultipleCourses,
@@ -27,6 +28,8 @@ import { getApiError } from "@/lib/profile.utils";
 import { cleanDisciplineName } from "../offered-courses/offered-course-utils";
 import { RawOption } from "../teachers/page";
 
+
+const NO_COURSES: ICourse[] = [];
 
 const typeOptions = [
     { value: "Theory", label: "Theory" },
@@ -108,10 +111,9 @@ export default function CoursesPage() {
     } = useCourses(query);
 
     // The multi-offer dialog needs ALL active courses, so load them only when it opens
-    const { data: activeCoursesResponse } = useCourses(
-        { status: "ACTIVE", limit: 500 },
-        { enabled: isMultiOfferOpen },
-    );
+    const { data: activeCourses = NO_COURSES } = useAllActiveCourses({
+        enabled: isMultiOfferOpen,
+    });
 
     const { data: termsResponse, isLoading: isLoadingTerms } = useTerms();
     const { data: disciplineData, isPending: disciplinePending } = useDisciplines();
@@ -127,7 +129,6 @@ export default function CoursesPage() {
         useOfferMultipleCourses();
 
     const courses: ICourse[] = coursesResponse?.data ?? [];
-    const activeCourses: ICourse[] = activeCoursesResponse?.data ?? [];
     // Courses cannot be offered in a completed or cancelled term
     const terms: ICourseTerm[] = (termsResponse?.data ?? []).filter(
         (term: ICourseTerm) =>

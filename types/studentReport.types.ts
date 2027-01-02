@@ -49,6 +49,8 @@ export interface IReportStudent {
   id: string
   studentId: string
   name: string
+  /** Missing while the backend is older than this page */
+  profileImage?: string | null
   academicYear: string | null
   academicTerm: string | null
   admissionSession: string | null

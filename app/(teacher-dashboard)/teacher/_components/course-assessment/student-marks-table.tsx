@@ -13,8 +13,9 @@ import { useInputCourseAssessmentMarks } from "@/hooks/ca.hook";
 import type { AssessmentStudent, IMarkInput } from "@/types/ca.types";
 import type { AssessmentSection } from "@/types/assesment.types";
 import { WEIGHTS } from "@/types/result.types";
-import { getInitials, isSectionExempt } from "@/lib/assesment.utils";
+import { isSectionExempt } from "@/lib/assesment.utils";
 import ConfirmSubmitDialog from "@/components/shared/ConfirmSubmitDialog";
+import StudentAvatar from "@/components/shared/StudentAvatar";
 import SectionBadge from "./section-badge";
 import { Button } from "@/components/ui/button";
 import ButtonLink from "@/components/shared/ButtonLink";
@@ -242,9 +243,10 @@ export default function StudentMarksTable({
 
                                                 <td className="px-5 py-3">
                                                     <div className="flex items-center gap-3">
-                                                        <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-secondary text-xs font-bold text-primary">
-                                                            {getInitials(student.name)}
-                                                        </span>
+                                                        <StudentAvatar
+                                                            name={student.name}
+                                                            image={student.profileImage}
+                                                        />
                                                         <span className="font-semibold text-foreground">
                                                             {student.name}
                                                         </span>

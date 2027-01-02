@@ -25,9 +25,22 @@ interface Person {
     designation?: string | null;
     status?: string;
     employmentStatus?: string;
-    user: { name: string; email: string; profileImage?: string | null };
+    user: { name: string; email: string; phone?: string | null; profileImage?: string | null };
     discipline: { name: string };
 }
+
+const PHONE_COLUMN: Column<Person> = {
+    key: "phone",
+    label: "Phone",
+    render: ({ user: { phone } }) =>
+        phone ? (
+            <a href={`tel:${phone}`} className="whitespace-nowrap text-foreground hover:underline">
+                {phone}
+            </a>
+        ) : (
+            <span className="text-muted-foreground">No phone</span>
+        ),
+};
 
 interface Props {
     kind: "student" | "teacher";
@@ -107,6 +120,7 @@ function Directory({ kind, basePath, withDisciplineFilter = false }: Props) {
                     </div>
                 ),
             },
+            ...(isStudent ? [PHONE_COLUMN] : []),
             {
                 key: "uid",
                 label: isStudent ? "Student ID" : "Employee ID",
@@ -162,7 +176,7 @@ function Directory({ kind, basePath, withDisciplineFilter = false }: Props) {
                 columns={columns}
                 rowKey="id"
                 isLoading={isPending}
-                minWidth={900}
+                minWidth={isStudent ? 1020 : 900}
                 caption={isStudent ? "Students" : "Teachers"}
                 emptyMessage={error ? getApiError(error) : `No ${kind}s found`}
             />

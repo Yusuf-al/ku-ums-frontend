@@ -5,6 +5,7 @@ import { BellRing, ChevronDown } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 
 import ButtonLink from "@/components/shared/ButtonLink";
+import StudentAvatar from "@/components/shared/StudentAvatar";
 import { Button } from "@/components/ui/button";
 import { LEVEL_COLORS, type AttendanceLevel } from "@/lib/attendance.utils";
 import { getLowCourses, REPORT_STATUS } from "@/lib/studentReport.utils";
@@ -43,18 +44,21 @@ export default function StudentReportList({ students, studentsHref, onNotify }: 
                     return (
                         <li key={student.id}>
                             <div className={`space-y-4 px-5 py-4 lg:space-y-0 ${GRID}`}>
-                                <div className="min-w-0">
-                                    <p className="text-sm font-semibold text-foreground">{student.name}</p>
-                                    <p className="mt-0.5 text-xs leading-5 text-muted-foreground">
-                                        {[
-                                            student.studentId,
-                                            student.academicYear,
-                                            student.academicTerm,
-                                            student.admissionSession && `Session ${student.admissionSession}`,
-                                        ]
-                                            .filter(Boolean)
-                                            .join(" · ")}
-                                    </p>
+                                <div className="flex min-w-0 items-center gap-3">
+                                    <StudentAvatar name={student.name} image={student.profileImage} />
+                                    <div className="min-w-0">
+                                        <p className="text-sm font-semibold text-foreground">{student.name}</p>
+                                        <p className="mt-0.5 text-xs leading-5 text-muted-foreground">
+                                            {[
+                                                student.studentId,
+                                                student.academicYear,
+                                                student.academicTerm,
+                                                student.admissionSession && `Session ${student.admissionSession}`,
+                                            ]
+                                                .filter(Boolean)
+                                                .join(" · ")}
+                                        </p>
+                                    </div>
                                 </div>
                                 <AttendanceSummary student={student} />
                                 <AssessmentSummary student={student} />

@@ -43,6 +43,8 @@ export interface AssessmentStudent {
   userId: string
   uid: string
   name: string
+  /** Missing while the backend is older than this page */
+  profileImage?: string | null
   studentCourseResultId: string
   isFinalized: boolean
   markId: string | null

@@ -3,7 +3,7 @@
 import { ClassState } from "@/lib/schedule.utils";
 import { shortDate, takesPlace, type ClassNotice, type DatedClass } from "@/lib/class-changes";
 import { ClassScheduleItem } from "@/types/schedule.types";
-import { Building2, Clock, DoorOpen, ClipboardCheck } from "lucide-react";
+import { Building2, CalendarClock, Clock, DoorOpen, ClipboardCheck } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { useUserProfile } from "@/hooks/user.hook";
@@ -12,6 +12,8 @@ interface Props {
     item: DatedClass<ClassScheduleItem>;
     /** Only passed for today's classes */
     state?: ClassState;
+    /** Opens the form to cancel or move this class */
+    onChange?: () => void;
 }
 
 const STATE_STYLES: Record<
@@ -53,7 +55,7 @@ function changeText({ notice, change }: Props["item"]) {
     return [text, change.note].filter(Boolean).join(" ");
 }
 
-export default function ScheduleCard({ item, state: todayState }: Props) {
+export default function ScheduleCard({ item, state: todayState, onChange }: Props) {
     const router = useRouter();
 
     const { course } = item.offeredCourse;
@@ -166,27 +168,38 @@ export default function ScheduleCard({ item, state: todayState }: Props) {
                 </span>
             )}
 
-            {/* Take Attendance: enabled only for today's classes */}
-            <span
-                title={
-                    isToday
-                        ? undefined
-                        : "Attendance can only be taken on the day of the class"
-                }
-                className="shrink-0"
-            >
-                {
-                    user?.role === 'TEACHER' && <Button
-                        onClick={handleTakeAttendance}
-                        isDisabled={!isToday}
-                        size="sm"
-                    >
-                        <ClipboardCheck />
-                        Take attendance
-                    </Button>
-                }
+            {/* The teacher's buttons */}
+            {(user?.role === 'TEACHER' || onChange) && (
+                <div className="flex shrink-0 flex-wrap gap-2 sm:flex-col sm:items-stretch">
+                    {/* Take attendance: only for today's classes */}
+                    {user?.role === 'TEACHER' && (
+                        <span
+                            title={
+                                isToday
+                                    ? undefined
+                                    : "Attendance can only be taken on the day of the class"
+                            }
+                        >
+                            <Button
+                                className="w-full"
+                                onClick={handleTakeAttendance}
+                                isDisabled={!isToday}
+                                size="sm"
+                            >
+                                <ClipboardCheck />
+                                Take attendance
+                            </Button>
+                        </span>
+                    )}
 
-            </span>
+                    {onChange && (
+                        <Button variant="outline" size="sm" onClick={onChange}>
+                            <CalendarClock />
+                            {notice ? "Change again" : "Cancel or move"}
+                        </Button>
+                    )}
+                </div>
+            )}
         </article>
     );
 }

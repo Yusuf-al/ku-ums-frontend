@@ -3,7 +3,7 @@
 import { AlertCircle, CalendarClock, CalendarDays, Clock } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { getClassState, getUpcomingDays, sortByStartTime } from "@/lib/schedule.utils";
+import { getClassState, getUpcomingDays, sortByStartTime, UPCOMING_DAYS_COUNT } from "@/lib/schedule.utils";
 import { classesOnDate, takesPlace, toDateKey } from "@/lib/class-changes";
 import type { ClassScheduleResponse } from "@/types/schedule.types";
 
@@ -17,6 +17,10 @@ interface ClassScheduleViewProps {
     isPending: boolean;
     isError: boolean;
     onRetry: () => void;
+    /** How many days to show, today included */
+    dayCount?: number;
+    /** Opens the form to cancel or move a class. `date` is the date of the weekly class. */
+    onChangeClass?: (classScheduleId: string, date: string) => void;
 }
 
 export default function ClassScheduleView({
@@ -24,13 +28,21 @@ export default function ClassScheduleView({
     isPending,
     isError,
     onRetry,
+    dayCount = UPCOMING_DAYS_COUNT,
+    onChangeClass,
 }: ClassScheduleViewProps) {
-    // Today + the next 4 days, each with its own classes sorted by time
+    // Today and the days after it, each with its own classes sorted by time
     const now = new Date();
-    const groups = getUpcomingDays(5, now).map((day) => ({
+    const groups = getUpcomingDays(dayCount, now).map((day) => ({
         day,
         classes: classesOnDate(schedules, toDateKey(day.date)).sort(sortByStartTime),
     }));
+
+    // In a long list, days without classes only take up space
+    const shownGroups =
+        dayCount > UPCOMING_DAYS_COUNT
+            ? groups.filter(({ day, classes }) => day.isToday || classes.length > 0)
+            : groups;
 
     const totalClasses = groups.reduce((sum, group) => sum + group.classes.filter(takesPlace).length, 0);
     const todayClasses = (groups[0]?.classes ?? []).filter(takesPlace);
@@ -58,7 +70,7 @@ export default function ClassScheduleView({
                             Class Schedule
                         </h1>
                         <p className="text-sm text-muted-foreground">
-                            Your classes for the next 5 days
+                            Your classes for the next {dayCount} days
                         </p>
                     </div>
                 </div>
@@ -103,7 +115,7 @@ export default function ClassScheduleView({
                         <div className="grid gap-4 sm:grid-cols-3">
                             <StatCard
                                 icon={<CalendarDays className="h-5 w-5" />}
-                                label="Classes in next 5 days"
+                                label={`Classes in next ${dayCount} days`}
                                 value={String(totalClasses)}
                             />
                             <StatCard
@@ -126,17 +138,18 @@ export default function ClassScheduleView({
                         {/* Days */}
                         {totalClasses === 0 && (
                             <p className="rounded-xl border border-dashed border-border bg-card px-4 py-6 text-center text-sm text-muted-foreground">
-                                You have no classes in the next 5 days.
+                                You have no classes in the next {dayCount} days.
                             </p>
                         )}
 
                         <div className="space-y-6">
-                            {groups.map(({ day, classes }) => (
+                            {shownGroups.map(({ day, classes }) => (
                                 <ScheduleDaySection
                                     key={day.date.toISOString()}
                                     day={day}
                                     classes={classes}
                                     now={now}
+                                    onChangeClass={onChangeClass}
                                 />
                             ))}
                         </div>

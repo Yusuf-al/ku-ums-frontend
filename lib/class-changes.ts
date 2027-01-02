@@ -1,4 +1,5 @@
 import type { ClassScheduleItem, DayOfWeek } from "@/types/schedule.types"
+import { timeToMinutes } from "@/lib/schedule.utils"
 
 /** One class on one date that its teacher cancelled or moved */
 export interface IClassChange {
@@ -107,4 +108,21 @@ export function classesInNextDays<T extends WeeklyClass>(
       toDateKey(new Date(from.getFullYear(), from.getMonth(), from.getDate() + i))
     ).filter(takesPlace)
   ).flat()
+}
+
+/** A class can be changed until it is over. A moved class counts at its new time. */
+export function canChangeClass(
+  item: DatedClass<ClassScheduleItem>,
+  dateKey: string,
+  now: Date
+) {
+  const isAway = item.notice === "MOVED_AWAY"
+  const date = (isAway && item.change?.newDate) || dateKey
+  const endTime = (isAway && item.change?.newEndTime) || item.endTime
+  const today = toDateKey(now)
+  return (
+    date > today ||
+    (date === today &&
+      timeToMinutes(endTime) > now.getHours() * 60 + now.getMinutes())
+  )
 }

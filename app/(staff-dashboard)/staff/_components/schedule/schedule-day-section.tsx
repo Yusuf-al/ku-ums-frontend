@@ -1,7 +1,7 @@
 import { CalendarDays } from "lucide-react";
 import ScheduleCard from "./schedule-card";
 import { formatDayDate, formatDayTitle, getClassState, UpcomingDay } from "@/lib/schedule.utils";
-import { takesPlace, type DatedClass } from "@/lib/class-changes";
+import { canChangeClass, takesPlace, toDateKey, type DatedClass } from "@/lib/class-changes";
 import { ClassScheduleItem } from "@/types/schedule.types";
 
 
@@ -10,9 +10,11 @@ interface Props {
     day: UpcomingDay;
     classes: DatedClass<ClassScheduleItem>[];
     now: Date;
+    onChangeClass?: (classScheduleId: string, date: string) => void;
 }
 
-export default function ScheduleDaySection({ day, classes, now }: Props) {
+export default function ScheduleDaySection({ day, classes, now, onChangeClass }: Props) {
+    const dateKey = toDateKey(day.date);
     const heldCount = classes.filter(takesPlace).length;
 
     return (
@@ -46,6 +48,11 @@ export default function ScheduleDaySection({ day, classes, now }: Props) {
                             key={`${item.id}-${item.notice ?? ""}`}
                             item={item}
                             state={day.isToday ? getClassState(item, now) : undefined}
+                            onChange={
+                                onChangeClass && canChangeClass(item, dateKey, now)
+                                    ? () => onChangeClass(item.id, item.change?.date ?? dateKey)
+                                    : undefined
+                            }
                         />
                     ))}
                 </div>

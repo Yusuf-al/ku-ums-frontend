@@ -10,7 +10,7 @@ import {
 import { IClassScheduleQuery, IUpdateClassSchedulePayload } from "@/types/cs.types"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 
-const classScheduleKey = (classScheduleId: string) =>
+export const classScheduleKey = (classScheduleId: string) =>
   ["assigned-course-data", classScheduleId] as const
 
 export const classScheduleKeys = {

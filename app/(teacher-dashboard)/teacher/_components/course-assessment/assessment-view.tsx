@@ -108,6 +108,11 @@ export default function AssessmentView({ assessmentId }: Props) {
                                 maxMarks={Number(assessmentData.assessment.maxMarks)}
                                 assessmentStatus={assessmentData.assessment.status}
                                 students={assessmentData.students}
+                                hasQuiz={
+                                    assessmentData.assessment.type === "QUIZ" &&
+                                    !!assessmentData.assessment.quiz &&
+                                    assessmentData.assessment.quiz.status !== "DRAFT"
+                                }
                             />
                         )}
                     </>

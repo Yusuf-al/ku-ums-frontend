@@ -1,6 +1,7 @@
 "use client";
 
-import { CheckCircle2, ListPlus, Lock, Send } from "lucide-react";
+import { useState } from "react";
+import { BarChart3, CheckCircle2, ListPlus, Lock, Send } from "lucide-react";
 
 import type { Quiz } from "@/types/quiz.types";
 import { Button } from "@/components/ui/button";
@@ -8,6 +9,7 @@ import { useCloseQuiz, usePublishQuiz } from "@/hooks/quiz.hook";
 
 import CreateQuizDialog, { EditQuizDialog } from "./create-quiz-dialog";
 import ButtonLink from "@/components/shared/ButtonLink";
+import ConfirmSubmitDialog from "@/components/shared/ConfirmSubmitDialog";
 import { formatStatus } from "@/lib/formatStatus";
 
 interface Props {
@@ -60,6 +62,7 @@ function QuizActions({
 
     const publish = usePublishQuiz(quiz.id, assessmentId);
     const close = useCloseQuiz(quiz.id, assessmentId);
+    const [confirmClose, setConfirmClose] = useState(false);
 
     return (
         <div className="flex flex-wrap items-center gap-2">
@@ -74,6 +77,16 @@ function QuizActions({
 
             {quiz.status === "DRAFT" && <EditQuizDialog quiz={quiz} />}
 
+            {quiz.status !== "DRAFT" && (
+                <ButtonLink
+                    href={`/teacher/dashboard/courses/assessment/${assessmentId}/question-summary`}
+                    variant="outline"
+                >
+                    <BarChart3 />
+                    Question summary
+                </ButtonLink>
+            )}
+
             {quiz.status === "DRAFT" && (
                 <Button
                     onClick={() => publish.mutate()}
@@ -87,7 +100,7 @@ function QuizActions({
             {quiz.status !== "CLOSED" && (
                 <Button
                     variant="outline"
-                    onClick={() => close.mutate()}
+                    onClick={() => setConfirmClose(true)}
                     isDisabled={close.isPending}
                 >
                     <Lock />
@@ -101,6 +114,18 @@ function QuizActions({
                     Closed
                 </span>
             )}
+
+            <ConfirmSubmitDialog
+                open={confirmClose}
+                onOpenChange={setConfirmClose}
+                onConfirm={() =>
+                    close.mutate(undefined, { onSuccess: () => setConfirmClose(false) })
+                }
+                isLoading={close.isPending}
+                title="Close this quiz?"
+                description="Students can no longer take it, and those who are still writing get the marks of their saved answers. Students can then see their own answers and the correct ones. A closed quiz cannot be opened again."
+                confirmText="Close quiz"
+            />
         </div>
     );
 }

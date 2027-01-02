@@ -7,6 +7,7 @@ import {
     CalendarClock,
     ClipboardList,
     Clock3,
+    FileSearch,
     RefreshCw,
 } from "lucide-react";
 
@@ -170,6 +171,15 @@ function QuizCard({
                     {isAvailable ? (
                         <ButtonLink href={`/quiz-portal/${assessment.quiz?.id}`} className="w-full">Attempt quiz
                                 <ArrowRight /></ButtonLink>
+                    ) : quiz?.canSeeAnswers ? (
+                        <ButtonLink
+                            href={`/quiz-portal/${quiz.id}/answers`}
+                            className="w-full"
+                            variant="outline"
+                        >
+                            <FileSearch />
+                            View my answers
+                        </ButtonLink>
                     ) : (
                         <Button
                             type="button"

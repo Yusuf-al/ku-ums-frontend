@@ -17,6 +17,7 @@ import { getInitials, isSectionExempt } from "@/lib/assesment.utils";
 import ConfirmSubmitDialog from "@/components/shared/ConfirmSubmitDialog";
 import SectionBadge from "./section-badge";
 import { Button } from "@/components/ui/button";
+import ButtonLink from "@/components/shared/ButtonLink";
 
 
 interface Props {
@@ -28,6 +29,8 @@ interface Props {
     /** Marks can only be edited while the assessment is IN_PROGRESS */
     assessmentStatus: string;
     students: AssessmentStudent[];
+    /** Shows the answers of each student */
+    hasQuiz: boolean;
 }
 
 const LOCK_MESSAGES: Record<string, string> = {
@@ -62,6 +65,7 @@ export default function StudentMarksTable({
     maxMarks,
     assessmentStatus,
     students,
+    hasQuiz,
 }: Props) {
     const status = assessmentStatus?.toUpperCase();
     const isEditable = status === "IN_PROGRESS";
@@ -215,6 +219,7 @@ export default function StudentMarksTable({
                                         )}
                                         <th className={headCell}>Remarks</th>
                                         <th className={headCell}>Status</th>
+                                        {hasQuiz && <th className={`${headCell} pl-2`}>Answers</th>}
                                     </tr>
                                 </thead>
 
@@ -303,7 +308,7 @@ export default function StudentMarksTable({
                                                                 remarks: event.target.value,
                                                             })
                                                         }
-                                                        className="min-w-[200px]"
+                                                        className={hasQuiz ? "min-w-[120px]" : "min-w-[200px]"}
                                                     />
                                                 </td>
 
@@ -323,6 +328,27 @@ export default function StudentMarksTable({
                                                         </span>
                                                     )}
                                                 </td>
+
+                                                {hasQuiz && (
+                                                    <td className="whitespace-nowrap py-3 pl-2 pr-5">
+                                                        {student.quizAttemptStatus === "SUBMITTED" ? (
+                                                            <ButtonLink
+                                                                size="sm"
+                                                                variant="outline"
+                                                                href={`/teacher/dashboard/courses/assessment/${assessmentId}/answers/${student.studentId}`}
+                                                                aria-label={`View answers of ${student.name}`}
+                                                            >
+                                                                View answers
+                                                            </ButtonLink>
+                                                        ) : (
+                                                            <span className="text-xs text-muted-foreground">
+                                                                {student.quizAttemptStatus === "IN_PROGRESS"
+                                                                    ? "Taking the quiz"
+                                                                    : "Not taken"}
+                                                            </span>
+                                                        )}
+                                                    </td>
+                                                )}
                                             </tr>
                                         );
                                     })}

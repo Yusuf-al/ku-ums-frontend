@@ -49,6 +49,8 @@ export interface AssessmentStudent {
   marksObtained: number | string | null
   remarks: string | null
   evaluatedAt: string | null
+  /** null: the student has not opened the quiz, or the assessment is no quiz */
+  quizAttemptStatus: "IN_PROGRESS" | "SUBMITTED" | "EXPIRED" | null
 }
 
 export interface CourseAssessmentData {

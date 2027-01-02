@@ -7,10 +7,12 @@ import {
     Clock3,
     ArrowRight,
     CheckCircle2,
+    FileSearch,
 } from "lucide-react";
 
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import ButtonLink from "@/components/shared/ButtonLink";
 import { IStudentAssessment } from "@/types/assesment.types";
 import { getSectionLabel } from "@/lib/assesment.utils";
 import { formatLabel } from "@/lib/teacher-dashboard.utils";
@@ -235,8 +237,19 @@ export default function AssessmentCard({
                                 </Button>
                             )}
 
+                            {assessment.quiz?.canSeeAnswers && (
+                                <ButtonLink
+                                    size="sm"
+                                    variant="outline"
+                                    href={`/quiz-portal/${assessment.quiz.id}/answers`}
+                                >
+                                    <FileSearch />
+                                    View my answers
+                                </ButtonLink>
+                            )}
+
                             {/* Upcoming / Closed Information */}
-                            {!isAvailable && (
+                            {!isAvailable && !assessment.quiz?.canSeeAnswers && (
                                 <span className="text-xs font-medium text-muted-foreground/70">
                                     {isUpcoming
                                         ? "Quiz not started yet"

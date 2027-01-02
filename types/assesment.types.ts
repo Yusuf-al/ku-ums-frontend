@@ -119,6 +119,8 @@ export interface IStudentAssessment {
     startAt: string
     endAt: string
     status: "PUBLISHED" | "CLOSED"
+    /** The student took the quiz and the teacher closed it */
+    canSeeAnswers: boolean
   } | null
 
   offeredCourse: {

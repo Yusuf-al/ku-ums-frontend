@@ -2,6 +2,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
 
+import { courseAssessmentKey } from "@/hooks/ca.hook"
 import {
   closeQuiz,
   createQuiz,
@@ -18,12 +19,6 @@ import {
   QuizPayload,
 } from "@/types/quiz.types"
 
-// Must match the key used inside useCourseAssessmentData in ca.hook.ts
-const assessmentKey = (assessmentId: string) => [
-  "course-assessment-data",
-  assessmentId,
-]
-
 export function useQuiz(quizId?: string) {
   return useQuery({
     queryKey: ["quiz", quizId],
@@ -39,7 +34,7 @@ export function useCreateQuiz(offeredCourseId: string, assessmentId: string) {
       createQuiz(offeredCourseId, assessmentId, payload),
     onSuccess: () => {
       toast.success("Quiz created")
-      qc.invalidateQueries({ queryKey: assessmentKey(assessmentId) })
+      qc.invalidateQueries({ queryKey: courseAssessmentKey(assessmentId) })
     },
     onError: (error: Error) =>
       toast.error(error.message || "Failed to create quiz"),
@@ -53,7 +48,7 @@ export function useUpdateQuiz(quizId: string, assessmentId: string) {
     onSuccess: () => {
       toast.success("Quiz updated")
       qc.invalidateQueries({ queryKey: ["quiz", quizId] })
-      qc.invalidateQueries({ queryKey: assessmentKey(assessmentId) })
+      qc.invalidateQueries({ queryKey: courseAssessmentKey(assessmentId) })
     },
     onError: (error: Error) =>
       toast.error(error.message || "Failed to update quiz"),
@@ -67,7 +62,7 @@ export function usePublishQuiz(quizId: string, assessmentId: string) {
     onSuccess: () => {
       toast.success("Quiz published")
       qc.invalidateQueries({ queryKey: ["quiz", quizId] })
-      qc.invalidateQueries({ queryKey: assessmentKey(assessmentId) })
+      qc.invalidateQueries({ queryKey: courseAssessmentKey(assessmentId) })
     },
     onError: (error: Error) => {
       toast.error(error.message || "Failed to publish quiz")
@@ -90,7 +85,7 @@ export function useCloseQuiz(quizId: string, assessmentId: string) {
     onSuccess: () => {
       toast.success("Quiz closed")
       qc.invalidateQueries({ queryKey: ["quiz", quizId] })
-      qc.invalidateQueries({ queryKey: assessmentKey(assessmentId) })
+      qc.invalidateQueries({ queryKey: courseAssessmentKey(assessmentId) })
     },
     onError: () => toast.error("Failed to close quiz"),
   })

@@ -100,3 +100,22 @@ export interface ChatAttachment {
   fileSize: number
   fileResourceType: "image" | "video" | "raw"
 }
+
+export type ChatFileKind = "media" | "document"
+
+/** One shared file. `id` is the id of its message. */
+export interface ChatFile {
+  id: string
+  fileUrl: string
+  fileName: string | null
+  fileMimeType: string | null
+  fileSize: number | null
+  fileResourceType: "image" | "video" | "raw"
+  createdAt: string
+  sender: { user: { id: string; name: string } }
+}
+
+export interface ChatFilesPage {
+  files: ChatFile[]
+  nextCursor: string | null
+}

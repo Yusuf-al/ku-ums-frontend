@@ -147,6 +147,8 @@ import apiClinet from "@/lib/apiCilent"
 import type {
   ApiEnvelope,
   ChatAttachment,
+  ChatFileKind,
+  ChatFilesPage,
   ChatGroup,
   ChatMember,
   ChatMessage,
@@ -210,6 +212,19 @@ export function getChatMessagesApi(
     apiClinet(`/chat/groups/${groupId}/messages?${query}`, {
       method: "GET",
     })
+  )
+}
+
+/** Shared files of a group, newest first. */
+export function getChatFilesApi(
+  groupId: string,
+  params: { kind: ChatFileKind; cursor?: string }
+) {
+  const query = new URLSearchParams({ kind: params.kind })
+  if (params.cursor) query.set("cursor", params.cursor)
+
+  return unwrap<ChatFilesPage>(
+    apiClinet(`/chat/groups/${groupId}/files?${query}`, { method: "GET" })
   )
 }
 
@@ -305,6 +320,7 @@ export const chatApi = {
   getGroupByCourse: getChatGroupByCourseApi,
   getMembers: getChatMembersApi,
   getMessages: getChatMessagesApi,
+  getFiles: getChatFilesApi,
   createMessage: createChatMessageApi,
   editMessage: editChatMessageApi,
   markRead: markChatMessagesReadApi,

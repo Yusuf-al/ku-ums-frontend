@@ -3,12 +3,13 @@
 
 import { useCallback, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Settings2, Users } from "lucide-react";
+import { ArrowLeft, Images, Settings2, Users } from "lucide-react";
 
 import { MessageList } from "./message-list";
 import { MessageComposer } from "./message-composer";
 import { SeenByModal } from "./seen-by-modal";
 import { ChatSettingsPanel } from "./chat-settings-panel";
+import { ChatMediaPanel } from "./chat-media-panel";
 
 import type { ChatAttachment, ChatGroup, ChatMessage } from "@/types/chat.types";
 
@@ -39,6 +40,7 @@ export function ChatRoom({ group, backHref }: ChatRoomProps) {
   const [replyTo, setReplyTo] = useState<ChatMessage | null>(null);
   const [editing, setEditing] = useState<ChatMessage | null>(null);
   const [seenForId, setSeenForId] = useState<string | null>(null);
+  const [mediaOpen, setMediaOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
 
   const membersById = useMemo(
@@ -140,6 +142,15 @@ export function ChatRoom({ group, backHref }: ChatRoomProps) {
           </p>
         </div>
 
+        <Button variant="outline" size="sm"
+          type="button"
+          aria-label="Media and files"
+          onClick={() => setMediaOpen(true)}
+        >
+          <Images />
+          <span className="hidden sm:inline">Media and files</span>
+        </Button>
+
         {manage && (
           <Button variant="outline" size="sm"
             type="button"
@@ -208,6 +219,12 @@ export function ChatRoom({ group, backHref }: ChatRoomProps) {
         message={seenMessage}
         members={members}
         onClose={() => setSeenForId(null)}
+      />
+
+      <ChatMediaPanel
+        open={mediaOpen}
+        onClose={() => setMediaOpen(false)}
+        group={group}
       />
 
       {manage && (

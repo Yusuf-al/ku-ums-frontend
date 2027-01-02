@@ -495,6 +495,7 @@ import {
 
 import type {
   ChatAttachment,
+  ChatFileKind,
   ChatMember,
   ChatMessage,
   ChatMessagePolicy,
@@ -557,6 +558,18 @@ export function useChatMembers(groupId: string) {
     queryFn: () => chatApi.getMembers(groupId),
     enabled: Boolean(groupId),
     staleTime: 60_000,
+  })
+}
+
+/** Photos and videos, or documents. Looked up again each time the panel opens. */
+export function useChatFiles(groupId: string, kind: ChatFileKind) {
+  return useInfiniteQuery({
+    queryKey: ["chat", "files", groupId, kind],
+    initialPageParam: undefined as string | undefined,
+    queryFn: ({ pageParam }) =>
+      chatApi.getFiles(groupId, { kind, cursor: pageParam }),
+    getNextPageParam: (last) => last.nextCursor ?? undefined,
+    staleTime: 0,
   })
 }
 
@@ -766,9 +779,14 @@ export function useChatRoom(groupId: string) {
       setConnected(false)
     }
 
+    // Only reloads the panel with shared files when it is open
+    const refreshFiles = () =>
+      void qc.invalidateQueries({ queryKey: ["chat", "files", groupId] })
+
     const onNew = (message: ChatMessage) => {
       if (message?.chatGroupId === groupId) {
         upsertMessage(message)
+        if (message.fileUrl) refreshFiles()
       }
     }
 
@@ -781,6 +799,7 @@ export function useChatRoom(groupId: string) {
     const onDeleted = (payload: { id: string; chatGroupId: string }) => {
       if (payload?.chatGroupId === groupId) {
         patchAll((list) => list.filter((message) => message.id !== payload.id))
+        refreshFiles()
       }
     }
 

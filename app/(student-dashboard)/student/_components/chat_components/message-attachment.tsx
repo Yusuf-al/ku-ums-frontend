@@ -1,61 +1,23 @@
 "use client";
 
 import { useState } from "react";
-import { Download, File, FileArchive, FileSpreadsheet, FileText, ImageOff } from "lucide-react";
+import { Download, ImageOff } from "lucide-react";
 
 import type { ChatMessage } from "@/types/chat.types";
 import { formatFileSize } from "@/lib/chat.upload";
-import { apiBase } from "@/lib/env";
+import { saveChatFile } from "@/lib/chat.files";
+import { ChatFileIcon } from "./chat-file-icon";
 
 type AttachmentFields = Pick<
   ChatMessage,
   "id" | "fileUrl" | "fileName" | "fileMimeType" | "fileSize" | "fileResourceType"
 >;
 
-function iconFor(name: string) {
-  const ext = name.split(".").pop()?.toLowerCase();
-  if (ext === "zip") return FileArchive;
-  if (ext === "xls" || ext === "xlsx") return FileSpreadsheet;
-  if (ext === "pdf" || ext === "doc" || ext === "docx") return FileText;
-  return File;
-}
-
-/**
- * Documents are downloaded through the backend (it fetches them from Cloudinary with
- * signed API access), so Cloudinary's public-delivery block does not apply.
- */
-async function saveFile(messageId: string, name: string, onError: (msg: string) => void) {
-  try {
-    const res = await fetch(`${apiBase()}/chat/messages/${messageId}/download`, {
-      credentials: "include",
-    });
-    if (!res.ok) {
-      let msg = `Download failed (${res.status})`;
-      try {
-        msg = (await res.json())?.message ?? msg;
-      } catch {
-        /* not JSON */
-      }
-      throw new Error(msg);
-    }
-    const blobUrl = URL.createObjectURL(await res.blob());
-    const a = document.createElement("a");
-    a.href = blobUrl;
-    a.download = name;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
-  } catch (err) {
-    onError(err instanceof Error ? err.message : "Download failed");
-  }
-}
-
 export function MessageAttachment({ message, mine }: { message: AttachmentFields; mine: boolean }) {
   const [broken, setBroken] = useState(false);
   const [downloading, setDownloading] = useState(false);
   const [dlError, setDlError] = useState<string | null>(null);
-  const { id, fileUrl, fileName, fileResourceType, fileSize } = message;
+  const { fileUrl, fileName, fileResourceType, fileSize } = message;
   if (!fileUrl) return null;
   const name = fileName ?? "file";
 
@@ -90,7 +52,6 @@ export function MessageAttachment({ message, mine }: { message: AttachmentFields
     );
   }
 
-  const Icon = iconFor(name);
   return (
     <div className="w-full min-w-[12rem] max-w-[18rem]">
       <button
@@ -99,7 +60,11 @@ export function MessageAttachment({ message, mine }: { message: AttachmentFields
         onClick={async () => {
           setDownloading(true);
           setDlError(null);
-          await saveFile(id, name, setDlError);
+          try {
+            await saveChatFile(message);
+          } catch (err) {
+            setDlError(err instanceof Error ? err.message : "Download failed");
+          }
           setDownloading(false);
         }}
         className={`flex w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition disabled:opacity-70 ${mine
@@ -111,7 +76,7 @@ export function MessageAttachment({ message, mine }: { message: AttachmentFields
           className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${mine ? "bg-white/20 text-white" : "bg-card text-primary"
             }`}
         >
-          <Icon size={20} />
+          <ChatFileIcon name={name} />
         </span>
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-semibold">{name}</span>

@@ -102,6 +102,7 @@ export default function AssessmentView({ assessmentId }: Props) {
                         ) : (
                             <StudentMarksTable
                                 assessmentId={assessmentId}
+                                offeredCourseId={assessmentData.offeredCourse.id}
                                 assessmentName={assessmentData.assessment.name}
                                 type={assessmentData.assessment.type}
                                 section={assessmentData.assessment.section}

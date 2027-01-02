@@ -14,8 +14,10 @@ import type { AssessmentStudent, IMarkInput } from "@/types/ca.types";
 import type { AssessmentSection } from "@/types/assesment.types";
 import { WEIGHTS } from "@/types/result.types";
 import { isSectionExempt } from "@/lib/assesment.utils";
+import { buildAssessmentSheet, countMissingMarks } from "@/lib/markSheets";
 import ConfirmSubmitDialog from "@/components/shared/ConfirmSubmitDialog";
 import StudentAvatar from "@/components/shared/StudentAvatar";
+import DownloadSheetButton from "../download-sheet-button";
 import SectionBadge from "./section-badge";
 import { Button } from "@/components/ui/button";
 import ButtonLink from "@/components/shared/ButtonLink";
@@ -23,6 +25,7 @@ import ButtonLink from "@/components/shared/ButtonLink";
 
 interface Props {
     assessmentId: string;
+    offeredCourseId: string;
     assessmentName: string;
     type: string;
     section: AssessmentSection | null;
@@ -60,6 +63,7 @@ const toRows = (students: AssessmentStudent[]) =>
 
 export default function StudentMarksTable({
     assessmentId,
+    offeredCourseId,
     assessmentName,
     type,
     section,
@@ -118,6 +122,10 @@ export default function StudentMarksTable({
         (student) => getError(rows[student.studentId]?.marks ?? "") !== null
     );
 
+    // The sheet holds the saved marks, so it waits for every mark to be saved
+    const missingMarks = countMissingMarks(students);
+    const canDownload = missingMarks === 0 && changedStudents.length === 0;
+
     const handleConfirm = async () => {
         const marks: IMarkInput[] = changedStudents.map((student) => {
             const row = rows[student.studentId];
@@ -162,27 +170,52 @@ export default function StudentMarksTable({
                                     {isSectional &&
                                         ` · scaled to ${WEIGHTS.ASSESSMENT}, best of the section counts`}
                                 </p>
+                                {students.length > 0 && !canDownload && (
+                                    <p className="mt-0.5 text-xs text-muted-foreground">
+                                        {changedStudents.length > 0
+                                            ? "Save your changes to download the marks sheet."
+                                            : `The marks sheet can be downloaded once all marks are entered (${missingMarks} missing).`}
+                                    </p>
+                                )}
                             </div>
                         </div>
 
-                        <Button
-                            type="button"
-                            onClick={() => setConfirmOpen(true)}
-                            isDisabled={
-                                !isEditable ||
-                                changedStudents.length === 0 ||
-                                hasErrors ||
-                                isPending
-                            }
-                        >
-                            {isPending ? (
-                                <Loader2 className="animate-spin" />
-                            ) : (
-                                <Save />
+                        <div className="flex flex-wrap items-center gap-2">
+                            {students.length > 0 && (
+                                <DownloadSheetButton
+                                    offeredCourseId={offeredCourseId}
+                                    label="Download marks sheet"
+                                    description={`Marks of all ${students.length} students in "${assessmentName}".`}
+                                    isDisabled={!canDownload || isPending}
+                                    buildSheet={(course) =>
+                                        buildAssessmentSheet(
+                                            course,
+                                            { name: assessmentName, type, section, maxMarks },
+                                            students
+                                        )
+                                    }
+                                />
                             )}
-                            Save marks
-                            {changedStudents.length > 0 && ` (${changedStudents.length})`}
-                        </Button>
+
+                            <Button
+                                type="button"
+                                onClick={() => setConfirmOpen(true)}
+                                isDisabled={
+                                    !isEditable ||
+                                    changedStudents.length === 0 ||
+                                    hasErrors ||
+                                    isPending
+                                }
+                            >
+                                {isPending ? (
+                                    <Loader2 className="animate-spin" />
+                                ) : (
+                                    <Save />
+                                )}
+                                Save marks
+                                {changedStudents.length > 0 && ` (${changedStudents.length})`}
+                            </Button>
+                        </div>
                     </div>
 
                     {/* Locked notice */}

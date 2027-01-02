@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import DownloadSheetButton from "../download-sheet-button";
 import ConfirmSubmitDialog from "@/components/shared/ConfirmSubmitDialog";
 
 
@@ -28,6 +29,7 @@ import {
     toFinalExamMarks,
     toOverride,
 } from "@/lib/result.utils";
+import { buildResultSheet } from "@/lib/markSheets";
 import {
     ICourseResultRow,
     ICourseResultSummary,
@@ -273,9 +275,24 @@ export default function CreateResultView({ offeredCourseId }: Props) {
                                                 Unsaved changes for {editCount} student{editCount === 1 ? "" : "s"}.
                                             </span>
                                         )}
+                                        {stats.finalized < stats.total && (
+                                            <>
+                                                {" "}
+                                                The result sheet can be downloaded once every student is
+                                                finalized ({stats.finalized} of {stats.total}).
+                                            </>
+                                        )}
                                     </p>
 
                                     <div className="flex flex-wrap items-center gap-2">
+                                        <DownloadSheetButton
+                                            offeredCourseId={offeredCourseId}
+                                            label="Download result sheet"
+                                            description={`Final results of all ${stats.total} students in ${summary.offeredCourse.courseCode}.`}
+                                            isDisabled={busy || stats.finalized < stats.total}
+                                            buildSheet={(course) => buildResultSheet(course, summary)}
+                                        />
+
                                         <Button variant="outline" onClick={() => refetch()} isDisabled={busy}>
                                             <RefreshCw
                                                 className={`${isFetching ? "animate-spin" : ""}`}

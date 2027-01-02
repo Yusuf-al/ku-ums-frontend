@@ -1,6 +1,7 @@
 import { IStudentFullProfile } from "@/types/profile.types"
 import { formatDate } from "./formateDate"
 import { formatStatus } from "./formatStatus"
+import { drawPdfHeader } from "./pdfHeader"
 
 const BLUE: [number, number, number] = [7, 84, 119]
 const LIGHT: [number, number, number] = [230, 245, 251]
@@ -23,19 +24,14 @@ export async function downloadResultCard(student: IStudentFullProfile) {
   const pageWidth = doc.internal.pageSize.getWidth()
   const pageHeight = doc.internal.pageSize.getHeight()
 
-  let y = 20
   const tableEnd = () =>
     (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable
       .finalY
 
-  doc.setTextColor(...BLUE)
-  doc.setFont("helvetica", "bold").setFontSize(16)
-  doc.text("Khulna University", pageWidth / 2, y, { align: "center" })
-  doc.setTextColor(60).setFont("helvetica", "normal").setFontSize(11)
-  doc.text("Result Card", pageWidth / 2, y + 7, { align: "center" })
+  await drawPdfHeader(doc, "Result Card", MARGIN)
 
   autoTable(doc, {
-    startY: y + 13,
+    startY: 34,
     margin: { left: MARGIN, right: MARGIN },
     theme: "plain",
     styles: { fontSize: 9.5, cellPadding: 1.2 },
@@ -61,7 +57,7 @@ export async function downloadResultCard(student: IStudentFullProfile) {
       ["Session", student.admissionSession, "", ""],
     ],
   })
-  y = tableEnd() + 8
+  let y = tableEnd() + 8
 
   for (const { term, courses, ...summary } of resultCard.terms) {
     // Keep a term's heading together with the start of its table

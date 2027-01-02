@@ -1,4 +1,5 @@
 import { formatDate } from "./formateDate"
+import { drawPdfHeader, loadLogo, LOGO_RATIO, UNIVERSITY } from "./pdfHeader"
 
 export type SheetFormat = "pdf" | "excel"
 
@@ -26,10 +27,11 @@ export interface ISheet {
   landscape?: boolean
 }
 
-const UNIVERSITY = "Khulna University"
 const BLUE = "#075477"
 const BORDER = "#C9D6DC"
 const MARGIN = 14
+/** Pixels; fits over the first three rows */
+const EXCEL_LOGO_HEIGHT = 72
 
 const slug = (value: string) =>
   value
@@ -67,10 +69,7 @@ async function downloadPdf(sheet: ISheet) {
     (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable
       .finalY
 
-  doc.setTextColor(BLUE).setFont("helvetica", "bold").setFontSize(16)
-  doc.text(UNIVERSITY, pageWidth / 2, 18, { align: "center" })
-  doc.setTextColor(60).setFont("helvetica", "normal").setFontSize(11)
-  doc.text(sheet.title, pageWidth / 2, 25, { align: "center" })
+  await drawPdfHeader(doc, sheet.title, MARGIN)
 
   // Two details side by side
   const details: string[][] = []
@@ -80,7 +79,7 @@ async function downloadPdf(sheet: ISheet) {
     )
   }
   autoTable(doc, {
-    startY: 31,
+    startY: 34,
     margin: { left: MARGIN, right: MARGIN },
     theme: "plain",
     styles: { fontSize: 9.5, cellPadding: 1.2 },
@@ -147,7 +146,10 @@ async function downloadPdf(sheet: ISheet) {
 }
 
 async function downloadExcel(sheet: ISheet) {
-  const { default: writeExcelFile } = await import("write-excel-file/browser")
+  const [{ default: writeExcelFile }, logo] = await Promise.all([
+    import("write-excel-file/browser"),
+    loadLogo(),
+  ])
   const columnSpan = sheet.columns.length
   const line = {
     borderColor: BORDER,
@@ -156,17 +158,31 @@ async function downloadExcel(sheet: ISheet) {
   } as const
 
   const data = [
+    // The logo sits over the first two columns
     [
+      null,
+      null,
       {
         value: UNIVERSITY,
-        columnSpan,
+        columnSpan: columnSpan - 2,
+        height: 26,
+        alignVertical: "center" as const,
         fontWeight: "bold" as const,
         fontSize: 16,
         textColor: BLUE,
       },
     ],
-    [{ value: sheet.title, columnSpan, fontSize: 12 }],
-    [],
+    [
+      null,
+      null,
+      {
+        value: sheet.title,
+        columnSpan: columnSpan - 2,
+        height: 18,
+        fontSize: 12,
+      },
+    ],
+    [{ value: "", height: 18 }],
     // The label sits over the narrow "#" and the ID column
     ...sheet.details.map(([label, value]) => [
       { value: label, columnSpan: 2, fontWeight: "bold" as const },
@@ -206,6 +222,21 @@ async function downloadExcel(sheet: ISheet) {
   await writeExcelFile(data, {
     sheet: "Sheet",
     columns: sheet.columns.map(({ excelWidth }) => ({ width: excelWidth })),
+    ...(logo && {
+      images: [
+        {
+          content: logo,
+          contentType: "image/png",
+          width: EXCEL_LOGO_HEIGHT * LOGO_RATIO,
+          height: EXCEL_LOGO_HEIGHT,
+          dpi: 96,
+          anchor: { row: 1, column: 1 },
+          offsetX: 6,
+          offsetY: 4,
+          title: `${UNIVERSITY} logo`,
+        },
+      ],
+    }),
     ...(sheet.landscape && { orientation: "landscape" as const }),
   }).toFile(`${sheet.fileName}.xlsx`)
 }

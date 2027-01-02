@@ -1,5 +1,6 @@
 import type { ITermPayment } from "@/types/payment.types"
 import { formatMethod, formatPaidAt } from "./payment.utils"
+import { drawPdfHeader } from "./pdfHeader"
 
 const BLUE: [number, number, number] = [7, 84, 119]
 const LIGHT: [number, number, number] = [230, 245, 251]
@@ -16,16 +17,11 @@ async function buildSlip(payment: ITermPayment) {
     import("jspdf-autotable"),
   ])
   const doc = new jsPDF()
-  const center = doc.internal.pageSize.getWidth() / 2
   const tableEnd = () =>
     (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable
       .finalY
 
-  doc.setTextColor(...BLUE)
-  doc.setFont("helvetica", "bold").setFontSize(16)
-  doc.text("Khulna University", center, 20, { align: "center" })
-  doc.setTextColor(60).setFont("helvetica", "normal").setFontSize(11)
-  doc.text("Term Registration Payment Slip", center, 27, { align: "center" })
+  await drawPdfHeader(doc, "Term Registration Payment Slip", MARGIN)
 
   autoTable(doc, {
     startY: 34,
